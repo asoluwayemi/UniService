@@ -1,5 +1,35 @@
 # Changelog
 
+## Sprint 5
+- Added Exit & Offboarding (`separation` package, migration V32): staff submit resignation or retirement notices (and can
+  withdraw them before review); HR approves or rejects, or records any exit type directly (termination, contract end,
+  deceased). Approval creates a 7-item exit clearance checklist across departments. Completing an exit requires every item
+  cleared, records the final settlement and exit interview, marks the staff profile SEPARATED (removing them from payroll
+  and attendance) and by default disables the login and revokes refresh tokens. New `SEPARATION_MANAGE` permission for
+  HR_ADMIN and SYSTEM_ADMIN.
+- Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
+  expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
+  until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a
+  disabled account.
+
+## Sprint 4
+- Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
+  contracts ending soon) behind `REPORT_READ`; an audit log of every state-changing API call (actor, path, result, no request
+  bodies) behind `AUDIT_READ` for AUDITOR and SYSTEM_ADMIN; and per-staff document files with expiry tracking behind
+  `DOCUMENT_MANAGE`, downloadable by the owner or HR through an authenticated endpoint.
+- Added the Attendance & Timekeeping module (`attendance` package, migration V30): clock in/out (late flag against a
+  configurable start time, `app.attendance.work-start`, in `app.attendance.zone`), HR manual corrections, and a monthly
+  report for non-academic staff that counts present, late, approved-leave and absent weekdays. New `ATTENDANCE_MANAGE`
+  permission for HR_ADMIN and SYSTEM_ADMIN.
+- Added the Payroll module (`payroll` package, migration V29): salary scales by grade level and step,
+  configurable allowances and deductions (fixed or percent of basic), monthly payroll runs (draft, recalculable,
+  then finalized), and payslips. New `PAYROLL_MANAGE` permission for FINANCE_OFFICER and SYSTEM_ADMIN; staff see
+  only their own finalized payslips.
+- Added the Recruitment & Onboarding module (`recruitment` package, migration V28): vacancies, a public
+  careers page and apply endpoint, application pipeline (shortlist, interview, offer, hire), hire-to-staff
+  conversion (creates the user and staff profile), and onboarding checklists. New `RECRUITMENT_MANAGE`
+  permission for HR_ADMIN and SYSTEM_ADMIN.
+
 ## Sprint 3
 - Added the Staff Profile & Records module (`staff` package): staff profiles, academic
   qualifications, employment history, bank details, contract status

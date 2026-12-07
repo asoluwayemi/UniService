@@ -22,6 +22,19 @@ import { CareerProgressionPage } from '../features/promotion/CareerProgressionPa
 import { PromotionReviewPage } from '../features/promotion/PromotionReviewPage';
 import { PromotionApplicationDetailPage } from '../features/promotion/PromotionApplicationDetailPage';
 import { DeveloperPage } from '../features/devops/DeveloperPage';
+import { RecruitmentPage } from '../features/recruitment/RecruitmentPage';
+import { CareersPage } from '../features/recruitment/CareersPage';
+import { MyOnboardingPage } from '../features/recruitment/MyOnboardingPage';
+import { PayrollPage } from '../features/payroll/PayrollPage';
+import { MyPayslipsPage } from '../features/payroll/MyPayslipsPage';
+import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
+import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
+import { ReportsPage } from '../features/reports/ReportsPage';
+import { AuditLogPage } from '../features/audit/AuditLogPage';
+import { MyDocumentsPage } from '../features/documents/MyDocumentsPage';
+import { StaffDocumentsPage } from '../features/documents/StaffDocumentsPage';
+import { MyExitPage } from '../features/separation/MyExitPage';
+import { OffboardingPage } from '../features/separation/OffboardingPage';
 
 import { DeanPortalPage } from '../features/leadership/DeanPortalPage';
 import { HodPortalPage } from '../features/leadership/HodPortalPage';
@@ -35,6 +48,7 @@ export function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/careers" element={<CareersPage />} />
 
       <Route
         element={
@@ -49,6 +63,75 @@ export function AppRouter() {
         <Route path="/staff/me" element={<MyProfilePage />} />
         <Route path="/academic-portal" element={<AcademicPortalPage />} />
         <Route path="/leave" element={<LeaveRequestsPage />} />
+        <Route path="/my-onboarding" element={<MyOnboardingPage />} />
+        <Route path="/my-payslips" element={<MyPayslipsPage />} />
+        <Route path="/attendance" element={<MyAttendancePage />} />
+        <Route path="/my-documents" element={<MyDocumentsPage />} />
+        <Route path="/my-exit" element={<MyExitPage />} />
+        <Route
+          path="/offboarding"
+          element={
+            <ProtectedRoute requiredPermission="SEPARATION_MANAGE">
+              <RequireHrStepUp>
+                <OffboardingPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports"
+          element={
+            <ProtectedRoute requiredPermission="REPORT_READ">
+              <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/audit"
+          element={
+            <ProtectedRoute requiredPermission="AUDIT_READ">
+              <AuditLogPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/staff-documents"
+          element={
+            <ProtectedRoute requiredPermission="DOCUMENT_MANAGE">
+              <RequireHrStepUp>
+                <StaffDocumentsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/attendance/report"
+          element={
+            <ProtectedRoute requiredPermission="ATTENDANCE_MANAGE">
+              <RequireHrStepUp>
+                <AttendanceReportPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/payroll"
+          element={
+            <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
+              <PayrollPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/recruitment"
+          element={
+            <ProtectedRoute requiredPermission="RECRUITMENT_MANAGE">
+              <RequireHrStepUp>
+                <RecruitmentPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
         <Route path="/career" element={<CareerProgressionPage />} />
         <Route path="/promotions/:id" element={<PromotionApplicationDetailPage />} />
         <Route
