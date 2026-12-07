@@ -53,6 +53,8 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import HistoryIcon from '@mui/icons-material/History';
 import FolderIcon from '@mui/icons-material/Folder';
 import DescriptionIcon from '@mui/icons-material/Description';
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import PersonOffIcon from '@mui/icons-material/PersonOff';
 
 import { useAuth } from '../../app/AuthContext';
 import { httpClient } from '../../app/httpClient';
@@ -122,6 +124,9 @@ export function DashboardLayout() {
     if (hasPermission('ORG_WRITE')) {
       hrPortalItems.push({ label: 'My Requests', to: '/organization/my-requests', icon: <PlaylistAddCheckIcon fontSize="small" />, badgeColor: '#8b5cf6' });
     }
+    if (hasPermission('SEPARATION_MANAGE')) {
+      hrPortalItems.push({ label: 'Exit & Offboarding', to: '/offboarding', icon: <PersonOffIcon fontSize="small" />, badgeColor: '#dc2626' });
+    }
     if (hasPermission('DOCUMENT_MANAGE')) {
       hrPortalItems.push({ label: 'Staff Documents', to: '/staff-documents', icon: <FolderIcon fontSize="small" />, badgeColor: '#64748b' });
     }
@@ -158,6 +163,7 @@ export function DashboardLayout() {
       { label: 'Leave Requests', to: '/leave', icon: <BeachAccessIcon fontSize="small" />, badgeColor: '#f59e0b' },
       { label: 'My Onboarding', to: '/my-onboarding', icon: <ChecklistIcon fontSize="small" />, badgeColor: '#0ea5e9' },
       { label: 'My Documents', to: '/my-documents', icon: <DescriptionIcon fontSize="small" />, badgeColor: '#64748b' },
+      { label: 'Resignation / Retirement', to: '/my-exit', icon: <LogoutOutlinedIcon fontSize="small" />, badgeColor: '#94a3b8' },
       { label: 'Attendance', to: '/attendance', icon: <AccessTimeIcon fontSize="small" />, badgeColor: '#6366f1' },
       { label: 'My Payslips', to: '/my-payslips', icon: <ReceiptLongIcon fontSize="small" />, badgeColor: '#16a34a' },
       { label: 'Career Progression', to: '/career', icon: <TrendingUpIcon fontSize="small" />, badgeColor: '#ec4899' },
@@ -234,6 +240,8 @@ export function DashboardLayout() {
     if (location.pathname === '/audit') return 'Audit Log';
     if (location.pathname === '/staff-documents') return 'Staff Documents';
     if (location.pathname === '/my-documents') return 'My Documents';
+    if (location.pathname === '/my-exit') return 'Resignation & Retirement';
+    if (location.pathname === '/offboarding') return 'Exit & Offboarding';
     if (location.pathname === '/attendance') return 'My Attendance';
     if (location.pathname === '/attendance/report') return 'Attendance Report';
     if (location.pathname === '/my-payslips') return 'My Payslips';

@@ -33,6 +33,8 @@ import { ReportsPage } from '../features/reports/ReportsPage';
 import { AuditLogPage } from '../features/audit/AuditLogPage';
 import { MyDocumentsPage } from '../features/documents/MyDocumentsPage';
 import { StaffDocumentsPage } from '../features/documents/StaffDocumentsPage';
+import { MyExitPage } from '../features/separation/MyExitPage';
+import { OffboardingPage } from '../features/separation/OffboardingPage';
 
 import { DeanPortalPage } from '../features/leadership/DeanPortalPage';
 import { HodPortalPage } from '../features/leadership/HodPortalPage';
@@ -65,6 +67,17 @@ export function AppRouter() {
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
+        <Route path="/my-exit" element={<MyExitPage />} />
+        <Route
+          path="/offboarding"
+          element={
+            <ProtectedRoute requiredPermission="SEPARATION_MANAGE">
+              <RequireHrStepUp>
+                <OffboardingPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/reports"
           element={

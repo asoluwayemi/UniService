@@ -1,5 +1,13 @@
 # Changelog
 
+## Sprint 5
+- Added Exit & Offboarding (`separation` package, migration V32): staff submit resignation or retirement notices (and can
+  withdraw them before review); HR approves or rejects, or records any exit type directly (termination, contract end,
+  deceased). Approval creates a 7-item exit clearance checklist across departments. Completing an exit requires every item
+  cleared, records the final settlement and exit interview, marks the staff profile SEPARATED (removing them from payroll
+  and attendance) and by default disables the login and revokes refresh tokens. New `SEPARATION_MANAGE` permission for
+  HR_ADMIN and SYSTEM_ADMIN.
+
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
   contracts ending soon) behind `REPORT_READ`; an audit log of every state-changing API call (actor, path, result, no request
