@@ -7,6 +7,10 @@
   cleared, records the final settlement and exit interview, marks the staff profile SEPARATED (removing them from payroll
   and attendance) and by default disables the login and revokes refresh tokens. New `SEPARATION_MANAGE` permission for
   HR_ADMIN and SYSTEM_ADMIN.
+- Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
+  expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
+  until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a
+  disabled account.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
