@@ -43,6 +43,16 @@ import SearchIcon from '@mui/icons-material/Search';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import WorkIcon from '@mui/icons-material/Work';
+import ChecklistIcon from '@mui/icons-material/Checklist';
+import PaymentsIcon from '@mui/icons-material/Payments';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import EventAvailableIcon from '@mui/icons-material/EventAvailable';
+import BarChartIcon from '@mui/icons-material/BarChart';
+import HistoryIcon from '@mui/icons-material/History';
+import FolderIcon from '@mui/icons-material/Folder';
+import DescriptionIcon from '@mui/icons-material/Description';
 
 import { useAuth } from '../../app/AuthContext';
 import { httpClient } from '../../app/httpClient';
@@ -112,6 +122,15 @@ export function DashboardLayout() {
     if (hasPermission('ORG_WRITE')) {
       hrPortalItems.push({ label: 'My Requests', to: '/organization/my-requests', icon: <PlaylistAddCheckIcon fontSize="small" />, badgeColor: '#8b5cf6' });
     }
+    if (hasPermission('DOCUMENT_MANAGE')) {
+      hrPortalItems.push({ label: 'Staff Documents', to: '/staff-documents', icon: <FolderIcon fontSize="small" />, badgeColor: '#64748b' });
+    }
+    if (hasPermission('ATTENDANCE_MANAGE')) {
+      hrPortalItems.push({ label: 'Attendance Report', to: '/attendance/report', icon: <EventAvailableIcon fontSize="small" />, badgeColor: '#6366f1' });
+    }
+    if (hasPermission('RECRUITMENT_MANAGE')) {
+      hrPortalItems.push({ label: 'Recruitment', to: '/recruitment', icon: <WorkIcon fontSize="small" />, badgeColor: '#0ea5e9' });
+    }
     if (hasPermission('APPRAISAL_MANAGE')) {
       hrPortalItems.push({ label: 'Appraisal Cycles', to: '/appraisal-cycles', icon: <EventNoteIcon fontSize="small" />, badgeColor: '#f59e0b' });
     }
@@ -137,6 +156,10 @@ export function DashboardLayout() {
       { label: 'My Profile', to: '/staff/me', icon: <PersonIcon fontSize="small" />, badgeColor: '#10b981' },
       { label: 'My Account', to: '/account/password', icon: <LockIcon fontSize="small" />, badgeColor: '#0284c7' },
       { label: 'Leave Requests', to: '/leave', icon: <BeachAccessIcon fontSize="small" />, badgeColor: '#f59e0b' },
+      { label: 'My Onboarding', to: '/my-onboarding', icon: <ChecklistIcon fontSize="small" />, badgeColor: '#0ea5e9' },
+      { label: 'My Documents', to: '/my-documents', icon: <DescriptionIcon fontSize="small" />, badgeColor: '#64748b' },
+      { label: 'Attendance', to: '/attendance', icon: <AccessTimeIcon fontSize="small" />, badgeColor: '#6366f1' },
+      { label: 'My Payslips', to: '/my-payslips', icon: <ReceiptLongIcon fontSize="small" />, badgeColor: '#16a34a' },
       { label: 'Career Progression', to: '/career', icon: <TrendingUpIcon fontSize="small" />, badgeColor: '#ec4899' },
     ];
 
@@ -155,6 +178,24 @@ export function DashboardLayout() {
       { label: 'Pending Actions', to: '/appraisals/pending', icon: <AssignmentTurnedInIcon fontSize="small" />, badgeColor: '#ef4444' },
     ];
     sections.push({ label: 'PERFORMANCE', items: performanceItems });
+
+    const insightItems: NavItem[] = [];
+    if (hasPermission('REPORT_READ')) {
+      insightItems.push({ label: 'HR Reports', to: '/reports', icon: <BarChartIcon fontSize="small" />, badgeColor: '#f59e0b' });
+    }
+    if (hasPermission('AUDIT_READ')) {
+      insightItems.push({ label: 'Audit Log', to: '/audit', icon: <HistoryIcon fontSize="small" />, badgeColor: '#ef4444' });
+    }
+    if (insightItems.length > 0) {
+      sections.push({ label: 'REPORTS & AUDIT', items: insightItems });
+    }
+
+    if (hasPermission('PAYROLL_MANAGE')) {
+      sections.push({
+        label: 'FINANCE',
+        items: [{ label: 'Payroll', to: '/payroll', icon: <PaymentsIcon fontSize="small" />, badgeColor: '#16a34a' }],
+      });
+    }
 
     if (hasPermission('HR_PORTAL_ACCESS')) {
       sections.push({
@@ -186,6 +227,16 @@ export function DashboardLayout() {
     if (location.pathname === '/hod') return 'Head of Department (HoD) Portal';
     if (location.pathname === '/hou') return 'Head of Unit (HoU) Staff Appraisal Engine';
     if (location.pathname === '/leave') return 'Leave Management';
+    if (location.pathname === '/recruitment') return 'Recruitment & Onboarding';
+    if (location.pathname === '/my-onboarding') return 'My Onboarding';
+    if (location.pathname === '/payroll') return 'Payroll';
+    if (location.pathname === '/reports') return 'HR Reports';
+    if (location.pathname === '/audit') return 'Audit Log';
+    if (location.pathname === '/staff-documents') return 'Staff Documents';
+    if (location.pathname === '/my-documents') return 'My Documents';
+    if (location.pathname === '/attendance') return 'My Attendance';
+    if (location.pathname === '/attendance/report') return 'Attendance Report';
+    if (location.pathname === '/my-payslips') return 'My Payslips';
     if (location.pathname === '/career') return 'Career Progression';
     if (location.pathname === '/promotions/review') return 'Promotion Review';
     if (location.pathname === '/developer') return 'Developer Tools';
