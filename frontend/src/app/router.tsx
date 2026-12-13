@@ -37,6 +37,8 @@ import { MyExitPage } from '../features/separation/MyExitPage';
 import { OffboardingPage } from '../features/separation/OffboardingPage';
 import { MyTrainingPage } from '../features/training/MyTrainingPage';
 import { TrainingPage } from '../features/training/TrainingPage';
+import { MyCasesPage } from '../features/discipline/MyCasesPage';
+import { DisciplinePage } from '../features/discipline/DisciplinePage';
 
 import { DeanPortalPage } from '../features/leadership/DeanPortalPage';
 import { HodPortalPage } from '../features/leadership/HodPortalPage';
@@ -71,6 +73,17 @@ export function AppRouter() {
         <Route path="/my-documents" element={<MyDocumentsPage />} />
         <Route path="/my-exit" element={<MyExitPage />} />
         <Route path="/my-training" element={<MyTrainingPage />} />
+        <Route path="/my-cases" element={<MyCasesPage />} />
+        <Route
+          path="/discipline"
+          element={
+            <ProtectedRoute requiredPermission="DISCIPLINE_MANAGE">
+              <RequireHrStepUp>
+                <DisciplinePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/training"
           element={

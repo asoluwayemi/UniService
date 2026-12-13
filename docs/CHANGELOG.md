@@ -13,6 +13,13 @@
   records attendance (with an optional certificate number) or no-shows, and completes it when every request is decided
   and every attendee marked. Attendees rate the programme; each staff member has a training history with total hours.
   New `TRAINING_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN.
+- Added Discipline & Grievances (`discipline` package, migration V34). Disciplinary cases: HR issues a query with a reply
+  deadline, the staff member replies in writing, HR may schedule a panel hearing, then records the outcome (no case,
+  warnings, suspension, demotion, dismissal). Staff may appeal within 14 days; HR upholds or overturns. A suspension marks
+  the staff member SUSPENDED until lifted or overturned; a dismissal that stands starts a termination exit in offboarding
+  when the case is closed. Hearing notes are visible to HR only. Grievances: staff raise them (optionally confidential, so
+  HR alerts do not name them) and can withdraw; HR reviews, then resolves or dismisses with a written response. New
+  `DISCIPLINE_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

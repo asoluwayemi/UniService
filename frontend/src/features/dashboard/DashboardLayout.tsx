@@ -55,6 +55,7 @@ import FolderIcon from '@mui/icons-material/Folder';
 import DescriptionIcon from '@mui/icons-material/Description';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import PersonOffIcon from '@mui/icons-material/PersonOff';
+import GavelIcon from '@mui/icons-material/Gavel';
 
 import { useAuth } from '../../app/AuthContext';
 import { httpClient } from '../../app/httpClient';
@@ -127,6 +128,9 @@ export function DashboardLayout() {
     if (hasPermission('SEPARATION_MANAGE')) {
       hrPortalItems.push({ label: 'Exit & Offboarding', to: '/offboarding', icon: <PersonOffIcon fontSize="small" />, badgeColor: '#dc2626' });
     }
+    if (hasPermission('DISCIPLINE_MANAGE')) {
+      hrPortalItems.push({ label: 'Discipline & Grievances', to: '/discipline', icon: <GavelIcon fontSize="small" />, badgeColor: '#b45309' });
+    }
     if (hasPermission('TRAINING_MANAGE')) {
       hrPortalItems.push({ label: 'Training & Development', to: '/training', icon: <SchoolIcon fontSize="small" />, badgeColor: '#0d9488' });
     }
@@ -167,6 +171,7 @@ export function DashboardLayout() {
       { label: 'My Onboarding', to: '/my-onboarding', icon: <ChecklistIcon fontSize="small" />, badgeColor: '#0ea5e9' },
       { label: 'My Documents', to: '/my-documents', icon: <DescriptionIcon fontSize="small" />, badgeColor: '#64748b' },
       { label: 'Training', to: '/my-training', icon: <SchoolIcon fontSize="small" />, badgeColor: '#0d9488' },
+      { label: 'Conduct & Grievances', to: '/my-cases', icon: <GavelIcon fontSize="small" />, badgeColor: '#b45309' },
       { label: 'Resignation / Retirement', to: '/my-exit', icon: <LogoutOutlinedIcon fontSize="small" />, badgeColor: '#94a3b8' },
       { label: 'Attendance', to: '/attendance', icon: <AccessTimeIcon fontSize="small" />, badgeColor: '#6366f1' },
       { label: 'My Payslips', to: '/my-payslips', icon: <ReceiptLongIcon fontSize="small" />, badgeColor: '#16a34a' },
@@ -247,6 +252,8 @@ export function DashboardLayout() {
     if (location.pathname === '/my-exit') return 'Resignation & Retirement';
     if (location.pathname === '/my-training') return 'Training & Development';
     if (location.pathname === '/training') return 'Training & Development';
+    if (location.pathname === '/my-cases') return 'Conduct & Grievances';
+    if (location.pathname === '/discipline') return 'Discipline & Grievances';
     if (location.pathname === '/offboarding') return 'Exit & Offboarding';
     if (location.pathname === '/attendance') return 'My Attendance';
     if (location.pathname === '/attendance/report') return 'Attendance Report';
