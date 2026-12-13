@@ -7,6 +7,12 @@
   cleared, records the final settlement and exit interview, marks the staff profile SEPARATED (removing them from payroll
   and attendance) and by default disables the login and revokes refresh tokens. New `SEPARATION_MANAGE` permission for
   HR_ADMIN and SYSTEM_ADMIN.
+- Added Training & Development (`training` package, migration V33): HR runs workshops, courses, seminars, conferences
+  and certifications with dates, hours, capacity and cost. Staff request a place on upcoming programmes (and can withdraw
+  before the start); HR approves or rejects, or nominates staff directly, within capacity. Once a programme starts HR
+  records attendance (with an optional certificate number) or no-shows, and completes it when every request is decided
+  and every attendee marked. Attendees rate the programme; each staff member has a training history with total hours.
+  New `TRAINING_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

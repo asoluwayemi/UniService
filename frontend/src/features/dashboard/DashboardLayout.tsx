@@ -127,6 +127,9 @@ export function DashboardLayout() {
     if (hasPermission('SEPARATION_MANAGE')) {
       hrPortalItems.push({ label: 'Exit & Offboarding', to: '/offboarding', icon: <PersonOffIcon fontSize="small" />, badgeColor: '#dc2626' });
     }
+    if (hasPermission('TRAINING_MANAGE')) {
+      hrPortalItems.push({ label: 'Training & Development', to: '/training', icon: <SchoolIcon fontSize="small" />, badgeColor: '#0d9488' });
+    }
     if (hasPermission('DOCUMENT_MANAGE')) {
       hrPortalItems.push({ label: 'Staff Documents', to: '/staff-documents', icon: <FolderIcon fontSize="small" />, badgeColor: '#64748b' });
     }
@@ -163,6 +166,7 @@ export function DashboardLayout() {
       { label: 'Leave Requests', to: '/leave', icon: <BeachAccessIcon fontSize="small" />, badgeColor: '#f59e0b' },
       { label: 'My Onboarding', to: '/my-onboarding', icon: <ChecklistIcon fontSize="small" />, badgeColor: '#0ea5e9' },
       { label: 'My Documents', to: '/my-documents', icon: <DescriptionIcon fontSize="small" />, badgeColor: '#64748b' },
+      { label: 'Training', to: '/my-training', icon: <SchoolIcon fontSize="small" />, badgeColor: '#0d9488' },
       { label: 'Resignation / Retirement', to: '/my-exit', icon: <LogoutOutlinedIcon fontSize="small" />, badgeColor: '#94a3b8' },
       { label: 'Attendance', to: '/attendance', icon: <AccessTimeIcon fontSize="small" />, badgeColor: '#6366f1' },
       { label: 'My Payslips', to: '/my-payslips', icon: <ReceiptLongIcon fontSize="small" />, badgeColor: '#16a34a' },
@@ -241,6 +245,8 @@ export function DashboardLayout() {
     if (location.pathname === '/staff-documents') return 'Staff Documents';
     if (location.pathname === '/my-documents') return 'My Documents';
     if (location.pathname === '/my-exit') return 'Resignation & Retirement';
+    if (location.pathname === '/my-training') return 'Training & Development';
+    if (location.pathname === '/training') return 'Training & Development';
     if (location.pathname === '/offboarding') return 'Exit & Offboarding';
     if (location.pathname === '/attendance') return 'My Attendance';
     if (location.pathname === '/attendance/report') return 'Attendance Report';
