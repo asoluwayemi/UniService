@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +31,8 @@ public class PayrollService {
     private final PayrollRunRepository runs;
     private final PayslipRepository payslips;
     private final StaffProfileRepository staffProfiles;
+    /** Per-staff extras such as pension and benefit premiums; empty when no module provides any. */
+    private final List<PayslipContributor> contributors;
 
     // ---- salary scales ----
 
@@ -168,6 +171,20 @@ public class PayrollService {
             if (c.getComponentType() == ComponentType.ALLOWANCE) allowances = allowances.add(amount);
             else deductions = deductions.add(amount);
         }
+        YearMonth period = YearMonth.parse(run.getPeriod());
+        for (PayslipContributor contributor : contributors) {
+            PayslipContributor.Contribution extra = contributor.contribute(staff, period, basic, allowances);
+            for (PayslipContributor.Line line : extra.lines()) {
+                BigDecimal amount = line.amount().setScale(2, RoundingMode.HALF_UP);
+                slip.getLines().add(PayslipLine.builder().payslip(slip).name(line.name())
+                        .componentType(line.type()).amount(amount).build());
+                if (line.type() == ComponentType.ALLOWANCE) allowances = allowances.add(amount);
+                else deductions = deductions.add(amount);
+            }
+            slip.setPensionEmployee(slip.getPensionEmployee().add(extra.employeePension()));
+            slip.setPensionEmployer(slip.getPensionEmployer().add(extra.employerPension()));
+            slip.setBenefitsEmployer(slip.getBenefitsEmployer().add(extra.employerBenefits()));
+        }
         BigDecimal gross = basic.add(allowances);
         if (deductions.compareTo(gross) > 0) {
             throw new IllegalArgumentException("Deductions exceed gross pay for staff " + staff.getStaffNumber());
@@ -244,6 +261,7 @@ public class PayrollService {
         return new PayslipResponse(p.getId(), p.getRun().getPeriod(), p.getStaffProfile().getId(),
                 u.getFirstName() + " " + u.getLastName(), p.getStaffProfile().getStaffNumber(),
                 p.getBasic(), p.getGross(), p.getTotalDeductions(), p.getNet(),
-                p.getLines().stream().map(l -> new PayslipLineResponse(l.getName(), l.getComponentType(), l.getAmount())).toList());
+                p.getLines().stream().map(l -> new PayslipLineResponse(l.getName(), l.getComponentType(), l.getAmount())).toList(),
+                p.getPensionEmployee(), p.getPensionEmployer(), p.getBenefitsEmployer());
     }
 }

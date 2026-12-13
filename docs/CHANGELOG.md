@@ -20,6 +20,15 @@
   when the case is closed. Hearing notes are visible to HR only. Grievances: staff raise them (optionally confidential, so
   HR alerts do not name them) and can withdraw; HR reviews, then resolves or dismisses with a written response. New
   `DISCIPLINE_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN.
+- Added Pensions & Benefits (`benefits` package, migration V35). Contributory pension: configurable staff and employer
+  rates (seeded at the statutory 8% and 10% of basic plus allowances), each staff member's PFA and RSA PIN (validated as
+  PEN plus 12 digits; staff can enter their own) or an exemption. Payroll now deducts the staff share as a payslip line and
+  records the employer share on the payslip, via a new `PayslipContributor` hook so payroll does not depend on benefits.
+  Benefit plans (health and life insurance, housing, transport) with staff and employer monthly costs; enrolled staff have
+  the staff share deducted for every month they are covered. A monthly pension remittance report groups contributions by
+  PFA. A gratuity calculator (months of basic per completed year of service, after a minimum number of years) helps with
+  final settlements. Staff see their pension details, contributions to date, benefits and gratuity estimate. New
+  `BENEFITS_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and SYSTEM_ADMIN.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

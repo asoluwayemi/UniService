@@ -37,5 +37,6 @@ public final class PayrollDtos {
     public record PayslipResponse(
             Long id, String period, Long staffProfileId, String staffName, String staffNumber,
             BigDecimal basic, BigDecimal gross, BigDecimal totalDeductions, BigDecimal net,
-            List<PayslipLineResponse> lines) {}
+            List<PayslipLineResponse> lines,
+            BigDecimal pensionEmployee, BigDecimal pensionEmployer, BigDecimal benefitsEmployer) {}
 }

@@ -40,10 +40,11 @@ class MigrationsApplyTest {
     void newPermissionsAreSeededForTheirRoles() {
         Integer granted = jdbc.queryForObject(
                 "select count(*) from role_permissions rp join permissions p on p.id = rp.permission_id "
-                        + "where p.name in ('RECRUITMENT_MANAGE','PAYROLL_MANAGE','ATTENDANCE_MANAGE','AUDIT_READ','REPORT_READ','DOCUMENT_MANAGE','SEPARATION_MANAGE','TRAINING_MANAGE','DISCIPLINE_MANAGE')",
+                        + "where p.name in ('RECRUITMENT_MANAGE','PAYROLL_MANAGE','ATTENDANCE_MANAGE','AUDIT_READ','REPORT_READ','DOCUMENT_MANAGE','SEPARATION_MANAGE','TRAINING_MANAGE','DISCIPLINE_MANAGE','BENEFITS_MANAGE')",
                 Integer.class);
         // HR_ADMIN+SYSTEM_ADMIN (recruitment, attendance, documents), FINANCE_OFFICER+SYSTEM_ADMIN (payroll),
-        // AUDITOR+SYSTEM_ADMIN (audit), 4 roles (reports), HR_ADMIN+SYSTEM_ADMIN (separation, training, discipline): 2+2+2+2+2+4+2+2+2 = 20
-        assertThat(granted).isEqualTo(20);
+        // AUDITOR+SYSTEM_ADMIN (audit), 4 roles (reports), HR_ADMIN+SYSTEM_ADMIN (separation, training, discipline),
+        // HR_ADMIN+FINANCE_OFFICER+SYSTEM_ADMIN (benefits): 2+2+2+2+2+4+2+2+2+3 = 23
+        assertThat(granted).isEqualTo(23);
     }
 }

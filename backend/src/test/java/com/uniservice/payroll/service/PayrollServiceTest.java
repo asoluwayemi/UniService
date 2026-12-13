@@ -37,7 +37,7 @@ class PayrollServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PayrollService(scales, components, runs, payslips, staffProfiles);
+        service = new PayrollService(scales, components, runs, payslips, staffProfiles, List.of());
         finance = new User();
         finance.setId(1L);
         finance.setUsername("fin");
@@ -83,6 +83,32 @@ class PayrollServiceTest {
         assertThat(run.totalDeductions()).isEqualByComparingTo("8000.00");
         assertThat(run.totalNet()).isEqualByComparingTo("117000.00");
         assertThat(run.status()).isEqualTo(RunStatus.DRAFT);
+    }
+
+    @Test
+    void generateAddsContributorLinesAndRecordsEmployerShare() {
+        PayslipContributor pension = (staff, period, basic, allowances) -> new PayslipContributor.Contribution(
+                List.of(new PayslipContributor.Line("Pension (8%)", ComponentType.DEDUCTION, basic.add(allowances).multiply(new BigDecimal("0.08")))),
+                new BigDecimal("9600.00"), new BigDecimal("12000.00"), new BigDecimal("1500.00"));
+        service = new PayrollService(scales, components, runs, payslips, staffProfiles, List.of(pension));
+        when(runs.findByPeriod("2027-01")).thenReturn(Optional.empty());
+        when(components.findByActiveTrueOrderByIdAsc()).thenReturn(List.of(
+                component("Housing", ComponentType.ALLOWANCE, CalcMode.PERCENT_OF_BASIC, "20")));
+        when(staffProfiles.findAll()).thenReturn(List.of(staff(1, "S-1", 10, 2, EmploymentStatus.ACTIVE)));
+        when(scales.findByGradeLevelAndGradeStep(10, 2)).thenReturn(Optional.of(
+                SalaryScale.builder().gradeLevel(10).gradeStep(2).annualBasic(new BigDecimal("1200000.00")).build()));
+
+        PayrollRunResponse run = service.generate(new GenerateRunRequest("2027-01"), finance);
+
+        // basic 100000 + housing 20000 = 120000 gross; pension 8% of 120000 = 9600
+        assertThat(run.totalGross()).isEqualByComparingTo("120000.00");
+        assertThat(run.totalDeductions()).isEqualByComparingTo("9600.00");
+        assertThat(run.totalNet()).isEqualByComparingTo("110400.00");
+        org.mockito.ArgumentCaptor<Payslip> slip = org.mockito.ArgumentCaptor.forClass(Payslip.class);
+        verify(payslips).save(slip.capture());
+        assertThat(slip.getValue().getLines()).extracting(PayslipLine::getName).contains("Pension (8%)");
+        assertThat(slip.getValue().getPensionEmployer()).isEqualByComparingTo("12000.00");
+        assertThat(slip.getValue().getBenefitsEmployer()).isEqualByComparingTo("1500.00");
     }
 
     @Test

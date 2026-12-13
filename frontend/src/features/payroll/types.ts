@@ -35,6 +35,9 @@ export interface Payslip {
   totalDeductions: number;
   net: number;
   lines: PayslipLine[];
+  pensionEmployee: number;
+  pensionEmployer: number;
+  benefitsEmployer: number;
 }
 
 export function money(value: number): string {

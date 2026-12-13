@@ -22,6 +22,13 @@ export function PayslipDetail({ payslip }: { payslip: Payslip }) {
       {deductions.map((l) => row(l.name, -l.amount))}
       <Divider />
       {row('Net pay', payslip.net, true)}
+      {(payslip.pensionEmployer > 0 || payslip.benefitsEmployer > 0) && (
+        <Typography variant="caption" color="text.secondary" sx={{ pt: 1 }}>
+          Paid by the university on top of your pay:
+          {payslip.pensionEmployer > 0 && ` pension ${money(payslip.pensionEmployer)}`}
+          {payslip.benefitsEmployer > 0 && ` · benefits ${money(payslip.benefitsEmployer)}`}
+        </Typography>
+      )}
     </Stack>
   );
 }
