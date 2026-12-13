@@ -29,6 +29,10 @@
   PFA. A gratuity calculator (months of basic per completed year of service, after a minimum number of years) helps with
   final settlements. Staff see their pension details, contributions to date, benefits and gratuity estimate. New
   `BENEFITS_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and SYSTEM_ADMIN.
+- The HR staff profile now has tabs alongside the overview: Training (attended programmes, hours, certificates),
+  Conduct (disciplinary cases and outcomes; grievances stay out, as they may be confidential), Pension & Benefits (PFA
+  and RSA PIN, contributions to date, gratuity estimate, plan cover; new `GET /api/benefits/staff/{id}`) and Documents
+  (with download). Each tab shows only for users with the matching permission.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

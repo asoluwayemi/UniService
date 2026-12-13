@@ -50,6 +50,9 @@ public class BenefitsController {
         return service.saveAccount(staffProfileId, r, p.getUser());
     }
 
+    @GetMapping("/staff/{staffProfileId}") @PreAuthorize(MANAGE)
+    public MyBenefitsResponse forStaff(@PathVariable Long staffProfileId) { return service.forStaff(staffProfileId); }
+
     @GetMapping("/pension/remittance") @PreAuthorize(MANAGE)
     public RemittanceResponse remittance(@RequestParam String period) {
         return service.remittance(period);

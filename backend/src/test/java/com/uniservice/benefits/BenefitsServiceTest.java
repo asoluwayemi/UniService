@@ -222,4 +222,19 @@ class BenefitsServiceTest {
         assertThat(r.pension().hasAccount()).isFalse();
         assertThat(r.gratuity()).isNotNull();
     }
+
+    @Test
+    void forStaff_returnsTheSameSummaryForHr() {
+        profile.setDateOfFirstAppointment(null); // no gratuity estimate possible: left out rather than failing
+        when(accounts.findByStaffProfile(profile)).thenReturn(Optional.of(PensionAccount.builder().staffProfile(profile)
+                .pfaName("Alpha Pensions").rsaPin("PEN100123456789").build()));
+        when(enrollments.findByStaffProfileOrderByStartDateDesc(profile)).thenReturn(List.of());
+        when(payslips.findByStaffProfileAndRunStatusOrderByRunPeriodDesc(profile, RunStatus.FINALIZED)).thenReturn(List.of());
+
+        MyBenefitsResponse r = service.forStaff(10L);
+
+        assertThat(r.pension().pfaName()).isEqualTo("Alpha Pensions");
+        assertThat(r.gratuity()).isNull();
+        assertThat(r.pensionEmployeeToDate()).isZero();
+    }
 }

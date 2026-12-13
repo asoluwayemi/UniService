@@ -15,6 +15,8 @@ import {
   ListItemSecondaryAction,
   ListItemText,
   Stack,
+  Tab,
+  Tabs,
   Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
@@ -31,6 +33,7 @@ import { AddEmploymentHistoryDialog } from './AddEmploymentHistoryDialog';
 import { AcademicProgressSection } from './AcademicProgressSection';
 import { NonAcademicProgressSection } from './NonAcademicProgressSection';
 import { GenerateCvModal } from './GenerateCvModal';
+import { BenefitsTab, ConductTab, DocumentsTab, TrainingTab } from './StaffRecordTabs';
 import type { StaffProfile } from './types';
 import type { AppraisalSummary } from '../appraisal/types';
 
@@ -48,6 +51,16 @@ export function StaffProfileDetailPage() {
   const [addHistoryOpen, setAddHistoryOpen] = useState(false);
   const [cvModalOpen, setCvModalOpen] = useState(false);
   const [appraisals, setAppraisals] = useState<AppraisalSummary[] | null>(null);
+  const [tab, setTab] = useState('overview');
+
+  // Each record tab appears only for people allowed to read it.
+  const tabs = [
+    { key: 'overview', label: 'Overview', show: true },
+    { key: 'training', label: 'Training', show: hasPermission('TRAINING_MANAGE') },
+    { key: 'conduct', label: 'Conduct', show: hasPermission('DISCIPLINE_MANAGE') },
+    { key: 'benefits', label: 'Pension & Benefits', show: hasPermission('BENEFITS_MANAGE') },
+    { key: 'documents', label: 'Documents', show: hasPermission('DOCUMENT_MANAGE') },
+  ].filter((t) => t.show);
 
   const load = useCallback(() => {
     httpClient
@@ -116,6 +129,18 @@ export function StaffProfileDetailPage() {
 
       <StaffProfileCard profile={profile} />
 
+      {tabs.length > 1 && (
+        <Tabs value={tab} onChange={(_, v: string) => setTab(v)} variant="scrollable" sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          {tabs.map((t) => <Tab key={t.key} value={t.key} label={t.label} />)}
+        </Tabs>
+      )}
+
+      {tab === 'training' && <TrainingTab staffProfileId={profile.id} />}
+      {tab === 'conduct' && <ConductTab staffProfileId={profile.id} />}
+      {tab === 'benefits' && <BenefitsTab staffProfileId={profile.id} />}
+      {tab === 'documents' && <DocumentsTab staffProfileId={profile.id} />}
+
+      {tab === 'overview' && (<>
       {/* Progress & Activities Section (Academic vs Non-Academic) */}
       {isAcademic ? (
         <AcademicProgressSection staffProfileId={profile.id} isMine={false} />
@@ -228,6 +253,7 @@ export function StaffProfileDetailPage() {
           </CardContent>
         </Card>
       )}
+      </>)}
 
       {editOpen && (
         <EditStaffProfileDialog

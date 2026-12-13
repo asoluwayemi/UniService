@@ -254,7 +254,16 @@ public class BenefitsService {
 
     @Transactional(readOnly = true)
     public MyBenefitsResponse mine(User user) {
-        StaffProfile profile = myProfile(user);
+        return summary(myProfile(user));
+    }
+
+    /** The same summary for HR and Finance, shown on the staff profile. */
+    @Transactional(readOnly = true)
+    public MyBenefitsResponse forStaff(Long staffProfileId) {
+        return summary(findStaff(staffProfileId));
+    }
+
+    private MyBenefitsResponse summary(StaffProfile profile) {
         LocalDate today = today();
         BigDecimal employee = BigDecimal.ZERO, employer = BigDecimal.ZERO;
         for (Payslip slip : payslips.findByStaffProfileAndRunStatusOrderByRunPeriodDesc(profile, RunStatus.FINALIZED)) {
