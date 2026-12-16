@@ -2,6 +2,8 @@ package com.uniservice.notification.service;
 
 import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
+import com.uniservice.notification.email.EmailSender;
+import com.uniservice.notification.email.MailProperties;
 import com.uniservice.notification.entity.Notification;
 import com.uniservice.notification.repository.NotificationRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +24,8 @@ class NotificationServiceTest {
 
     @Mock private NotificationRepository repository;
     @Mock private UserRepository userRepository;
+    @Mock private EmailSender emailSender;
+    private final MailProperties mailProperties = new MailProperties();
 
     private NotificationService service;
 
@@ -29,7 +33,8 @@ class NotificationServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new NotificationService(repository, userRepository);
+        mailProperties.setAppUrl("https://hr.example.edu/");
+        service = new NotificationService(repository, userRepository, emailSender, mailProperties);
         owner = new User();
         owner.setId(1L);
         owner.setUsername("jdoe");
@@ -94,5 +99,44 @@ class NotificationServiceTest {
         assertThat(result).isFalse();
         assertThat(owner.isNotificationsEnabled()).isFalse();
         verify(userRepository).save(owner);
+    }
+
+    @Test
+    void notify_emailsACopyWithAFullLink_whenRecipientHasAnEmailAddress() {
+        owner.setNotificationsEnabled(true);
+        owner.setEmail("jdoe@example.edu");
+        owner.setFirstName("Jane");
+
+        service.notify(owner, "Your leave was approved", "/leave");
+
+        verify(emailSender).send(eq("jdoe@example.edu"), eq("UniService: Your leave was approved"),
+                argThat(body -> body.startsWith("Hello Jane,") && body.contains("Your leave was approved")
+                        && body.contains("https://hr.example.edu/leave")));
+    }
+
+    @Test
+    void notify_sendsNoEmail_whenRecipientHasNoEmailAddress() {
+        owner.setNotificationsEnabled(true);
+
+        service.notify(owner, "hello", "/somewhere");
+
+        verify(emailSender, never()).send(any(), any(), any());
+    }
+
+    @Test
+    void notify_sendsNoEmail_whenRecipientHasNotificationsDisabled() {
+        owner.setNotificationsEnabled(false);
+        owner.setEmail("jdoe@example.edu");
+
+        service.notify(owner, "hello", "/somewhere");
+
+        verify(emailSender, never()).send(any(), any(), any());
+    }
+
+    @Test
+    void emailBody_fallsBackToUsername_andOmitsTheLinkWhenThereIsNone() {
+        String body = service.emailBody(owner, "Query issued", null);
+
+        assertThat(body).startsWith("Hello jdoe,").doesNotContain("Open it here");
     }
 }

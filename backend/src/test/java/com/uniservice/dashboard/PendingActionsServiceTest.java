@@ -1,0 +1,208 @@
+package com.uniservice.dashboard;
+
+import com.uniservice.appraisal.entity.AppraisalCycle;
+import com.uniservice.appraisal.entity.AppraisalForm;
+import com.uniservice.appraisal.entity.AppraisalStatus;
+import com.uniservice.appraisal.repository.AppraisalFormRepository;
+import com.uniservice.appraisal.service.AppraisalService;
+import com.uniservice.auth.entity.User;
+import com.uniservice.dashboard.dto.PendingAction;
+import com.uniservice.dashboard.service.PendingActionsService;
+import com.uniservice.discipline.entity.CaseStatus;
+import com.uniservice.discipline.entity.DisciplinaryCase;
+import com.uniservice.discipline.entity.GrievanceStatus;
+import com.uniservice.discipline.repository.DisciplinaryCaseRepository;
+import com.uniservice.discipline.repository.GrievanceRepository;
+import com.uniservice.documents.entity.StaffDocument;
+import com.uniservice.documents.repository.StaffDocumentRepository;
+import com.uniservice.leave.dto.LeaveRequestResponse;
+import com.uniservice.leave.service.LeaveRequestService;
+import com.uniservice.separation.entity.SeparationStatus;
+import com.uniservice.separation.repository.SeparationRequestRepository;
+import com.uniservice.staff.entity.StaffProfile;
+import com.uniservice.staff.repository.StaffProfileRepository;
+import com.uniservice.training.entity.EnrollmentStatus;
+import com.uniservice.training.entity.TrainingEnrollment;
+import com.uniservice.training.entity.TrainingProgram;
+import com.uniservice.training.repository.TrainingEnrollmentRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT) // every source is stubbed empty; each test fills in the ones it checks
+class PendingActionsServiceTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
+
+    @Mock private StaffProfileRepository staffProfiles;
+    @Mock private DisciplinaryCaseRepository cases;
+    @Mock private GrievanceRepository grievances;
+    @Mock private TrainingEnrollmentRepository enrollments;
+    @Mock private SeparationRequestRepository separations;
+    @Mock private StaffDocumentRepository documents;
+    @Mock private AppraisalFormRepository appraisalForms;
+    @Mock private AppraisalService appraisals;
+    @Mock private LeaveRequestService leave;
+
+    private PendingActionsService service;
+    private User user;
+    private StaffProfile profile;
+
+    @BeforeEach
+    void setUp() {
+        Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
+                appraisalForms, appraisals, leave, clock);
+        user = new User();
+        user.setId(7L);
+        profile = new StaffProfile();
+        profile.setId(10L);
+        when(staffProfiles.findByUser(user)).thenReturn(Optional.of(profile));
+        when(cases.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of());
+        when(enrollments.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of());
+        when(documents.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of());
+        when(appraisalForms.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of());
+        when(leave.handovers(user)).thenReturn(List.of());
+        when(leave.pending(user)).thenReturn(List.of());
+        when(appraisals.listPendingMyAction(user)).thenReturn(List.of());
+    }
+
+    @Test
+    void nothingPending_givesAnEmptyList() {
+        assertThat(service.actionsFor(user, Set.of())).isEmpty();
+    }
+
+    @Test
+    void openQuery_isListedWithItsDeadline_andFlaggedOnceOverdue() {
+        DisciplinaryCase due = DisciplinaryCase.builder().staffProfile(profile).status(CaseStatus.QUERY_ISSUED)
+                .responseDueDate(TODAY.plusDays(3)).build();
+        due.setId(1L);
+        DisciplinaryCase late = DisciplinaryCase.builder().staffProfile(profile).status(CaseStatus.QUERY_ISSUED)
+                .responseDueDate(TODAY.minusDays(1)).build();
+        late.setId(2L);
+        when(cases.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of(due, late));
+
+        List<PendingAction> actions = service.actionsFor(user, Set.of());
+
+        assertThat(actions).extracting(PendingAction::title).containsExactly("Respond to query #2", "Respond to query #1");
+        assertThat(actions.get(0).overdue()).isTrue();
+        assertThat(actions.get(1).overdue()).isFalse();
+        assertThat(actions.get(1).link()).isEqualTo("/my-cases");
+    }
+
+    @Test
+    void training_asksForARatingAfterAttending_andFlagsCoursesStartingWithinTwoWeeks() {
+        TrainingProgram past = TrainingProgram.builder().title("Excel basics").startDate(TODAY.minusDays(30)).endDate(TODAY.minusDays(29)).build();
+        TrainingProgram soon = TrainingProgram.builder().title("First aid").location("Senate Hall").startDate(TODAY.plusDays(5)).endDate(TODAY.plusDays(5)).build();
+        TrainingProgram later = TrainingProgram.builder().title("Leadership").startDate(TODAY.plusDays(40)).endDate(TODAY.plusDays(41)).build();
+        when(enrollments.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of(
+                TrainingEnrollment.builder().program(past).staffProfile(profile).status(EnrollmentStatus.ATTENDED).build(),
+                TrainingEnrollment.builder().program(soon).staffProfile(profile).status(EnrollmentStatus.APPROVED).build(),
+                TrainingEnrollment.builder().program(later).staffProfile(profile).status(EnrollmentStatus.APPROVED).build()));
+
+        List<PendingAction> actions = service.actionsFor(user, Set.of());
+
+        assertThat(actions).extracting(PendingAction::title).containsExactlyInAnyOrder("Rate Excel basics", "First aid starts soon");
+        assertThat(actions).filteredOn(a -> a.title().startsWith("First aid")).first()
+                .satisfies(a -> assertThat(a.detail()).contains("Senate Hall"));
+    }
+
+    @Test
+    void documents_expiringWithinSixtyDaysOrAlreadyExpired_areListed() {
+        when(documents.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of(
+                StaffDocument.builder().staffProfile(profile).title("Passport").expiryDate(TODAY.minusDays(2)).build(),
+                StaffDocument.builder().staffProfile(profile).title("Practising licence").expiryDate(TODAY.plusDays(30)).build(),
+                StaffDocument.builder().staffProfile(profile).title("Medical report").expiryDate(TODAY.plusDays(200)).build(),
+                StaffDocument.builder().staffProfile(profile).title("Degree certificate").build()));
+
+        List<PendingAction> actions = service.actionsFor(user, Set.of());
+
+        assertThat(actions).extracting(PendingAction::title).containsExactly("Expired: Passport", "Renew soon: Practising licence");
+    }
+
+    @Test
+    void ownAppraisal_inDraftOrAwaitingComment_isListed() {
+        AppraisalCycle cycle = AppraisalCycle.builder().year(2026).build();
+        AppraisalForm draft = AppraisalForm.builder().cycle(cycle).staffProfile(profile).status(AppraisalStatus.STAFF_DRAFT).build();
+        draft.setId(5L);
+        when(appraisalForms.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of(draft));
+
+        List<PendingAction> actions = service.actionsFor(user, Set.of());
+
+        assertThat(actions).singleElement().satisfies(a -> {
+            assertThat(a.title()).isEqualTo("Complete your 2026 appraisal form");
+            assertThat(a.link()).isEqualTo("/appraisals/5");
+        });
+    }
+
+    @Test
+    void leave_listsPendingHandoversAndTheReviewQueue() {
+        LeaveRequestResponse handover = mock(LeaveRequestResponse.class);
+        when(handover.handoverStatus()).thenReturn("PENDING");
+        when(handover.staffName()).thenReturn("Ada Obi");
+        when(handover.startDate()).thenReturn(TODAY.plusDays(7));
+        when(handover.endDate()).thenReturn(TODAY.plusDays(20));
+        LeaveRequestResponse accepted = mock(LeaveRequestResponse.class);
+        when(accepted.handoverStatus()).thenReturn("ACCEPTED");
+        when(leave.handovers(user)).thenReturn(List.of(handover, accepted));
+        when(leave.pending(user)).thenReturn(List.of(mock(LeaveRequestResponse.class), mock(LeaveRequestResponse.class)));
+
+        List<PendingAction> actions = service.actionsFor(user, Set.of());
+
+        assertThat(actions).extracting(PendingAction::title)
+                .containsExactly("Accept leave handover from Ada Obi", "Leave requests to review");
+        assertThat(actions.get(1).count()).isEqualTo(2);
+    }
+
+    @Test
+    void hrQueues_appearOnlyForTheMatchingPermission_andOnlyWhenNotEmpty() {
+        when(enrollments.countByStatus(EnrollmentStatus.REQUESTED)).thenReturn(4L);
+        when(cases.countByStatus(CaseStatus.RESPONDED)).thenReturn(1L);
+        when(cases.countByStatus(CaseStatus.APPEALED)).thenReturn(0L);
+        when(grievances.countByStatus(GrievanceStatus.SUBMITTED)).thenReturn(2L);
+        when(separations.countByStatus(SeparationStatus.SUBMITTED)).thenReturn(3L);
+
+        List<PendingAction> trainingOnly = service.actionsFor(user, Set.of("TRAINING_MANAGE"));
+        assertThat(trainingOnly).singleElement().satisfies(a -> {
+            assertThat(a.title()).isEqualTo("Training requests to review");
+            assertThat(a.count()).isEqualTo(4);
+        });
+
+        List<PendingAction> discipline = service.actionsFor(user, Set.of("DISCIPLINE_MANAGE"));
+        assertThat(discipline).extracting(PendingAction::title)
+                .containsExactlyInAnyOrder("Query responses awaiting a hearing or decision", "New grievances");
+        verify(separations, never()).countByStatus(any());
+    }
+
+    @Test
+    void aFailingSource_isSkipped_andTheRestStillShow() {
+        when(cases.findByStaffProfileOrderByCreatedAtDesc(profile)).thenThrow(new IllegalStateException("boom"));
+        when(leave.pending(user)).thenReturn(List.of(mock(LeaveRequestResponse.class)));
+
+        assertThat(service.actionsFor(user, Set.of())).extracting(PendingAction::title).containsExactly("Leave requests to review");
+    }
+
+    @Test
+    void userWithoutAStaffProfile_stillSeesReviewQueues() {
+        when(staffProfiles.findByUser(user)).thenReturn(Optional.empty());
+        when(leave.pending(user)).thenReturn(List.of(mock(LeaveRequestResponse.class)));
+
+        assertThat(service.actionsFor(user, Set.of())).extracting(PendingAction::title).containsExactly("Leave requests to review");
+        verifyNoInteractions(cases, documents);
+    }
+}

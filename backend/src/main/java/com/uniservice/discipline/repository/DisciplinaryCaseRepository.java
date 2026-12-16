@@ -10,5 +10,6 @@ import java.util.List;
 public interface DisciplinaryCaseRepository extends JpaRepository<DisciplinaryCase, Long> {
     List<DisciplinaryCase> findAllByOrderByCreatedAtDesc();
     List<DisciplinaryCase> findByStatusOrderByCreatedAtDesc(CaseStatus status);
+    long countByStatus(CaseStatus status);
     List<DisciplinaryCase> findByStaffProfileOrderByCreatedAtDesc(StaffProfile staffProfile);
 }

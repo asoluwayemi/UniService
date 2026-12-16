@@ -12,5 +12,6 @@ public interface SeparationRequestRepository extends JpaRepository<SeparationReq
     List<SeparationRequest> findByStaffProfileOrderByCreatedAtDesc(StaffProfile staffProfile);
     List<SeparationRequest> findAllByOrderByCreatedAtDesc();
     List<SeparationRequest> findByStatusOrderByCreatedAtDesc(SeparationStatus status);
+    long countByStatus(SeparationStatus status);
     boolean existsByStaffProfileAndStatusIn(StaffProfile staffProfile, Collection<SeparationStatus> statuses);
 }

@@ -10,5 +10,6 @@ import java.util.List;
 public interface GrievanceRepository extends JpaRepository<Grievance, Long> {
     List<Grievance> findAllByOrderByCreatedAtDesc();
     List<Grievance> findByStatusOrderByCreatedAtDesc(GrievanceStatus status);
+    long countByStatus(GrievanceStatus status);
     List<Grievance> findByStaffProfileOrderByCreatedAtDesc(StaffProfile staffProfile);
 }

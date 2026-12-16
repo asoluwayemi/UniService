@@ -33,6 +33,23 @@
   Conduct (disciplinary cases and outcomes; grievances stay out, as they may be confidential), Pension & Benefits (PFA
   and RSA PIN, contributions to date, gratuity estimate, plan cover; new `GET /api/benefits/staff/{id}`) and Documents
   (with download). Each tab shows only for users with the matching permission.
+- Dashboard "Waiting for you" panel (`GET /api/dashboard/actions`), shown above every dashboard. Personal to-dos:
+  queries to answer and upcoming hearings, training to rate or starting within 14 days, documents expired or expiring
+  within 60 days, own appraisal to complete or comment on, leave handovers to accept. Review queues: leave requests
+  and appraisals awaiting the user, plus training requests, query responses, appeals, grievances and exits for users
+  with the matching permission. Overdue items come first; one failing module does not hide the rest.
+- Email copies of in-app notifications over SMTP, sent after the transaction commits and on a background thread.
+  Off by default (`app.mail.enabled=false`); see `application.properties` for the `app.mail.*` settings. Staff who
+  turn notifications off get no emails either.
+- Redesigned sign-in page: honest product copy instead of decorative portal cards and unverified security claims,
+  "username or email" sign-in, field validation, Caps Lock warning, distinct messages for wrong details, an
+  unreachable server and rate limiting, password-manager friendly fields, and a link to current vacancies.
+- Self-service password reset by email (`/forgot-password`, `/reset-password`; `POST /api/auth/password-reset/request`
+  and `/confirm`, `GET /api/auth/password-reset/available`). Offered only when email is configured; otherwise the
+  sign-in page points to the HR or ICT help desk. Replies never reveal whether an account exists. Links expire after
+  30 minutes, work once, and a new one is sent at most every 2 minutes per account. Only a SHA-256 hash of the token
+  is stored (V36, `password_reset_tokens`), the token is removed from the address bar on arrival, a reset signs the
+  account out on every device, and the owner is told the password was changed.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

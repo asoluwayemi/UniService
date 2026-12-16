@@ -39,6 +39,7 @@ public class SecurityConfig {
             .exceptionHandling(e -> e.authenticationEntryPoint(jwtAuthenticationEntryPoint))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/token/refresh", "/api/auth/logout").permitAll()
+                .requestMatchers("/api/auth/password-reset/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/careers/vacancies").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/careers/vacancies/*/apply").permitAll()

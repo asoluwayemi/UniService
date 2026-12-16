@@ -15,5 +15,6 @@ public interface TrainingEnrollmentRepository extends JpaRepository<TrainingEnro
     List<TrainingEnrollment> findByProgramAndStatusIn(TrainingProgram program, Collection<EnrollmentStatus> statuses);
     boolean existsByProgramAndStaffProfileAndStatusIn(TrainingProgram program, StaffProfile staffProfile, Collection<EnrollmentStatus> statuses);
     long countByProgramAndStatus(TrainingProgram program, EnrollmentStatus status);
+    long countByStatus(EnrollmentStatus status);
     long countByProgramAndStatusIn(TrainingProgram program, Collection<EnrollmentStatus> statuses);
 }

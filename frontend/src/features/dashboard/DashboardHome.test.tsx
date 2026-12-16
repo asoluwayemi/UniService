@@ -7,6 +7,9 @@ vi.mock('../../app/AuthContext', () => ({
   useAuth: vi.fn(),
 }));
 
+vi.mock('./PendingActionsCard', () => ({
+  PendingActionsCard: () => <div>Waiting for you</div>,
+}));
 vi.mock('./AdminDashboardHome', () => ({
   AdminDashboardHome: () => <div>Admin Dashboard</div>,
 }));
@@ -55,6 +58,7 @@ describe('DashboardHome', () => {
     render(<DashboardHome />);
 
     expect(screen.getByText('Admin Dashboard')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for you')).toBeInTheDocument();
   });
 
   it('renders the academic dashboard for an ACADEMIC_STAFF user with no management permissions', () => {
