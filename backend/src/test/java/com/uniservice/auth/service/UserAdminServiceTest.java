@@ -127,4 +127,20 @@ class UserAdminServiceTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("already taken");
     }
+
+    @Test
+    void setEnabled_true_alsoLiftsASignInLockout() {
+        User target = new User();
+        target.setId(5L);
+        target.setUsername("jdoe");
+        target.setFailedLoginCount(2);
+        target.setLockedUntil(java.time.Instant.now().plusSeconds(600));
+        when(userRepository.findById(5L)).thenReturn(Optional.of(target));
+        when(userRepository.save(target)).thenReturn(target);
+
+        service.setEnabled(5L, true, actorWithRole(systemAdminRole));
+
+        assertThat(target.getLockedUntil()).isNull();
+        assertThat(target.getFailedLoginCount()).isZero();
+    }
 }

@@ -37,6 +37,11 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", "Invalid credentials"));
     }
 
+    @ExceptionHandler(com.uniservice.auth.service.AccountLockedException.class)
+    public ResponseEntity<?> tooManyAttempts(com.uniservice.auth.service.AccountLockedException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", ex.getMessage()));
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<?> accessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)

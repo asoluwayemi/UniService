@@ -112,4 +112,15 @@ describe('LoginPage', () => {
     renderPage();
     expect(await screen.findByRole('link', { name: /forgot your password/i })).toHaveAttribute('href', '/forgot-password');
   });
+
+  it('shows the lockout message from the server, including how long to wait', async () => {
+    login.mockRejectedValueOnce({ response: { status: 429, data: { message: 'Too many failed sign-in attempts. Try again in 15 minutes, or reset your password.' } } });
+    renderPage();
+
+    await userEvent.type(screen.getByLabelText(/username or email/i), 'jdoe');
+    await userEvent.type(screen.getByLabelText(/^password/i), 'wrong');
+    await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(await screen.findByText(/try again in 15 minutes/i)).toBeInTheDocument();
+  });
 });

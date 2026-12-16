@@ -41,4 +41,10 @@ public class User extends BaseEntity{
  @Column(name="notifications_enabled", nullable=false)
  @Builder.Default
  private boolean notificationsEnabled=true;
+ @Column(name="failed_login_count", nullable=false)
+ @Builder.Default
+ private int failedLoginCount=0;
+ /** Sign-in is refused until this time after too many failed attempts. */
+ @Column(name="locked_until")
+ private Instant lockedUntil;
 }

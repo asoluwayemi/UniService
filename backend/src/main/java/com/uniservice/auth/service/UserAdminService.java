@@ -77,6 +77,11 @@ public class UserAdminService {
             throw new AccessDeniedException("Only SYSTEM_ADMIN can enable/disable accounts.");
         }
         target.setEnabled(enabled);
+        if (enabled) {
+            // Re-enabling also lifts a sign-in lockout, so an admin can let someone straight back in.
+            target.setFailedLoginCount(0);
+            target.setLockedUntil(null);
+        }
         User saved = userRepository.save(target);
         return new UserSummaryResponse(saved.getId(), saved.getUsername(), saved.getEmail(),
                 saved.getFirstName(), saved.getLastName(), saved.isEnabled(),

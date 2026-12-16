@@ -50,6 +50,11 @@
   30 minutes, work once, and a new one is sent at most every 2 minutes per account. Only a SHA-256 hash of the token
   is stored (V36, `password_reset_tokens`), the token is removed from the address bar on arrival, a reset signs the
   account out on every device, and the owner is told the password was changed.
+- Sign-in protection: an account locks for 15 minutes after 5 wrong passwords in a row (V37 adds
+  `users.failed_login_count` and `locked_until`); the owner is notified, and a password reset or re-enabling the
+  account lifts the lock. Each client address is also limited to 20 sign-in attempts per 5 minutes and a few reset
+  requests per 15 minutes (HTTP 429 with `Retry-After`). Disabled and unknown accounts now get the same "invalid
+  credentials" reply as a wrong password instead of a server error. Limits are set with `app.security.*`.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

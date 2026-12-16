@@ -138,10 +138,14 @@ class PasswordResetServiceTest {
         when(tokens.findByTokenHash(PasswordResetService.hash(token))).thenReturn(Optional.of(stored));
         when(tokens.findByUserAndUsedAtIsNull(user)).thenReturn(List.of(stored));
         when(encoder.encode("a-new-passphrase")).thenReturn("ENCODED");
+        user.setFailedLoginCount(3);
+        user.setLockedUntil(NOW.plusSeconds(300));
 
         service.resetPassword(token, "a-new-passphrase");
 
         assertThat(user.getPasswordHash()).isEqualTo("ENCODED");
+        assertThat(user.getFailedLoginCount()).isZero();
+        assertThat(user.getLockedUntil()).as("a reset lifts a sign-in lockout").isNull();
         assertThat(stored.getUsedAt()).isEqualTo(NOW);
         verify(users).save(user);
         verify(refreshTokens).revokeAll(user);

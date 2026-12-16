@@ -38,12 +38,15 @@ const HIGHLIGHTS: { icon: ReactNode; title: string; text: string }[] = [
 
 /** Turns a failed login into a message the person can act on, without saying whether the account exists. */
 function loginErrorMessage(e: unknown): string {
-  const response = (e as { response?: { status?: number } }).response;
+  const response = (e as { response?: { status?: number; data?: { message?: string } } }).response;
   if (!response) return 'We could not reach the server. Check your connection and try again.';
   if (response.status === 401 || response.status === 403 || response.status === 400) {
     return 'That username or password is not right. Check them and try again.';
   }
-  if (response.status === 429) return 'Too many attempts. Wait a minute, then try again.';
+  if (response.status === 429) {
+    // The server says how long to wait (account lockout or too many tries from this device).
+    return response.data?.message ?? 'Too many attempts. Wait a few minutes, then try again.';
+  }
   return 'Something went wrong on our side. Please try again in a moment.';
 }
 

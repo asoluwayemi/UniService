@@ -89,6 +89,8 @@ public class PasswordResetService {
             throw new IllegalArgumentException(INVALID_LINK);
         }
         user.setPasswordHash(encoder.encode(newPassword));
+        user.setFailedLoginCount(0); // a reset also lifts any sign-in lockout
+        user.setLockedUntil(null);
         users.save(user);
         expireOpenTokens(user, now);
         refreshTokens.revokeAll(user); // signs out every device that was signed in with the old password
