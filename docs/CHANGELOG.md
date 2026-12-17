@@ -55,6 +55,14 @@
   account lifts the lock. Each client address is also limited to 20 sign-in attempts per 5 minutes and a few reset
   requests per 15 minutes (HTTP 429 with `Retry-After`). Disabled and unknown accounts now get the same "invalid
   credentials" reply as a wrong password instead of a server error. Limits are set with `app.security.*`.
+- Profile change requests (`profilechange` package, migration V38). Staff ask HR to change their bank details, legal
+  name, date of birth, gender, nationality, NIN or TIN, with a reason; values are checked (account number 6-20 digits,
+  NIN 11 digits, plausible birth date) and only one request per kind can be open. HR (STAFF_WRITE plus HR step-up) sees
+  the record and the requested values side by side at `/profile-changes` and approves or rejects with a comment;
+  approval updates the record and keeps the old values. Nobody can review a change to their own record. Staff are
+  notified of the decision, with a fraud warning for bank changes, and HR sees open requests on the dashboard.
+  `PATCH /api/staff/me` still lets staff edit phone, address and emergency contact, and set date of birth, gender and
+  nationality once; changing those afterwards needs a request.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

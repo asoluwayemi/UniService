@@ -86,16 +86,30 @@ public class StaffProfileService {
     @Transactional
     public StaffProfileResponse updateMyContactInfo(User currentUser, UpdateContactInfoRequest request) {
         StaffProfile profile = getOrCreateProfileFor(currentUser);
-        profile.setDateOfBirth(request.getDateOfBirth());
-        profile.setGender(request.getGender());
+        // Date of birth, gender and nationality can be filled in once; changing them afterwards needs HR approval
+        // (a profile change request), because they drive retirement dates, pensions and statutory records.
+        profile.setDateOfBirth(setOnce("date of birth", profile.getDateOfBirth(), request.getDateOfBirth()));
+        profile.setGender(setOnce("gender", profile.getGender(), request.getGender()));
+        profile.setNationality(setOnce("nationality", blankToNull(profile.getNationality()), blankToNull(request.getNationality())));
         profile.setPhone(request.getPhone());
         profile.setAddress(request.getAddress());
-        profile.setNationality(request.getNationality());
         profile.setEmergencyContactName(request.getEmergencyContactName());
         profile.setEmergencyContactRelationship(request.getEmergencyContactRelationship());
         profile.setEmergencyContactPhone(request.getEmergencyContactPhone());
         StaffProfile saved = staffProfileRepository.save(profile);
         return toResponse(saved);
+    }
+
+    /** Keeps the current value when none is sent, accepts a first value, refuses a different one. */
+    private static <T> T setOnce(String label, T current, T requested) {
+        if (requested == null || current == null || current.equals(requested)) {
+            return requested == null ? current : requested;
+        }
+        throw new IllegalArgumentException("To change your " + label + ", send HR a change request from your profile page.");
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
     }
 
     @Transactional

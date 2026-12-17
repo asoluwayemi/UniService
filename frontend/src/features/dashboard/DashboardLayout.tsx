@@ -57,6 +57,7 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import PersonOffIcon from '@mui/icons-material/PersonOff';
 import GavelIcon from '@mui/icons-material/Gavel';
 import SavingsIcon from '@mui/icons-material/Savings';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 
 import { useAuth } from '../../app/AuthContext';
 import { httpClient } from '../../app/httpClient';
@@ -137,6 +138,9 @@ export function DashboardLayout() {
     }
     if (hasPermission('TRAINING_MANAGE')) {
       hrPortalItems.push({ label: 'Training & Development', to: '/training', icon: <SchoolIcon fontSize="small" />, badgeColor: '#0d9488' });
+    }
+    if (hasPermission('STAFF_WRITE')) {
+      hrPortalItems.push({ label: 'Profile Changes', to: '/profile-changes', icon: <ManageAccountsIcon fontSize="small" />, badgeColor: '#0891b2' });
     }
     if (hasPermission('DOCUMENT_MANAGE')) {
       hrPortalItems.push({ label: 'Staff Documents', to: '/staff-documents', icon: <FolderIcon fontSize="small" />, badgeColor: '#64748b' });
@@ -257,6 +261,7 @@ export function DashboardLayout() {
     if (location.pathname === '/reports') return 'HR Reports';
     if (location.pathname === '/audit') return 'Audit Log';
     if (location.pathname === '/staff-documents') return 'Staff Documents';
+    if (location.pathname === '/profile-changes') return 'Profile Changes';
     if (location.pathname === '/my-documents') return 'My Documents';
     if (location.pathname === '/my-exit') return 'Resignation & Retirement';
     if (location.pathname === '/my-training') return 'Training & Development';

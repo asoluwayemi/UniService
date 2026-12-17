@@ -11,6 +11,8 @@ import com.uniservice.discipline.repository.DisciplinaryCaseRepository;
 import com.uniservice.discipline.repository.GrievanceRepository;
 import com.uniservice.documents.repository.StaffDocumentRepository;
 import com.uniservice.leave.service.LeaveRequestService;
+import com.uniservice.profilechange.entity.ChangeStatus;
+import com.uniservice.profilechange.repository.ProfileChangeRequestRepository;
 import com.uniservice.separation.entity.SeparationStatus;
 import com.uniservice.separation.repository.SeparationRequestRepository;
 import com.uniservice.staff.entity.StaffProfile;
@@ -53,6 +55,7 @@ public class PendingActionsService {
     private final AppraisalFormRepository appraisalForms;
     private final AppraisalService appraisals;
     private final LeaveRequestService leave;
+    private final ProfileChangeRequestRepository profileChanges;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -140,6 +143,9 @@ public class PendingActionsService {
     }
 
     private void hrQueues(Set<String> authorities, List<PendingAction> list) {
+        if (authorities.contains("STAFF_WRITE")) {
+            queue(list, "Records", "Profile change requests to review", "/profile-changes", profileChanges.countByStatus(ChangeStatus.PENDING));
+        }
         if (authorities.contains("TRAINING_MANAGE")) {
             queue(list, "Training", "Training requests to review", "/training", enrollments.countByStatus(EnrollmentStatus.REQUESTED));
         }

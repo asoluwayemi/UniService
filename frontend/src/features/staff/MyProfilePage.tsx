@@ -26,6 +26,7 @@ import { httpClient } from '../../app/httpClient';
 import { StaffProfileCard } from './StaffProfileCard';
 import { AddQualificationDialog } from './AddQualificationDialog';
 import { EditContactInfoDialog } from './EditContactInfoDialog';
+import { MyChangeRequestsCard } from '../profilechange/MyChangeRequestsCard';
 import { AcademicProgressSection } from './AcademicProgressSection';
 import { NonAcademicProgressSection } from './NonAcademicProgressSection';
 import { GenerateCvModal } from './GenerateCvModal';
@@ -132,6 +133,8 @@ export function MyProfilePage() {
       </Card>
 
       <StaffProfileCard profile={profile} />
+
+      <MyChangeRequestsCard profile={profile} />
 
       {/* Conditional Progress Section based on Academic vs Non-Academic */}
       {isAcademic ? (

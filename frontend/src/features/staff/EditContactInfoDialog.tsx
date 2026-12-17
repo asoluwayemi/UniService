@@ -38,6 +38,11 @@ export function EditContactInfoDialog({ open, profile, onClose, onSaved }: EditC
   const [emergencyContactPhone, setEmergencyContactPhone] = useState(profile.emergencyContactPhone ?? '');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Once set, these change only through an HR-approved change request.
+  const dobLocked = Boolean(profile.dateOfBirth);
+  const genderLocked = Boolean(profile.gender);
+  const nationalityLocked = Boolean(profile.nationality);
+  const lockedHint = 'To change this, use "Request a change" on your profile.';
 
   async function handleSubmit() {
     setError(null);
@@ -55,8 +60,8 @@ export function EditContactInfoDialog({ open, profile, onClose, onSaved }: EditC
       };
       await httpClient.patch('/api/staff/me', payload);
       onSaved();
-    } catch {
-      setError('Could not save your contact information. Please try again.');
+    } catch (e) {
+      setError((e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Could not save your contact information. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -80,8 +85,10 @@ export function EditContactInfoDialog({ open, profile, onClose, onSaved }: EditC
               onChange={(e) => setDateOfBirth(e.target.value)}
               slotProps={{ inputLabel: { shrink: true } }}
               fullWidth
+              disabled={dobLocked}
+              helperText={dobLocked ? lockedHint : undefined}
             />
-            <FormControl fullWidth>
+            <FormControl fullWidth disabled={genderLocked}>
               <InputLabel>Gender</InputLabel>
               <Select label="Gender" value={gender} onChange={(e) => setGender(e.target.value as Gender)}>
                 <MenuItem value="MALE">Male</MenuItem>
@@ -92,7 +99,8 @@ export function EditContactInfoDialog({ open, profile, onClose, onSaved }: EditC
           </Stack>
           <TextField label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} fullWidth />
           <TextField label="Address" value={address} onChange={(e) => setAddress(e.target.value)} fullWidth multiline rows={2} />
-          <TextField label="Nationality" value={nationality} onChange={(e) => setNationality(e.target.value)} fullWidth />
+          <TextField label="Nationality" value={nationality} onChange={(e) => setNationality(e.target.value)} fullWidth
+            disabled={nationalityLocked} helperText={nationalityLocked ? lockedHint : undefined} />
 
           <Divider sx={{ my: 1 }} />
           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>

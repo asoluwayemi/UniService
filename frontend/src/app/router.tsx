@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../features/auth/pages/LoginPage';
+import { ProfileChangesPage } from '../features/profilechange/ProfileChangesPage';
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { DashboardLayout } from '../features/dashboard/DashboardLayout';
@@ -132,6 +133,16 @@ export function AppRouter() {
           element={
             <ProtectedRoute requiredPermission="AUDIT_READ">
               <AuditLogPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile-changes"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_WRITE">
+              <RequireHrStepUp>
+                <ProfileChangesPage />
+              </RequireHrStepUp>
             </ProtectedRoute>
           }
         />

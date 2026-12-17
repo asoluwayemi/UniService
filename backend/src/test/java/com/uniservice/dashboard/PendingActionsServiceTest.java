@@ -17,6 +17,8 @@ import com.uniservice.documents.entity.StaffDocument;
 import com.uniservice.documents.repository.StaffDocumentRepository;
 import com.uniservice.leave.dto.LeaveRequestResponse;
 import com.uniservice.leave.service.LeaveRequestService;
+import com.uniservice.profilechange.entity.ChangeStatus;
+import com.uniservice.profilechange.repository.ProfileChangeRequestRepository;
 import com.uniservice.separation.entity.SeparationStatus;
 import com.uniservice.separation.repository.SeparationRequestRepository;
 import com.uniservice.staff.entity.StaffProfile;
@@ -58,6 +60,7 @@ class PendingActionsServiceTest {
     @Mock private AppraisalFormRepository appraisalForms;
     @Mock private AppraisalService appraisals;
     @Mock private LeaveRequestService leave;
+    @Mock private ProfileChangeRequestRepository profileChanges;
 
     private PendingActionsService service;
     private User user;
@@ -67,7 +70,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, clock);
+                appraisalForms, appraisals, leave, profileChanges, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -187,6 +190,10 @@ class PendingActionsServiceTest {
         assertThat(discipline).extracting(PendingAction::title)
                 .containsExactlyInAnyOrder("Query responses awaiting a hearing or decision", "New grievances");
         verify(separations, never()).countByStatus(any());
+
+        when(profileChanges.countByStatus(ChangeStatus.PENDING)).thenReturn(3L);
+        assertThat(service.actionsFor(user, Set.of("STAFF_WRITE"))).singleElement()
+                .satisfies(a -> assertThat(a.title()).isEqualTo("Profile change requests to review"));
     }
 
     @Test

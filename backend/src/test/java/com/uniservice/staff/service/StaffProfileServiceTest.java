@@ -30,6 +30,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class StaffProfileServiceTest {
@@ -292,6 +294,45 @@ class StaffProfileServiceTest {
         assertThat(result.emergencyContactPhone()).isEqualTo("08011111111");
         // Employment fields set on the profile before the update must be untouched.
         assertThat(result.designation()).isEqualTo("Lecturer");
+    }
+
+    @Test
+    void updateMyContactInfo_refusesToChangeAnExistingDateOfBirth_butKeepsItWhenNotSent() {
+        StaffProfile profile = StaffProfile.builder().user(user).staffNumber("STAFF-0001")
+                .dateOfBirth(java.time.LocalDate.of(1980, 1, 1)).nationality("Nigerian").build();
+        profile.setId(1L);
+        when(staffProfileRepository.findByUser(user)).thenReturn(Optional.of(profile));
+
+        UpdateContactInfoRequest change = new UpdateContactInfoRequest();
+        change.setDateOfBirth(java.time.LocalDate.of(1990, 1, 1));
+        assertThatThrownBy(() -> service.updateMyContactInfo(user, change))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("change request");
+
+        UpdateContactInfoRequest nationality = new UpdateContactInfoRequest();
+        nationality.setNationality("Ghanaian");
+        assertThatThrownBy(() -> service.updateMyContactInfo(user, nationality))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("nationality");
+        verify(staffProfileRepository, never()).save(any());
+    }
+
+    @Test
+    void updateMyContactInfo_acceptsAFirstDateOfBirth_andKeepsTheCurrentOneWhenOmitted() {
+        StaffProfile profile = StaffProfile.builder().user(user).staffNumber("STAFF-0001").nationality("Nigerian").build();
+        profile.setId(1L);
+        when(staffProfileRepository.findByUser(user)).thenReturn(Optional.of(profile));
+        when(staffProfileRepository.save(any(StaffProfile.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(qualificationRepository.findByStaffProfile(profile)).thenReturn(List.of());
+        when(employmentHistoryRepository.findByStaffProfile(profile)).thenReturn(List.of());
+        when(appraisalService.countCompletedAppraisalsSincePromotion(any())).thenReturn(0);
+
+        UpdateContactInfoRequest request = new UpdateContactInfoRequest();
+        request.setDateOfBirth(java.time.LocalDate.of(1985, 5, 20));
+        request.setNationality("Nigerian");
+
+        service.updateMyContactInfo(user, request);
+
+        assertThat(profile.getDateOfBirth()).isEqualTo(java.time.LocalDate.of(1985, 5, 20));
+        assertThat(profile.getNationality()).isEqualTo("Nigerian");
     }
 
     @Test
