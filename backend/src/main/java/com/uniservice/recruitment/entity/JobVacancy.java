@@ -24,4 +24,7 @@ public class JobVacancy extends BaseEntity {
     @Column(name = "closing_date") private LocalDate closingDate;
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 20) @Builder.Default
     private VacancyStatus status = VacancyStatus.DRAFT;
+    /** The approved establishment post this vacancy fills, if any. */
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "establishment_post_id")
+    private com.uniservice.establishment.entity.EstablishmentPost establishmentPost;
 }

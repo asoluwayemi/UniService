@@ -64,6 +64,7 @@ class PendingActionsServiceTest {
     @Mock private LeaveRequestService leave;
     @Mock private ProfileChangeRequestRepository profileChanges;
     @Mock private TenureService tenure;
+    @Mock private com.uniservice.establishment.service.EstablishmentService establishment;
 
     private PendingActionsService service;
     private User user;
@@ -73,7 +74,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -196,9 +197,10 @@ class PendingActionsServiceTest {
 
         when(profileChanges.countByStatus(ChangeStatus.PENDING)).thenReturn(3L);
         when(tenure.counts()).thenReturn(new TenureCounts(2, 0, 1));
+        when(establishment.postsOver()).thenReturn(1L);
         assertThat(service.actionsFor(user, Set.of("STAFF_WRITE"))).extracting(PendingAction::title)
                 .containsExactlyInAnyOrder("Profile change requests to review", "Probations ending: confirm or extend",
-                        "Retirements due with no exit case yet");
+                        "Retirements due with no exit case yet", "Posts with more staff than approved");
     }
 
     @Test

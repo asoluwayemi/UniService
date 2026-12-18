@@ -48,6 +48,7 @@ class RecruitmentServiceTest {
     @Mock private StaffProfileService staffProfileService;
     @Mock private OnboardingService onboarding;
     @Mock private NotificationService notifications;
+    @Mock private com.uniservice.establishment.service.EstablishmentService establishment;
 
     private RecruitmentService service;
     private User hr;
@@ -56,7 +57,7 @@ class RecruitmentServiceTest {
     @BeforeEach
     void setUp() {
         service = new RecruitmentService(vacancies, applications, orgUnits, users, roles, passwordEncoder,
-                staffProfiles, staffProfileService, onboarding, notifications);
+                staffProfiles, staffProfileService, onboarding, notifications, establishment);
         hr = new User();
         hr.setId(1L);
         hr.setUsername("hr@uni.edu");
@@ -195,6 +196,9 @@ class RecruitmentServiceTest {
         when(applications.countByVacancyAndStatus(vacancy, ApplicationStatus.HIRED)).thenReturn(1L);
 
         LocalDate start = LocalDate.of(2027, 1, 4);
+        com.uniservice.establishment.entity.EstablishmentPost post = new com.uniservice.establishment.entity.EstablishmentPost();
+        post.setDesignation("Lecturer I");
+        vacancy.setEstablishmentPost(post);
         HireResponse response = service.hire(5L, new HireRequest("S-1", start, null), hr);
 
         assertThat(response.username()).isEqualTo("ada@example.com");
@@ -206,7 +210,8 @@ class RecruitmentServiceTest {
         ArgumentCaptor<CreateStaffProfileRequest> req = ArgumentCaptor.forClass(CreateStaffProfileRequest.class);
         verify(staffProfileService).create(req.capture());
         assertThat(req.getValue().getUserId()).isEqualTo(99L);
-        assertThat(req.getValue().getDesignation()).isEqualTo("Lecturer II");
+        assertThat(req.getValue().getDesignation()).isEqualTo("Lecturer I");
+        verify(establishment).requireVacantPost(post);
         assertThat(req.getValue().getCategory()).isEqualTo(StaffCategory.ACADEMIC);
         verify(onboarding).createDefaultChecklist(profile, start, hr);
     }
@@ -218,5 +223,28 @@ class RecruitmentServiceTest {
 
         vacancy.setStatus(VacancyStatus.DRAFT);
         assertThat(service.publish(10L, hr).status()).isEqualTo(VacancyStatus.OPEN);
+        verify(establishment).requireRoom(vacancy);
+    }
+
+    @Test
+    void publishStopsWhenTheEstablishmentIsFull() {
+        vacancy.setStatus(VacancyStatus.DRAFT);
+        when(vacancies.findById(10L)).thenReturn(Optional.of(vacancy));
+        doThrow(new IllegalArgumentException("Only 0 of 2 approved posts are free")).when(establishment).requireRoom(vacancy);
+
+        assertThatThrownBy(() -> service.publish(10L, hr)).hasMessageContaining("Only 0 of 2");
+        assertThat(vacancy.getStatus()).isEqualTo(VacancyStatus.DRAFT);
+    }
+
+    @Test
+    void hireIntoAFullPostIsRefused() {
+        com.uniservice.establishment.entity.EstablishmentPost post = new com.uniservice.establishment.entity.EstablishmentPost();
+        post.setDesignation("Lecturer I");
+        vacancy.setEstablishmentPost(post);
+        application(ApplicationStatus.OFFER_ACCEPTED);
+        doThrow(new IllegalArgumentException("are filled")).when(establishment).requireVacantPost(post);
+
+        assertThatThrownBy(() -> service.hire(5L, new HireRequest("S-1", LocalDate.now(), null), hr)).hasMessageContaining("are filled");
+        verifyNoInteractions(staffProfileService);
     }
 }

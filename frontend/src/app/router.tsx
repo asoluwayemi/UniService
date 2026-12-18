@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { ProfileChangesPage } from '../features/profilechange/ProfileChangesPage';
 import { TenurePage } from '../features/tenure/TenurePage';
+import { EstablishmentPage } from '../features/establishment/EstablishmentPage';
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { DashboardLayout } from '../features/dashboard/DashboardLayout';
@@ -134,6 +135,16 @@ export function AppRouter() {
           element={
             <ProtectedRoute requiredPermission="AUDIT_READ">
               <AuditLogPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/establishment"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_READ">
+              <RequireHrStepUp>
+                <EstablishmentPage />
+              </RequireHrStepUp>
             </ProtectedRoute>
           }
         />

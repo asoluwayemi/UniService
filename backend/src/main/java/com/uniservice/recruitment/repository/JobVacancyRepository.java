@@ -9,4 +9,6 @@ import java.util.List;
 public interface JobVacancyRepository extends JpaRepository<JobVacancy, Long> {
     List<JobVacancy> findAllByOrderByCreatedAtDesc();
     List<JobVacancy> findByStatusOrderByClosingDateAsc(VacancyStatus status);
+    List<JobVacancy> findByEstablishmentPostIsNotNullAndStatus(VacancyStatus status);
+    boolean existsByEstablishmentPost(com.uniservice.establishment.entity.EstablishmentPost post);
 }

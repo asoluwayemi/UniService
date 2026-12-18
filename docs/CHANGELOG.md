@@ -73,6 +73,16 @@
   retirement and 90 days before a contract ends, once per date, and sends HR one summary; the dashboard shows the
   counts. Staff see their own dates on My Profile; the HR staff page has an Appointment & Retirement tab. Rules are set
   with `app.tenure.*`; `app.scheduling.enabled=false` turns daily jobs off.
+- Staff establishment (`establishment` package, migration V40 adds `establishment_posts` and
+  `job_vacancies.establishment_post_id`). HR records how many posts of each rank each unit is approved to have
+  (`/establishment`, STAFF_READ plus step-up to view, STAFF_WRITE to change). Active staff whose unit and designation
+  match a post fill it (case and spacing ignored). The page shows approved, filled, being recruited and free posts per
+  unit and per post, flags posts with more staff than approved, and lists staff in units with an establishment whose
+  rank has no approved post. A vacancy can be raised against a post (same unit and category): publishing it, or raising
+  its positions while open, is refused unless enough posts are free after active staff and other open vacancies, and
+  hiring into a full post is refused. The hire then takes the post's designation. Vacancies without a post work as
+  before. The HR dashboard counts posts over establishment. A post used by a vacancy keeps its unit and rank and cannot
+  be removed; set its approved number to 0 instead.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

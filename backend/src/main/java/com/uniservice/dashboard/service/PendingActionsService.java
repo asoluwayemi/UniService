@@ -58,6 +58,7 @@ public class PendingActionsService {
     private final LeaveRequestService leave;
     private final ProfileChangeRequestRepository profileChanges;
     private final TenureService tenure;
+    private final com.uniservice.establishment.service.EstablishmentService establishment;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -170,6 +171,7 @@ public class PendingActionsService {
         queue(list, "Appointments", "Probations ending: confirm or extend", "/tenure", counts.probationDue());
         queue(list, "Appointments", "Contracts ending soon", "/tenure", counts.contractsEnding());
         queue(list, "Appointments", "Retirements due with no exit case yet", "/tenure", counts.retirementsWithoutExit());
+        queue(list, "Establishment", "Posts with more staff than approved", "/establishment", establishment.postsOver());
     }
 
     private static void queue(List<PendingAction> list, String category, String title, String link, long count) {

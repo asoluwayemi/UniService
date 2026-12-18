@@ -4,6 +4,8 @@ import com.uniservice.auth.entity.Role;
 import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.RoleRepository;
 import com.uniservice.auth.repository.UserRepository;
+import com.uniservice.establishment.entity.EstablishmentPost;
+import com.uniservice.establishment.service.EstablishmentService;
 import com.uniservice.notification.service.NotificationService;
 import com.uniservice.org.entity.OrgUnit;
 import com.uniservice.org.repository.OrgUnitRepository;
@@ -45,6 +47,7 @@ public class RecruitmentService {
     private final StaffProfileService staffProfileService;
     private final OnboardingService onboarding;
     private final NotificationService notifications;
+    private final EstablishmentService establishment;
 
     // ---- vacancies (HR) ----
 
@@ -74,6 +77,7 @@ public class RecruitmentService {
             throw new IllegalArgumentException("A filled vacancy can no longer be edited");
         }
         apply(vacancy, request);
+        if (vacancy.getStatus() == VacancyStatus.OPEN) establishment.requireRoom(vacancy);
         vacancy.setUpdatedBy(actor.getUsername());
         vacancy.setUpdatedAt(Instant.now());
         return toResponse(vacancies.save(vacancy));
@@ -85,6 +89,7 @@ public class RecruitmentService {
         if (vacancy.getStatus() != VacancyStatus.DRAFT && vacancy.getStatus() != VacancyStatus.CLOSED) {
             throw new IllegalArgumentException("Only draft or closed vacancies can be published");
         }
+        establishment.requireRoom(vacancy);
         return setStatus(vacancy, VacancyStatus.OPEN, actor);
     }
 
@@ -210,6 +215,8 @@ public class RecruitmentService {
     public HireResponse hire(Long id, HireRequest request, User actor) {
         JobApplication a = requireStatus(id, Set.of(ApplicationStatus.OFFER_ACCEPTED), "hired");
         JobVacancy vacancy = a.getVacancy();
+        EstablishmentPost post = vacancy.getEstablishmentPost();
+        establishment.requireVacantPost(post);
         String email = a.getEmail().toLowerCase();
         if (users.existsByEmail(email) || users.existsByUsername(email)) {
             throw new IllegalArgumentException("A user with email '" + email + "' already exists");
@@ -235,7 +242,7 @@ public class RecruitmentService {
         profileRequest.setPhone(a.getPhone());
         profileRequest.setCategory(vacancy.getCategory());
         profileRequest.setDesignation(request.designation() != null && !request.designation().isBlank()
-                ? request.designation() : vacancy.getTitle());
+                ? request.designation() : post != null ? post.getDesignation() : vacancy.getTitle());
         profileRequest.setOrgUnitId(vacancy.getOrgUnit() == null ? null : vacancy.getOrgUnit().getId());
         profileRequest.setEmploymentType(vacancy.getEmploymentType());
         profileRequest.setDateOfHire(request.dateOfHire());
@@ -274,7 +281,14 @@ public class RecruitmentService {
         vacancy.setTitle(request.title().trim());
         vacancy.setDescription(request.description());
         vacancy.setRequirements(request.requirements());
+        EstablishmentPost post = null;
+        if (request.establishmentPostId() != null) {
+            post = establishment.post(request.establishmentPostId());
+            establishment.checkMatches(post, orgUnit, request.category());
+            if (orgUnit == null) orgUnit = post.getOrgUnit();
+        }
         vacancy.setOrgUnit(orgUnit);
+        vacancy.setEstablishmentPost(post);
         vacancy.setCategory(request.category());
         vacancy.setEmploymentType(request.employmentType());
         vacancy.setPositions(request.positions());
@@ -316,7 +330,9 @@ public class RecruitmentService {
                 v.getOrgUnit() == null ? null : v.getOrgUnit().getId(),
                 v.getOrgUnit() == null ? null : v.getOrgUnit().getName(),
                 v.getCategory(), v.getEmploymentType(), v.getPositions(), v.getClosingDate(), v.getStatus(),
-                applications.countByVacancy(v), applications.countByVacancyAndStatus(v, ApplicationStatus.HIRED));
+                applications.countByVacancy(v), applications.countByVacancyAndStatus(v, ApplicationStatus.HIRED),
+                v.getEstablishmentPost() == null ? null : v.getEstablishmentPost().getId(),
+                v.getEstablishmentPost() == null ? null : v.getEstablishmentPost().getDesignation() + ", " + v.getEstablishmentPost().getOrgUnit().getName());
     }
 
     private ApplicationResponse toResponse(JobApplication a) {

@@ -17,6 +17,8 @@ export interface Vacancy {
   status: VacancyStatus;
   applicationCount: number;
   hiredCount: number;
+  establishmentPostId: number | null;
+  establishmentPostLabel: string | null;
 }
 
 export interface PublicVacancy {

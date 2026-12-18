@@ -10,5 +10,6 @@ public record VacancyResponse(
         Long id, String title, String description, String requirements,
         Long orgUnitId, String orgUnitName, StaffCategory category, EmploymentType employmentType,
         int positions, LocalDate closingDate, VacancyStatus status,
-        long applicationCount, long hiredCount) {
+        long applicationCount, long hiredCount,
+        Long establishmentPostId, String establishmentPostLabel) {
 }

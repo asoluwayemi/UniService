@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { httpClient } from '../../app/httpClient';
 import type { OrgUnit } from '../organization/types';
+import type { PostRow } from '../establishment/types';
 import {
   errorMessage, type ApplicationStatus, type HireResult, type JobApplication, type OnboardingTask, type Vacancy,
 } from './types';
@@ -17,7 +18,7 @@ const STATUS_COLORS: Record<string, 'default' | 'primary' | 'success' | 'warning
 
 const EMPTY_VACANCY = {
   title: '', description: '', requirements: '', orgUnitId: '', category: 'ACADEMIC',
-  employmentType: 'FULL_TIME', positions: 1, closingDate: '',
+  employmentType: 'FULL_TIME', positions: 1, closingDate: '', establishmentPostId: '',
 };
 
 type ApplicationAction = 'interview' | 'feedback' | 'offer' | 'reject' | 'hire';
@@ -35,6 +36,7 @@ export function RecruitmentPage() {
 
   const [vacancyDialog, setVacancyDialog] = useState<{ id: number | null } | null>(null);
   const [vacancyForm, setVacancyForm] = useState(EMPTY_VACANCY);
+  const [unitPosts, setUnitPosts] = useState<PostRow[]>([]);
 
   const [actionDialog, setActionDialog] = useState<{ action: ApplicationAction; application: JobApplication } | null>(null);
   const [actionForm, setActionForm] = useState({ interviewAt: '', notes: '', rating: '3', offerDetails: '', reason: '', staffNumber: '', dateOfHire: '', designation: '' });
@@ -74,11 +76,21 @@ export function RecruitmentPage() {
     }
   }
 
+  // Approved posts in the chosen unit, so a vacancy can be raised against one of them.
+  useEffect(() => {
+    const unitId = vacancyDialog ? vacancyForm.orgUnitId : '';
+    if (!unitId) { setUnitPosts([]); return; }
+    httpClient.get<PostRow[]>('/api/establishment/posts', { params: { orgUnitId: unitId } })
+      .then((r) => setUnitPosts(Array.isArray(r.data) ? r.data : []))
+      .catch(() => setUnitPosts([]));
+  }, [vacancyDialog, vacancyForm.orgUnitId]);
+
   function openVacancyDialog(v: Vacancy | null) {
     setVacancyForm(v ? {
       title: v.title, description: v.description ?? '', requirements: v.requirements ?? '',
       orgUnitId: v.orgUnitId ? String(v.orgUnitId) : '', category: v.category, employmentType: v.employmentType,
       positions: v.positions, closingDate: v.closingDate ?? '',
+      establishmentPostId: v.establishmentPostId ? String(v.establishmentPostId) : '',
     } : EMPTY_VACANCY);
     setVacancyDialog({ id: v?.id ?? null });
   }
@@ -90,6 +102,7 @@ export function RecruitmentPage() {
       orgUnitId: vacancyForm.orgUnitId ? Number(vacancyForm.orgUnitId) : null,
       positions: Number(vacancyForm.positions),
       closingDate: vacancyForm.closingDate || null,
+      establishmentPostId: vacancyForm.establishmentPostId ? Number(vacancyForm.establishmentPostId) : null,
     };
     const ok = await run(() => vacancyDialog.id
       ? httpClient.put(`/api/recruitment/vacancies/${vacancyDialog.id}`, body)
@@ -182,7 +195,12 @@ export function RecruitmentPage() {
               <TableBody>
                 {vacancies.map((v) => (
                   <TableRow key={v.id} hover selected={selected?.id === v.id}>
-                    <TableCell>{v.title}</TableCell>
+                    <TableCell>
+                      {v.title}
+                      {v.establishmentPostLabel && (
+                        <Typography variant="caption" color="text.secondary" display="block">Post: {v.establishmentPostLabel}</Typography>
+                      )}
+                    </TableCell>
                     <TableCell>{v.orgUnitName ?? '—'}</TableCell>
                     <TableCell>{v.category}</TableCell>
                     <TableCell>{v.closingDate ?? '—'}</TableCell>
@@ -282,10 +300,29 @@ export function RecruitmentPage() {
             <TextField label="Title" value={vacancyForm.title} onChange={(e) => setVacancyForm({ ...vacancyForm, title: e.target.value })} required />
             <TextField label="Description" multiline minRows={3} value={vacancyForm.description} onChange={(e) => setVacancyForm({ ...vacancyForm, description: e.target.value })} />
             <TextField label="Requirements" multiline minRows={3} value={vacancyForm.requirements} onChange={(e) => setVacancyForm({ ...vacancyForm, requirements: e.target.value })} />
-            <TextField select label="Department / unit" value={vacancyForm.orgUnitId} onChange={(e) => setVacancyForm({ ...vacancyForm, orgUnitId: e.target.value })}>
+            <TextField select label="Department / unit" value={vacancyForm.orgUnitId} onChange={(e) => setVacancyForm({ ...vacancyForm, orgUnitId: e.target.value, establishmentPostId: '' })}>
               <MenuItem value="">None</MenuItem>
               {orgUnits.map((u) => <MenuItem key={u.id} value={String(u.id)}>{u.name}</MenuItem>)}
             </TextField>
+            {unitPosts.length > 0 && (
+              <TextField
+                select
+                label="Approved post"
+                value={vacancyForm.establishmentPostId}
+                helperText="Publishing checks that enough of these posts are free."
+                onChange={(e) => {
+                  const post = unitPosts.find((p) => String(p.id) === e.target.value);
+                  setVacancyForm({ ...vacancyForm, establishmentPostId: e.target.value, category: post ? post.category : vacancyForm.category });
+                }}
+              >
+                <MenuItem value="">Not against an approved post</MenuItem>
+                {unitPosts.map((p) => (
+                  <MenuItem key={p.id} value={String(p.id)}>
+                    {p.designation}: {p.free} of {p.approved} free
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
             <TextField select label="Category" value={vacancyForm.category} onChange={(e) => setVacancyForm({ ...vacancyForm, category: e.target.value })}>
               <MenuItem value="ACADEMIC">Academic</MenuItem>
               <MenuItem value="NON_ACADEMIC">Non-academic</MenuItem>

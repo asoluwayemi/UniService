@@ -14,5 +14,6 @@ public record VacancyRequest(
         @NotNull StaffCategory category,
         @NotNull EmploymentType employmentType,
         @Min(1) @Max(1000) int positions,
-        LocalDate closingDate) {
+        LocalDate closingDate,
+        Long establishmentPostId) {
 }
