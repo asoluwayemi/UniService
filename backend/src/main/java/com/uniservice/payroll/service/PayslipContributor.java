@@ -20,7 +20,12 @@ public interface PayslipContributor {
      */
     Contribution contribute(StaffProfile staff, YearMonth period, BigDecimal basic, BigDecimal allowances);
 
-    record Line(String name, ComponentType type, BigDecimal amount) {}
+    /** @param reference optional tag the contributor can find again on the finalized payslip, e.g. LOAN:12 */
+    record Line(String name, ComponentType type, BigDecimal amount, String reference) {
+        public Line(String name, ComponentType type, BigDecimal amount) {
+            this(name, type, amount, null);
+        }
+    }
 
     /** Lines to add to the payslip, plus what the employer pays on top (not part of the staff member's pay). */
     record Contribution(List<Line> lines, BigDecimal employeePension, BigDecimal employerPension, BigDecimal employerBenefits) {

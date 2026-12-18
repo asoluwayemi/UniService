@@ -32,6 +32,8 @@ import { CareersPage } from '../features/recruitment/CareersPage';
 import { MyOnboardingPage } from '../features/recruitment/MyOnboardingPage';
 import { PayrollPage } from '../features/payroll/PayrollPage';
 import { MyPayslipsPage } from '../features/payroll/MyPayslipsPage';
+import { MyLoansPage } from '../features/loans/MyLoansPage';
+import { LoansPage } from '../features/loans/LoansPage';
 import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
 import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -78,6 +80,7 @@ export function AppRouter() {
         <Route path="/leave" element={<LeaveRequestsPage />} />
         <Route path="/my-onboarding" element={<MyOnboardingPage />} />
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
+        <Route path="/my-loans" element={<MyLoansPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
         <Route path="/my-exit" element={<MyExitPage />} />
@@ -185,6 +188,14 @@ export function AppRouter() {
               <RequireHrStepUp>
                 <AttendanceReportPage />
               </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/loans"
+          element={
+            <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
+              <LoansPage />
             </ProtectedRoute>
           }
         />

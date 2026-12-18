@@ -83,6 +83,19 @@
   hiring into a full post is refused. The hire then takes the post's designation. Vacancies without a post work as
   before. The HR dashboard counts posts over establishment. A post used by a vacancy keeps its unit and rank and cannot
   be removed; set its approved number to 0 instead.
+- Staff loans & deductions (`loans` package, migration V41 adds `staff_loans`, `loan_repayments`,
+  `standing_deductions` and `payslip_lines.reference`). Staff ask for a salary advance or a cooperative, car, housing
+  or personal loan at `/my-loans`, see what they can still borrow, and follow each loan's balance and repayments.
+  Limits, set with `app.loans.*`: all repayments and standing deductions together may take at most a third of monthly
+  basic pay; an advance is at most one month's basic repaid within 3 months, one at a time; other loans at most 12
+  months' basic over at most 60 months. Staff need a salary scale for their grade and step, and can have one request
+  open at a time. Finance (`/loans`, PAYROLL_MANAGE) approves with the first deduction month and any interest, or
+  declines with a reason; nobody decides on their own loan, and the staff member is notified either way. Installments
+  are deducted on payslips through the existing payslip contributor hook, and recorded as repayments only when the
+  payroll run is finalized (a `PayrollRunFinalizedEvent` in the same transaction), so recalculating a draft changes
+  nothing; the last installment is capped at the balance and a repaid loan closes itself. Finance can record direct
+  payments such as early payoff, and add or stop fixed monthly deductions (cooperative savings, union dues). The
+  dashboard counts loan requests waiting for a decision.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

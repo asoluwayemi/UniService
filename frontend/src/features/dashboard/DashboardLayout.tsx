@@ -60,6 +60,7 @@ import SavingsIcon from '@mui/icons-material/Savings';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import HourglassBottomIcon from '@mui/icons-material/HourglassBottom';
 import GroupWorkIcon from '@mui/icons-material/GroupWork';
+import RequestQuoteIcon from '@mui/icons-material/RequestQuote';
 
 import { useAuth } from '../../app/AuthContext';
 import { httpClient } from '../../app/httpClient';
@@ -190,6 +191,7 @@ export function DashboardLayout() {
       { label: 'Resignation / Retirement', to: '/my-exit', icon: <LogoutOutlinedIcon fontSize="small" />, badgeColor: '#94a3b8' },
       { label: 'Attendance', to: '/attendance', icon: <AccessTimeIcon fontSize="small" />, badgeColor: '#6366f1' },
       { label: 'My Payslips', to: '/my-payslips', icon: <ReceiptLongIcon fontSize="small" />, badgeColor: '#16a34a' },
+      { label: 'Loans & Deductions', to: '/my-loans', icon: <RequestQuoteIcon fontSize="small" />, badgeColor: '#0891b2' },
       { label: 'Career Progression', to: '/career', icon: <TrendingUpIcon fontSize="small" />, badgeColor: '#ec4899' },
     ];
 
@@ -223,6 +225,7 @@ export function DashboardLayout() {
     const financeItems: NavItem[] = [];
     if (hasPermission('PAYROLL_MANAGE')) {
       financeItems.push({ label: 'Payroll', to: '/payroll', icon: <PaymentsIcon fontSize="small" />, badgeColor: '#16a34a' });
+      financeItems.push({ label: 'Staff Loans', to: '/loans', icon: <RequestQuoteIcon fontSize="small" />, badgeColor: '#0891b2' });
     }
     if (hasPermission('BENEFITS_MANAGE')) {
       financeItems.push({ label: 'Pensions & Benefits', to: '/benefits', icon: <SavingsIcon fontSize="small" />, badgeColor: '#7c3aed' });
@@ -264,6 +267,8 @@ export function DashboardLayout() {
     if (location.pathname === '/recruitment') return 'Recruitment & Onboarding';
     if (location.pathname === '/my-onboarding') return 'My Onboarding';
     if (location.pathname === '/payroll') return 'Payroll';
+    if (location.pathname === '/loans') return 'Staff Loans';
+    if (location.pathname === '/my-loans') return 'Loans & Deductions';
     if (location.pathname === '/reports') return 'HR Reports';
     if (location.pathname === '/audit') return 'Audit Log';
     if (location.pathname === '/staff-documents') return 'Staff Documents';

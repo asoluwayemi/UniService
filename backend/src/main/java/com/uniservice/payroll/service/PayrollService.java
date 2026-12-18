@@ -8,6 +8,7 @@ import com.uniservice.staff.entity.EmploymentStatus;
 import com.uniservice.staff.entity.StaffProfile;
 import com.uniservice.staff.repository.StaffProfileRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,7 @@ public class PayrollService {
     private final StaffProfileRepository staffProfiles;
     /** Per-staff extras such as pension and benefit premiums; empty when no module provides any. */
     private final List<PayslipContributor> contributors;
+    private final ApplicationEventPublisher events;
 
     // ---- salary scales ----
 
@@ -177,7 +179,7 @@ public class PayrollService {
             for (PayslipContributor.Line line : extra.lines()) {
                 BigDecimal amount = line.amount().setScale(2, RoundingMode.HALF_UP);
                 slip.getLines().add(PayslipLine.builder().payslip(slip).name(line.name())
-                        .componentType(line.type()).amount(amount).build());
+                        .componentType(line.type()).amount(amount).reference(line.reference()).build());
                 if (line.type() == ComponentType.ALLOWANCE) allowances = allowances.add(amount);
                 else deductions = deductions.add(amount);
             }
@@ -209,7 +211,9 @@ public class PayrollService {
         run.setFinalizedAt(Instant.now());
         run.setUpdatedBy(actor.getUsername());
         run.setUpdatedAt(Instant.now());
-        return toResponse(runs.save(run));
+        PayrollRun saved = runs.save(run);
+        events.publishEvent(new PayrollRunFinalizedEvent(saved.getId(), saved.getPeriod(), actor.getUsername()));
+        return toResponse(saved);
     }
 
     // ---- payslips ----

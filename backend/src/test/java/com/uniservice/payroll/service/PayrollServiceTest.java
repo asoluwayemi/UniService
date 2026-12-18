@@ -31,13 +31,14 @@ class PayrollServiceTest {
     @Mock private PayrollRunRepository runs;
     @Mock private PayslipRepository payslips;
     @Mock private StaffProfileRepository staffProfiles;
+    @Mock private org.springframework.context.ApplicationEventPublisher events;
 
     private PayrollService service;
     private User finance;
 
     @BeforeEach
     void setUp() {
-        service = new PayrollService(scales, components, runs, payslips, staffProfiles, List.of());
+        service = new PayrollService(scales, components, runs, payslips, staffProfiles, List.of(), events);
         finance = new User();
         finance.setId(1L);
         finance.setUsername("fin");
@@ -90,7 +91,7 @@ class PayrollServiceTest {
         PayslipContributor pension = (staff, period, basic, allowances) -> new PayslipContributor.Contribution(
                 List.of(new PayslipContributor.Line("Pension (8%)", ComponentType.DEDUCTION, basic.add(allowances).multiply(new BigDecimal("0.08")))),
                 new BigDecimal("9600.00"), new BigDecimal("12000.00"), new BigDecimal("1500.00"));
-        service = new PayrollService(scales, components, runs, payslips, staffProfiles, List.of(pension));
+        service = new PayrollService(scales, components, runs, payslips, staffProfiles, List.of(pension), events);
         when(runs.findByPeriod("2027-01")).thenReturn(Optional.empty());
         when(components.findByActiveTrueOrderByIdAsc()).thenReturn(List.of(
                 component("Housing", ComponentType.ALLOWANCE, CalcMode.PERCENT_OF_BASIC, "20")));
@@ -158,6 +159,8 @@ class PayrollServiceTest {
         PayrollRunResponse r = service.finalizeRun(2L, finance);
         assertThat(r.status()).isEqualTo(RunStatus.FINALIZED);
         assertThat(r.finalizedBy()).isEqualTo("fin");
+        verify(events).publishEvent(new PayrollRunFinalizedEvent(null, "2027-02", "fin"));
+        verify(events, times(1)).publishEvent(any(Object.class));
 
         assertThatThrownBy(() -> service.finalizeRun(2L, finance)).isInstanceOf(IllegalArgumentException.class);
     }
