@@ -19,6 +19,8 @@ import com.uniservice.leave.dto.LeaveRequestResponse;
 import com.uniservice.leave.service.LeaveRequestService;
 import com.uniservice.profilechange.entity.ChangeStatus;
 import com.uniservice.profilechange.repository.ProfileChangeRequestRepository;
+import com.uniservice.tenure.dto.TenureDtos.TenureCounts;
+import com.uniservice.tenure.service.TenureService;
 import com.uniservice.separation.entity.SeparationStatus;
 import com.uniservice.separation.repository.SeparationRequestRepository;
 import com.uniservice.staff.entity.StaffProfile;
@@ -61,6 +63,7 @@ class PendingActionsServiceTest {
     @Mock private AppraisalService appraisals;
     @Mock private LeaveRequestService leave;
     @Mock private ProfileChangeRequestRepository profileChanges;
+    @Mock private TenureService tenure;
 
     private PendingActionsService service;
     private User user;
@@ -70,7 +73,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -192,8 +195,10 @@ class PendingActionsServiceTest {
         verify(separations, never()).countByStatus(any());
 
         when(profileChanges.countByStatus(ChangeStatus.PENDING)).thenReturn(3L);
-        assertThat(service.actionsFor(user, Set.of("STAFF_WRITE"))).singleElement()
-                .satisfies(a -> assertThat(a.title()).isEqualTo("Profile change requests to review"));
+        when(tenure.counts()).thenReturn(new TenureCounts(2, 0, 1));
+        assertThat(service.actionsFor(user, Set.of("STAFF_WRITE"))).extracting(PendingAction::title)
+                .containsExactlyInAnyOrder("Profile change requests to review", "Probations ending: confirm or extend",
+                        "Retirements due with no exit case yet");
     }
 
     @Test

@@ -34,6 +34,7 @@ import { AcademicProgressSection } from './AcademicProgressSection';
 import { NonAcademicProgressSection } from './NonAcademicProgressSection';
 import { GenerateCvModal } from './GenerateCvModal';
 import { BenefitsTab, ConductTab, DocumentsTab, TrainingTab } from './StaffRecordTabs';
+import { TenureCard } from '../tenure/TenureCard';
 import type { StaffProfile } from './types';
 import type { AppraisalSummary } from '../appraisal/types';
 
@@ -56,6 +57,7 @@ export function StaffProfileDetailPage() {
   // Each record tab appears only for people allowed to read it.
   const tabs = [
     { key: 'overview', label: 'Overview', show: true },
+    { key: 'service', label: 'Appointment & Retirement', show: true },
     { key: 'training', label: 'Training', show: hasPermission('TRAINING_MANAGE') },
     { key: 'conduct', label: 'Conduct', show: hasPermission('DISCIPLINE_MANAGE') },
     { key: 'benefits', label: 'Pension & Benefits', show: hasPermission('BENEFITS_MANAGE') },
@@ -135,6 +137,9 @@ export function StaffProfileDetailPage() {
         </Tabs>
       )}
 
+      {tab === 'service' && (
+        <TenureCard staffProfileId={profile.id} staffName={`${profile.firstName} ${profile.lastName}`} canDecide={canWrite} />
+      )}
       {tab === 'training' && <TrainingTab staffProfileId={profile.id} />}
       {tab === 'conduct' && <ConductTab staffProfileId={profile.id} />}
       {tab === 'benefits' && <BenefitsTab staffProfileId={profile.id} />}

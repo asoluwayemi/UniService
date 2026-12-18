@@ -69,6 +69,14 @@ public class StaffProfile extends BaseEntity {
     @Column(name = "contract_end_date")
     private LocalDate contractEndDate;
 
+    /** When probation ends; null when not tracked (e.g. confirmed before this system). Set through TenureService. */
+    @Column(name = "probation_end_date")
+    private LocalDate probationEndDate;
+
+    /** Date the appointment was confirmed after probation. Set through TenureService. */
+    @Column(name = "confirmed_on")
+    private LocalDate confirmedOn;
+
     @Column(name = "bank_name", length = 150)
     private String bankName;
 

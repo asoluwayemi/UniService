@@ -27,6 +27,7 @@ import { StaffProfileCard } from './StaffProfileCard';
 import { AddQualificationDialog } from './AddQualificationDialog';
 import { EditContactInfoDialog } from './EditContactInfoDialog';
 import { MyChangeRequestsCard } from '../profilechange/MyChangeRequestsCard';
+import { TenureCard } from '../tenure/TenureCard';
 import { AcademicProgressSection } from './AcademicProgressSection';
 import { NonAcademicProgressSection } from './NonAcademicProgressSection';
 import { GenerateCvModal } from './GenerateCvModal';
@@ -133,6 +134,8 @@ export function MyProfilePage() {
       </Card>
 
       <StaffProfileCard profile={profile} />
+
+      <TenureCard />
 
       <MyChangeRequestsCard profile={profile} />
 

@@ -63,6 +63,16 @@
   notified of the decision, with a fraud warning for bank changes, and HR sees open requests on the dashboard.
   `PATCH /api/staff/me` still lets staff edit phone, address and emergency contact, and set date of birth, gender and
   nationality once; changing those afterwards needs a request.
+- Probation & retirement (`tenure` package, migration V39 adds `staff_profiles.probation_end_date`, `confirmed_on`
+  and a `tenure_events` history). Retirement dates are worked out as the earlier of age 65 (70 for professors) or 35
+  years of service; contract and adjunct staff have none. HR (`/tenure`, STAFF_READ plus step-up) sees probations,
+  contract ends and retirements due within a chosen period, soonest and overdue first, with whether an exit case is
+  already open. With STAFF_WRITE, HR confirms appointments, extends probation (with a reason) and renews contracts;
+  each decision is recorded and the staff member notified, and nobody can decide on their own record. Probation is
+  estimated from the hire date for recent hires with none recorded. A daily job (07:00) tells staff 12 months before
+  retirement and 90 days before a contract ends, once per date, and sends HR one summary; the dashboard shows the
+  counts. Staff see their own dates on My Profile; the HR staff page has an Appointment & Retirement tab. Rules are set
+  with `app.tenure.*`; `app.scheduling.enabled=false` turns daily jobs off.
 - Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a

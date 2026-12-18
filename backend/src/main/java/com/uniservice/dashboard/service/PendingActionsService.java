@@ -13,6 +13,7 @@ import com.uniservice.documents.repository.StaffDocumentRepository;
 import com.uniservice.leave.service.LeaveRequestService;
 import com.uniservice.profilechange.entity.ChangeStatus;
 import com.uniservice.profilechange.repository.ProfileChangeRequestRepository;
+import com.uniservice.tenure.service.TenureService;
 import com.uniservice.separation.entity.SeparationStatus;
 import com.uniservice.separation.repository.SeparationRequestRepository;
 import com.uniservice.staff.entity.StaffProfile;
@@ -56,6 +57,7 @@ public class PendingActionsService {
     private final AppraisalService appraisals;
     private final LeaveRequestService leave;
     private final ProfileChangeRequestRepository profileChanges;
+    private final TenureService tenure;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -75,6 +77,9 @@ public class PendingActionsService {
                 "Appraisal", "Review " + a.staffFullName() + "'s " + a.cycleYear() + " appraisal",
                 label(a.status().name()), "/appraisals/" + a.id(), null, today))));
         collect("hr queues", out, list -> hrQueues(authorities, list));
+        if (authorities.contains("STAFF_WRITE")) {
+            collect("tenure", out, list -> tenureQueues(list));
+        }
 
         out.sort(Comparator.comparing(PendingAction::overdue).reversed()
                 .thenComparing(a -> a.dueDate() == null ? LocalDate.MAX : a.dueDate())
@@ -158,6 +163,13 @@ public class PendingActionsService {
             queue(list, "Exits", "Resignations and retirements to review", "/offboarding", separations.countByStatus(SeparationStatus.SUBMITTED));
             queue(list, "Exits", "Exits in clearance", "/offboarding", separations.countByStatus(SeparationStatus.APPROVED));
         }
+    }
+
+    private void tenureQueues(List<PendingAction> list) {
+        var counts = tenure.counts();
+        queue(list, "Appointments", "Probations ending: confirm or extend", "/tenure", counts.probationDue());
+        queue(list, "Appointments", "Contracts ending soon", "/tenure", counts.contractsEnding());
+        queue(list, "Appointments", "Retirements due with no exit case yet", "/tenure", counts.retirementsWithoutExit());
     }
 
     private static void queue(List<PendingAction> list, String category, String title, String link, long count) {
