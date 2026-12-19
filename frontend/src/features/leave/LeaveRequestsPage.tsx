@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Checkbox, Chip, Dialog, DialogActions, DialogContent,
@@ -56,6 +57,7 @@ interface StaffProfileSummary {
 const TYPES = ['ANNUAL', 'SICK', 'MATERNITY', 'PATERNITY', 'COMPASSIONATE', 'STUDY', 'UNPAID', 'OTHER'];
 
 export function LeaveRequestsPage() {
+  usePageTitle('Leave');
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [pending, setPending] = useState<LeaveRequest[]>([]);
   const [handovers, setHandovers] = useState<LeaveRequest[]>([]);
@@ -185,7 +187,7 @@ export function LeaveRequestsPage() {
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
         <Box>
-          <Typography variant="h4">Leave Management</Typography>
+          <Typography variant="h4" component="h1">Leave</Typography>
           <Typography color="text.secondary">
             Grade-based leave entitlement, handover delegation, resumption certificates, and allowance processing.
           </Typography>

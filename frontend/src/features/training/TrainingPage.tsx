@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Rating, Stack, Table,
@@ -136,7 +137,7 @@ export function TrainingPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Training & Development</Typography>
+      <PageHeader title="Training & development" subtitle="Training programmes, who has enrolled, and attendance." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 

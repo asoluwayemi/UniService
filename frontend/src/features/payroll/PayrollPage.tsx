@@ -1,4 +1,6 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
+import { useConfirm } from '../../components/ConfirmDialog';
 import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Paper,
   Stack, Switch, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Typography,
@@ -15,6 +17,7 @@ function currentPeriod(): string {
 }
 
 export function PayrollPage() {
+  const confirm = useConfirm();
   const [tab, setTab] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -78,7 +81,7 @@ export function PayrollPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Payroll</Typography>
+      <PageHeader title="Payroll" subtitle="Monthly payroll runs, salary scales, and the allowances and deductions applied to them." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
       <Tabs value={tab} onChange={(_, v: number) => setTab(v)} sx={{ mb: 2 }}>
@@ -115,8 +118,8 @@ export function PayrollPage() {
                     <TableCell align="right">
                       <Button size="small" onClick={() => viewRun(r)}>Payslips</Button>
                       {r.status === 'DRAFT' && (
-                        <Button size="small" onClick={() => {
-                          if (window.confirm(`Finalize payroll for ${r.period}? Staff will see their payslips and the run can no longer be changed.`)) {
+                        <Button size="small" onClick={async () => {
+                          if (await confirm({ title: `Finalize payroll for ${r.period}?`, message: 'Staff will see their payslips, loan repayments are recorded, and the run can no longer be changed.', confirmText: 'Finalize' })) {
                             run(() => httpClient.post(`/api/payroll/runs/${r.id}/finalize`), `Payroll for ${r.period} finalized.`);
                           }
                         }}>Finalize</Button>

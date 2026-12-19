@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { PageHeader } from '../../components/PageHeader';
+import { longDate, timeOfDayGreeting } from './greeting';
 import { useNavigate } from 'react-router-dom';
 import { Box, Button, Card, CardContent, Chip, Grid, LinearProgress, Stack, Typography } from '@mui/material';
 import LockIcon from '@mui/icons-material/LockOutlined';
@@ -21,9 +23,11 @@ function daysUntil(dateStr: string): number {
 
 interface StaffDashboardProps {
   audienceLabel: string;
+  /** Shown under the greeting, e.g. the "Waiting for you" card. */
+  top?: ReactNode;
 }
 
-export function StaffDashboard({ audienceLabel }: StaffDashboardProps) {
+export function StaffDashboard({ audienceLabel, top }: StaffDashboardProps) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<StaffProfile | null>(null);
@@ -41,12 +45,12 @@ export function StaffDashboard({ audienceLabel }: StaffDashboardProps) {
 
   return (
     <Stack spacing={3}>
-      <Box>
-        <Typography variant="h4">Welcome back, {user.firstName}</Typography>
-        <Typography variant="body1" color="text.secondary">
-          {audienceLabel} · {user.email}
-        </Typography>
-      </Box>
+      <PageHeader
+        title={`${timeOfDayGreeting()}, ${user.firstName}`}
+        documentTitle="Dashboard"
+        subtitle={`${longDate()} · ${audienceLabel}`}
+      />
+      {top}
 
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 7 }}>

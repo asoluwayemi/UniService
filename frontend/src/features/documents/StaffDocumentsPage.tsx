@@ -1,4 +1,6 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
+import { useConfirm } from '../../components/ConfirmDialog';
 import {
   Alert, Box, Button, Chip, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   TextField, Typography,
@@ -9,6 +11,7 @@ import { DOCUMENT_TYPES, downloadDocument, errorMessage, expiryChip, type StaffD
 interface StaffSummary { id: number; staffNumber: string; firstName: string; lastName: string }
 
 export function StaffDocumentsPage() {
+  const confirm = useConfirm();
   const [staff, setStaff] = useState<StaffSummary[]>([]);
   const [staffId, setStaffId] = useState('');
   const [docs, setDocs] = useState<StaffDocument[]>([]);
@@ -59,7 +62,7 @@ export function StaffDocumentsPage() {
   }
 
   async function remove(d: StaffDocument) {
-    if (!window.confirm(`Remove "${d.title}" from ${d.staffName}'s file?`)) return;
+    if (!(await confirm({ title: 'Remove this document?', message: `"${d.title}" will be removed from ${d.staffName}'s file.`, confirmText: 'Remove', tone: 'danger' }))) return;
     try {
       await httpClient.delete(`/api/staff-documents/${d.id}`);
       loadDocs(staffId);
@@ -99,7 +102,7 @@ export function StaffDocumentsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Staff Documents</Typography>
+      <PageHeader title="Staff documents" subtitle="Documents on each staff file, with expiry tracking for certificates and permits." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 

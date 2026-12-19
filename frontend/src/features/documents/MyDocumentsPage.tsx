@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, Chip, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { httpClient } from '../../app/httpClient';
@@ -13,7 +14,7 @@ export function MyDocumentsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>My Documents</Typography>
+      <PageHeader title="My documents" subtitle="Documents on your staff file. Contact HR if something is missing or out of date." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       <TableContainer component={Paper}>
         <Table size="small">

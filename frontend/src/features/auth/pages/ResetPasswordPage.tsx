@@ -60,7 +60,7 @@ export function ResetPasswordPage() {
   if (!token) {
     return (
       <AuthCard title="Choose a new password">
-        <Alert severity="warning" sx={{ borderRadius: '12px' }}>
+        <Alert severity="warning">
           This page needs the link from your reset email. Open the link from the email again, or ask for a new one.
         </Alert>
         {askAgain}
@@ -71,7 +71,7 @@ export function ResetPasswordPage() {
   if (done) {
     return (
       <AuthCard title="Password changed">
-        <Alert severity="success" sx={{ borderRadius: '12px' }}>{done}</Alert>
+        <Alert severity="success">{done}</Alert>
         <Typography variant="body2" sx={{ color: '#64748b', mt: 2, mb: 3 }}>
           For your safety, any device that was signed in with your old password has been signed out.
         </Typography>
@@ -94,7 +94,7 @@ export function ResetPasswordPage() {
     <AuthCard title="Choose a new password" subtitle={`Use at least ${MIN_LENGTH} characters. A short phrase is easier to remember and harder to guess.`}>
       <Box component="form" onSubmit={handleSubmit} noValidate>
         <Stack spacing={2.5}>
-          {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
+          {error && <Alert severity="error">{error}</Alert>}
           <TextField
             label="New password"
             name="new-password"

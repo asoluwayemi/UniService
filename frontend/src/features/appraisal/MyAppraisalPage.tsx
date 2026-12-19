@@ -1,3 +1,5 @@
+import { LoadingState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -5,7 +7,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Paper,
   Stack,
   Table,
@@ -54,14 +55,12 @@ export function MyAppraisalPage() {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h4">My Appraisal</Typography>
+      <PageHeader title="My appraisal" subtitle="Your appraisal for each cycle: targets, self-evaluation and your supervisor’s assessment." mb={0} />
 
       {error && <Alert severity="error">{error}</Alert>}
 
       {!cycles && !error && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <CircularProgress />
-        </Box>
+        <LoadingState />
       )}
 
       {cycles && cycles.length === 0 && (

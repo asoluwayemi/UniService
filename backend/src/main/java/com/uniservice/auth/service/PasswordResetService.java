@@ -4,6 +4,7 @@ import com.uniservice.auth.entity.PasswordResetToken;
 import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.PasswordResetTokenRepository;
 import com.uniservice.auth.repository.UserRepository;
+import com.uniservice.branding.service.BrandingService;
 import com.uniservice.notification.email.EmailSender;
 import com.uniservice.notification.email.MailProperties;
 import com.uniservice.notification.service.NotificationService;
@@ -48,6 +49,7 @@ public class PasswordResetService {
     private final EmailSender email;
     private final MailProperties mail;
     private final Clock clock;
+    private final BrandingService branding;
 
     public boolean available() {
         return mail.isConfigured();
@@ -75,7 +77,7 @@ public class PasswordResetService {
                 .user(user).tokenHash(hash(token)).expiresAt(now.plus(TOKEN_LIFETIME)).build();
         entity.setCreatedAt(now);
         tokens.save(entity);
-        email.send(user.getEmail(), "Reset your UniService password", body(user, token));
+        email.send(user.getEmail(), "Reset your " + branding.displayName() + " password", body(user, token));
     }
 
     @Transactional
@@ -108,7 +110,7 @@ public class PasswordResetService {
         String name = user.getFirstName() != null && !user.getFirstName().isBlank() ? user.getFirstName() : user.getUsername();
         String link = mail.getAppUrl().replaceAll("/+$", "") + "/reset-password?token=" + token;
         return "Hello " + name + ",\n\n"
-                + "Someone asked to reset the password for your UniService account (" + user.getUsername() + ").\n\n"
+                + "Someone asked to reset the password for your " + branding.displayName() + " account (" + user.getUsername() + ").\n\n"
                 + "To choose a new password, open this link within " + TOKEN_LIFETIME.toMinutes() + " minutes:\n"
                 + link + "\n\n"
                 + "The link works once. If you did not ask for this, you can ignore this email: your password stays the same.\n";

@@ -1,10 +1,11 @@
+import { LoadingState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Alert,
   Box,
   Chip,
-  CircularProgress,
   Paper,
   Stack,
   Table,
@@ -75,14 +76,12 @@ export function PromotionReviewPage() {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h4">Promotion Applications</Typography>
+      <PageHeader title="Promotion applications" subtitle="Applications under review, and decisions already made." mb={0} />
 
       {error && <Alert severity="error">{error}</Alert>}
 
       {!applications && !error && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <CircularProgress />
-        </Box>
+        <LoadingState />
       )}
 
       {applications && (

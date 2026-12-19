@@ -55,7 +55,7 @@ export function ForgotPasswordPage() {
   if (!available) {
     return (
       <AuthCard title="Reset your password">
-        <Alert severity="info" sx={{ borderRadius: '12px' }}>
+        <Alert severity="info">
           Password reset by email is not set up yet. Contact the HR or ICT help desk and they will reset it for you.
         </Alert>
         {backToSignIn}
@@ -66,7 +66,7 @@ export function ForgotPasswordPage() {
   if (sent) {
     return (
       <AuthCard title="Check your email">
-        <Alert severity="success" sx={{ borderRadius: '12px' }}>{sent}</Alert>
+        <Alert severity="success">{sent}</Alert>
         <Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
           The link works once and expires after 30 minutes. No email after a few minutes? Check that you used the
           username or email address on your account, or contact the HR or ICT help desk.
@@ -80,7 +80,7 @@ export function ForgotPasswordPage() {
     <AuthCard title="Reset your password" subtitle="Enter your username or email address and we will email you a link to choose a new password.">
       <Box component="form" onSubmit={handleSubmit} noValidate>
         <Stack spacing={2.5}>
-          {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
+          {error && <Alert severity="error">{error}</Alert>}
           <TextField
             label="Username or email"
             name="username"

@@ -1,3 +1,5 @@
+import { EmptyState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Chip, List, ListItem, ListItemText, Paper, Typography } from '@mui/material';
 import { httpClient } from '../../app/httpClient';
@@ -15,9 +17,9 @@ export function MyOnboardingPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>My Onboarding</Typography>
+      <PageHeader title="My onboarding" subtitle="Tasks to complete in your first weeks. Tick each one off as you finish it." />
       {error && <Alert severity="error">Could not load your onboarding checklist.</Alert>}
-      {tasks && tasks.length === 0 && <Typography>You have no onboarding tasks.</Typography>}
+      {tasks && tasks.length === 0 && <EmptyState title="You have no onboarding tasks." description="If you have just joined, HR will add your first-week tasks here." />}
       {tasks && tasks.length > 0 && (
         <Paper>
           <Typography sx={{ p: 2 }}>{done} of {tasks.length} tasks complete</Typography>

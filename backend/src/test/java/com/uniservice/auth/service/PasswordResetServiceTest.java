@@ -4,6 +4,7 @@ import com.uniservice.auth.entity.PasswordResetToken;
 import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.PasswordResetTokenRepository;
 import com.uniservice.auth.repository.UserRepository;
+import com.uniservice.branding.service.BrandingService;
 import com.uniservice.notification.email.EmailSender;
 import com.uniservice.notification.email.MailProperties;
 import com.uniservice.notification.service.NotificationService;
@@ -34,6 +35,7 @@ class PasswordResetServiceTest {
     private static final Instant NOW = Instant.parse("2026-06-01T09:00:00Z");
 
     @Mock private UserRepository users;
+    @Mock private BrandingService branding;
     @Mock private PasswordResetTokenRepository tokens;
     @Mock private PasswordEncoder encoder;
     @Mock private RefreshTokenService refreshTokens;
@@ -50,7 +52,8 @@ class PasswordResetServiceTest {
         mail.setHost("smtp.example.edu");
         mail.setAppUrl("https://hr.example.edu/");
         service = new PasswordResetService(users, tokens, encoder, refreshTokens, notifications, email, mail,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                Clock.fixed(NOW, ZoneOffset.UTC), branding);
+        lenient().when(branding.displayName()).thenReturn("UniService");
         user = new User();
         user.setId(4L);
         user.setUsername("jdoe");

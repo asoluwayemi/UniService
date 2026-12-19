@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
@@ -20,6 +21,7 @@ const INTRO: Record<TabKey, string> = {
 
 /** HR forecast of probation ends, contract ends and retirements. */
 export function TenurePage() {
+  usePageTitle('Probation & retirement');
   const { hasPermission } = useAuth();
   const canDecide = hasPermission('STAFF_WRITE');
   const canExit = hasPermission('SEPARATION_MANAGE');
@@ -45,7 +47,7 @@ export function TenurePage() {
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 800 }}>Probation & retirement</Typography>
+          <Typography variant="h4" component="h1">Probation & retirement</Typography>
           <Typography color="text.secondary">What falls due, soonest first. Overdue items stay at the top until decided.</Typography>
         </Box>
         <TextField select size="small" label="Looking ahead" value={months} onChange={(e) => setMonths(Number(e.target.value))} sx={{ minWidth: 160 }}>

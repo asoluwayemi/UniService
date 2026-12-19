@@ -54,6 +54,8 @@ import { HodPortalPage } from '../features/leadership/HodPortalPage';
 import { HouPortalPage } from '../features/leadership/HouPortalPage';
 import { AcademicPortalPage } from '../features/academic/AcademicPortalPage';
 
+import { BrandingSettingsPage } from '../features/settings/BrandingSettingsPage';
+import { NotFoundPage } from '../features/dashboard/NotFoundPage';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { RequireHrStepUp } from '../components/RequireHrStepUp';
 
@@ -336,9 +338,16 @@ export function AppRouter() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/settings/branding"
+          element={
+            <ProtectedRoute requiredRole="SYSTEM_ADMIN">
+              <BrandingSettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
-
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

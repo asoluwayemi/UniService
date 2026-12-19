@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem,
@@ -96,7 +97,7 @@ export function OffboardingPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Exit & Offboarding</Typography>
+      <PageHeader title="Exit & offboarding" subtitle="Staff leaving the university, their clearance and final settlement." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 

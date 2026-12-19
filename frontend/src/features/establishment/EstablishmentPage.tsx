@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
@@ -36,6 +37,7 @@ function Tile({ label, value, hint }: { label: string; value: number | string; h
 
 /** Approved posts per unit and rank, how many are filled, and who is in a post the unit has no approval for. */
 export function EstablishmentPage() {
+  usePageTitle('Staff establishment');
   const { hasPermission } = useAuth();
   const canWrite = hasPermission('STAFF_WRITE');
   const [data, setData] = useState<EstablishmentOverview | null>(null);
@@ -96,7 +98,7 @@ export function EstablishmentPage() {
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 800 }}>Staff establishment</Typography>
+          <Typography variant="h4" component="h1">Staff establishment</Typography>
           <Typography color="text.secondary">
             Approved posts for each rank in each unit. Vacancies raised against a post can only be published while posts are free.
           </Typography>

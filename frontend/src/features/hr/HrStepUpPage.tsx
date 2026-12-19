@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material';
@@ -6,6 +7,7 @@ import { httpClient } from '../../app/httpClient';
 import { useAuth } from '../../app/AuthContext';
 
 export function HrStepUpPage() {
+  usePageTitle('Verify your identity');
   const navigate = useNavigate();
   const location = useLocation();
   const { refreshUser } = useAuth();
@@ -43,18 +45,17 @@ export function HrStepUpPage() {
                   width: 44,
                   height: 44,
                   borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #10b981 0%, #0d9488 100%)',
+                  bgcolor: 'primary.main',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
                 }}
               >
                 <LockIcon sx={{ color: '#fff', fontSize: 24 }} />
               </Box>
               <Box>
-                <Typography variant="h5" sx={{ fontWeight: 800 }}>HR Portal Verification</Typography>
-                <Typography variant="caption" color="text.secondary">Step-up Elevation Token Required</Typography>
+                <Typography variant="h5" component="h1">Verify it’s you</Typography>
+                <Typography variant="caption" color="text.secondary">The HR portal shows sensitive records, so it asks for a code each time.</Typography>
               </Box>
             </Stack>
 
@@ -62,7 +63,7 @@ export function HrStepUpPage() {
               Enter the 6-digit verification code from your authenticator app.
             </Typography>
 
-            {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
+            {error && <Alert severity="error">{error}</Alert>}
 
             <TextField
               label="6-digit code"
@@ -79,7 +80,7 @@ export function HrStepUpPage() {
               size="large"
               disabled={submitting || code.length !== 6}
               onClick={() => handleVerify()}
-              sx={{ py: 1.4, borderRadius: '12px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' }}
+              sx={{ py: 1.4, borderRadius: '12px' }}
             >
               {submitting ? 'Verifying…' : 'Verify'}
             </Button>

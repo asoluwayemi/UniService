@@ -1,4 +1,7 @@
+import { EmptyState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
+import { useConfirm } from '../../components/ConfirmDialog';
 import {
   Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem,
   ListItemText, MenuItem, Stack, TextField, Typography,
@@ -9,6 +12,7 @@ import {
 } from './types';
 
 export function MyExitPage() {
+  const confirm = useConfirm();
   const [items, setItems] = useState<Separation[]>([]);
   const [clearance, setClearance] = useState<Record<number, ClearanceTask[]>>({});
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +45,7 @@ export function MyExitPage() {
   }
 
   async function withdraw(s: Separation) {
-    if (!window.confirm(`Withdraw your ${typeLabel(s.separationType).toLowerCase()} request?`)) return;
+    if (!(await confirm({ title: `Withdraw your ${typeLabel(s.separationType).toLowerCase()} request?`, message: 'HR will stop processing it. You can submit a new request later.', confirmText: 'Withdraw', tone: 'danger' }))) return;
     try {
       await httpClient.post(`/api/separations/mine/${s.id}/withdraw`);
       load();
@@ -52,7 +56,7 @@ export function MyExitPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Resignation & Retirement</Typography>
+      <PageHeader title="Resignation & retirement" subtitle="Give notice of resignation or retirement, and follow your exit clearance." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {!hasOpen && (
         <Button variant="outlined" sx={{ mb: 3 }} onClick={() => { setForm({ separationType: 'RESIGNATION', lastWorkingDay: '', reason: '' }); setOpen(true); }}>
@@ -86,7 +90,7 @@ export function MyExitPage() {
             </CardContent>
           </Card>
         ))}
-        {items.length === 0 && <Typography color="text.secondary">You have no exit requests.</Typography>}
+        {items.length === 0 && <EmptyState title="You have no exit requests." />}
       </Stack>
 
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs">

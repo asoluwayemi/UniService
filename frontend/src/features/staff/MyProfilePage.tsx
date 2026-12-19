@@ -1,3 +1,5 @@
+import { LoadingState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -6,7 +8,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   IconButton,
   LinearProgress,
   List,
@@ -35,6 +36,7 @@ import { profileCompleteness } from './profileCompleteness';
 import type { StaffProfile } from './types';
 
 export function MyProfilePage() {
+  usePageTitle('My profile');
   const [profile, setProfile] = useState<StaffProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -66,9 +68,7 @@ export function MyProfilePage() {
 
   if (!loaded) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-        <CircularProgress />
-      </Box>
+      <LoadingState variant="detail" />
     );
   }
 
@@ -82,7 +82,7 @@ export function MyProfilePage() {
   return (
     <Stack spacing={3.5}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>
+        <Typography variant="h4" component="h1">
           My Staff Profile
         </Typography>
         <Stack direction="row" spacing={1.5}>

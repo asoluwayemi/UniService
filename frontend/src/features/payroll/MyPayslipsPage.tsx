@@ -1,3 +1,5 @@
+import { EmptyState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Card, CardContent, Stack, Typography } from '@mui/material';
 import { httpClient } from '../../app/httpClient';
@@ -14,9 +16,9 @@ export function MyPayslipsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>My Payslips</Typography>
+      <PageHeader title="My payslips" subtitle="Your monthly payslips: earnings, deductions and net pay." />
       {error && <Alert severity="error">Could not load your payslips.</Alert>}
-      {slips && slips.length === 0 && <Typography>No payslips have been issued yet.</Typography>}
+      {slips && slips.length === 0 && <EmptyState title="No payslips have been issued yet." description="Your payslip appears here once the month’s payroll is finalized." />}
       <Stack spacing={2}>
         {slips?.map((s) => (
           <Card key={s.id}><CardContent><PayslipDetail payslip={s} /></CardContent></Card>

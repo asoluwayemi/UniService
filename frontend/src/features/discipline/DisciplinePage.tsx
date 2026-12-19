@@ -1,4 +1,6 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
+import { useConfirm } from '../../components/ConfirmDialog';
 import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, MenuItem, Paper, Stack, Tab,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Typography,
@@ -22,6 +24,7 @@ const READY = (c: DisciplinaryCase, today: string) =>
   c.status === 'RESPONDED' || c.status === 'HEARING_SCHEDULED' || (c.status === 'QUERY_ISSUED' && c.responseDueDate < today);
 
 export function DisciplinePage() {
+  const confirm = useConfirm();
   const [tab, setTab] = useState(0);
   const [caseFilter, setCaseFilter] = useState<CaseStatus | ''>('');
   const [grievanceFilter, setGrievanceFilter] = useState<GrievanceStatus | ''>('');
@@ -111,7 +114,7 @@ export function DisciplinePage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Discipline & Grievances</Typography>
+      <PageHeader title="Discipline & grievances" subtitle="Disciplinary cases from query to outcome, and grievances raised by staff." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 
@@ -201,9 +204,9 @@ export function DisciplinePage() {
                 )}
                 {s.status === 'DECIDED' && (
                   <Button size="small" variant="contained" disabled={!s.appealOutcome && !!s.appealDeadline && today <= s.appealDeadline}
-                    onClick={() => {
+                    onClick={async () => {
                       const dismissal = s.outcome === 'DISMISSAL' && s.appealOutcome !== 'OVERTURNED';
-                      if (!dismissal || window.confirm('Closing this case starts a termination exit in Exit & Offboarding. Continue?')) {
+                      if (!dismissal || await confirm({ title: 'Close this case?', message: 'The outcome is dismissal, so closing the case starts a termination exit in Exit & Offboarding.', confirmText: 'Close case', tone: 'danger' })) {
                         caseAction(s, 'close', {}, dismissal ? 'Case closed. A termination exit has been started.' : 'Case closed.');
                       }
                     }}>

@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/password-reset/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/careers/vacancies").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/branding", "/api/branding/logo").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/careers/vacancies/*/apply").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll())

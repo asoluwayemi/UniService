@@ -1,29 +1,35 @@
 import type { ReactNode } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
-import SchoolIcon from '@mui/icons-material/School';
+import { useBranding } from '../../app/BrandingContext';
+import { BrandMark as AppBrandMark } from '../../components/BrandMark';
+import { shell } from '../../theme';
 
-export const BRAND_GRADIENT = 'linear-gradient(135deg, #6366f1 0%, #d946ef 100%)';
-
-export const authFieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '12px' } };
+export const authFieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px' } };
 
 export const authButtonSx = {
-  py: 1.5, borderRadius: '12px', fontWeight: 700, fontSize: '1rem', textTransform: 'none',
-  background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
-  boxShadow: '0 10px 24px rgba(79, 70, 229, 0.30)',
-  '&:hover': { background: 'linear-gradient(135deg, #4338ca 0%, #6d28d9 100%)' },
-  '&.Mui-disabled': { color: '#ffffff', opacity: 0.8 },
+  py: 1.4, borderRadius: '10px', fontWeight: 600, fontSize: '0.95rem', textTransform: 'none',
+  bgcolor: 'primary.main',
+  '&:hover': { bgcolor: 'primary.dark' },
+  '&.Mui-disabled': { color: '#ffffff', bgcolor: 'primary.main', opacity: 0.75 },
 } as const;
 
 export function BrandMark({ size }: { size: number }) {
+  return <AppBrandMark size={size} />;
+}
+
+/** The university's mark and name, as shown at the top of the signed-out pages. */
+export function BrandLockup({ size = 38 }: { size?: number }) {
+  const { branding } = useBranding();
   return (
-    <Box
-      sx={{
-        width: size, height: size, borderRadius: '12px', background: BRAND_GRADIENT, display: 'grid', placeItems: 'center',
-        boxShadow: '0 8px 24px rgba(99, 102, 241, 0.35)', flex: '0 0 auto',
-      }}
-    >
-      <SchoolIcon sx={{ color: '#fff', fontSize: size * 0.58 }} />
-    </Box>
+    <Stack direction="row" alignItems="center" spacing={1.5}>
+      <AppBrandMark size={size} />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>{branding.name}</Typography>
+        {branding.tagline && (
+          <Typography variant="body2" color="text.secondary" noWrap>{branding.tagline}</Typography>
+        )}
+      </Box>
+    </Stack>
   );
 }
 
@@ -32,24 +38,18 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
   return (
     <Box
       component="main"
-      sx={{
-        minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', p: { xs: 2, sm: 4 },
-        background:
-          'radial-gradient(circle at 15% 15%, rgba(99,102,241,0.10) 0%, transparent 40%), ' +
-          'radial-gradient(circle at 85% 85%, rgba(217,70,239,0.08) 0%, transparent 40%), #f8fafc',
-      }}
+      sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', p: { xs: 2, sm: 4 }, bgcolor: shell.canvas }}
     >
       <Box
         sx={{
-          width: '100%', maxWidth: 440, bgcolor: '#ffffff', borderRadius: '20px', p: { xs: 3, sm: 5 },
-          border: '1px solid #e2e8f0', boxShadow: '0 24px 60px rgba(15, 23, 42, 0.08)',
+          width: '100%', maxWidth: 440, bgcolor: '#ffffff', borderRadius: '16px', p: { xs: 3, sm: 5 },
+          border: `1px solid ${shell.border}`, boxShadow: '0 12px 40px rgba(15, 23, 42, 0.06)',
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 4 }}>
-          <BrandMark size={38} />
-          <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a' }}>UniService</Typography>
-        </Stack>
-        <Typography component="h1" sx={{ fontSize: '1.7rem', fontWeight: 800, color: '#0f172a', letterSpacing: -0.5 }}>
+        <Box sx={{ mb: 4 }}>
+          <BrandLockup />
+        </Box>
+        <Typography component="h1" sx={{ fontSize: '1.6rem', fontWeight: 700, color: '#0f172a', letterSpacing: -0.4 }}>
           {title}
         </Typography>
         {subtitle && <Typography sx={{ color: '#64748b', mt: 0.75, mb: 3.5 }}>{subtitle}</Typography>}

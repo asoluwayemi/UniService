@@ -1,3 +1,5 @@
+import { LoadingState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -7,7 +9,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   IconButton,
   List,
   ListItem,
@@ -39,6 +40,7 @@ import type { StaffProfile } from './types';
 import type { AppraisalSummary } from '../appraisal/types';
 
 export function StaffProfileDetailPage() {
+  usePageTitle('Staff profile');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
@@ -99,9 +101,7 @@ export function StaffProfileDetailPage() {
 
   if (!profile) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-        <CircularProgress />
-      </Box>
+      <LoadingState variant="detail" />
     );
   }
 
@@ -110,7 +110,7 @@ export function StaffProfileDetailPage() {
   return (
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>Staff Profile</Typography>
+        <Typography variant="h4" component="h1">Staff profile</Typography>
         <Stack direction="row" spacing={1.5}>
           <Button
             variant="contained"

@@ -1,3 +1,5 @@
+import { EmptyState, LoadingState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -5,7 +7,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Paper,
   Stack,
   Table,
@@ -33,17 +34,15 @@ export function PendingAppraisalActionsPage() {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h4">Appraisals Awaiting My Action</Typography>
+      <PageHeader title="Appraisals awaiting my action" subtitle="Appraisals that need your review or sign-off." mb={0} />
 
       {error && <Alert severity="error">{error}</Alert>}
 
       {!items && !error && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <CircularProgress />
-        </Box>
+        <LoadingState />
       )}
 
-      {items && items.length === 0 && <Typography color="text.secondary">Nothing awaiting your action.</Typography>}
+      {items && items.length === 0 && <EmptyState title="Nothing awaiting your action." description="Appraisals you need to review or sign will appear here." />}
 
       {items && items.length > 0 && (
         <TableContainer component={Paper}>

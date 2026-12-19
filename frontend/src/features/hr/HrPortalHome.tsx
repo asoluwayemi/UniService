@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -30,6 +31,7 @@ interface CreateHrUserForm {
 const EMPTY_FORM: CreateHrUserForm = { username: '', email: '', password: '', firstName: '', lastName: '' };
 
 export function HrPortalHome() {
+  usePageTitle('HR portal');
   const { user, hasPermission, refreshUser } = useAuth();
   const navigate = useNavigate();
   const canCreateHrUser = hasPermission('HR_USER_MANAGE') || hasPermission('USER_MANAGE');
@@ -79,7 +81,7 @@ export function HrPortalHome() {
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 800 }}>HR Portal</Typography>
+          <Typography variant="h4" component="h1">HR portal</Typography>
           <Typography color="text.secondary">Verified access — staff records, registration, and HR administration.</Typography>
         </Box>
         <Button

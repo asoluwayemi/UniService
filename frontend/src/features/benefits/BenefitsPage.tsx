@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Paper,
@@ -143,7 +144,7 @@ export function BenefitsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Pensions & Benefits</Typography>
+      <PageHeader title="Pensions & benefits" subtitle="Pension accounts, benefit plans and who is enrolled in each." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 

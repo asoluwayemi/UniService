@@ -1,9 +1,10 @@
+import { EmptyState, LoadingState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -77,17 +78,15 @@ export function ApprovalsPage() {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h4">Pending Approvals</Typography>
+      <PageHeader title="Pending approvals" subtitle="Organisation changes waiting for a decision." mb={0} />
 
       {error && <Alert severity="error">{error}</Alert>}
 
       {!requests && !error && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <CircularProgress />
-        </Box>
+        <LoadingState />
       )}
 
-      {requests && requests.length === 0 && <Typography color="text.secondary">No pending requests.</Typography>}
+      {requests && requests.length === 0 && <EmptyState title="No pending requests." description="Organisation change requests waiting for a decision will appear here." />}
 
       {requests && requests.length > 0 && (
         <TableContainer component={Paper}>

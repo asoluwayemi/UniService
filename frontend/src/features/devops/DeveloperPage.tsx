@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -125,6 +126,7 @@ function RunCard({
 }
 
 export function DeveloperPage() {
+  usePageTitle('Developer tools');
   const [pushRun, setPushRun] = useState<DeploymentRun | null>(null);
   const [deployRun, setDeployRun] = useState<DeploymentRun | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -164,7 +166,10 @@ export function DeveloperPage() {
   return (
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="h4">Developer Tools</Typography>
+        <Box>
+          <Typography variant="h4" component="h1">Developer tools</Typography>
+          <Typography color="text.secondary" sx={{ mt: 0.5 }}>Push the code to GitHub and deploy it to the server.</Typography>
+        </Box>
         <Button
           variant="outlined"
           startIcon={<GitHubIcon />}

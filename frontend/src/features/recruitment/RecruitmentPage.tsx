@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack,
@@ -171,7 +172,7 @@ export function RecruitmentPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Recruitment & Onboarding</Typography>
+      <PageHeader title="Recruitment & onboarding" subtitle="Vacancies, applications and onboarding for new staff." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 

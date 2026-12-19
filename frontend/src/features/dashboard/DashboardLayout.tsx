@@ -1,11 +1,14 @@
-import { useState, type ReactNode } from 'react';
-import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link as RouterLink, Outlet, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import {
   AppBar,
+  Autocomplete,
   Avatar,
   Box,
+  Breadcrumbs,
   Button,
   Chip,
+  Collapse,
   Divider,
   Drawer,
   IconButton,
@@ -14,65 +17,76 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Menu,
+  MenuItem,
   Stack,
   TextField,
   Toolbar,
-  Tooltip,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
+import { alpha, useTheme } from '@mui/material/styles';
 import MenuIcon from '@mui/icons-material/Menu';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import LockIcon from '@mui/icons-material/LockOutlined';
-import GroupIcon from '@mui/icons-material/Group';
-import LogoutIcon from '@mui/icons-material/Logout';
-import AccountTreeIcon from '@mui/icons-material/AccountTree';
-import PlaylistAddCheckIcon from '@mui/icons-material/PlaylistAddCheck';
-import FactCheckIcon from '@mui/icons-material/FactCheck';
-import BadgeIcon from '@mui/icons-material/Badge';
-import PersonIcon from '@mui/icons-material/Person';
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
-import AssignmentIcon from '@mui/icons-material/Assignment';
-import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
-import EventNoteIcon from '@mui/icons-material/EventNote';
-import BeachAccessIcon from '@mui/icons-material/BeachAccess';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import SchoolIcon from '@mui/icons-material/School';
-import ApartmentIcon from '@mui/icons-material/Apartment';
-import RateReviewIcon from '@mui/icons-material/RateReview';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import SearchIcon from '@mui/icons-material/Search';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import DashboardIcon from '@mui/icons-material/SpaceDashboardOutlined';
+import LockIcon from '@mui/icons-material/LockOutlined';
+import GroupIcon from '@mui/icons-material/GroupOutlined';
+import LogoutIcon from '@mui/icons-material/Logout';
+import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined';
+import PlaylistAddCheckIcon from '@mui/icons-material/PlaylistAddCheck';
+import FactCheckIcon from '@mui/icons-material/FactCheckOutlined';
+import BadgeIcon from '@mui/icons-material/BadgeOutlined';
+import PersonIcon from '@mui/icons-material/PersonOutline';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
+import AssignmentIcon from '@mui/icons-material/AssignmentOutlined';
+import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
+import EventNoteIcon from '@mui/icons-material/EventNoteOutlined';
+import BeachAccessIcon from '@mui/icons-material/BeachAccessOutlined';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import SchoolIcon from '@mui/icons-material/SchoolOutlined';
+import ApartmentIcon from '@mui/icons-material/ApartmentOutlined';
+import RateReviewIcon from '@mui/icons-material/RateReviewOutlined';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
-import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
-import WorkIcon from '@mui/icons-material/Work';
+import RocketLaunchIcon from '@mui/icons-material/RocketLaunchOutlined';
+import WorkIcon from '@mui/icons-material/WorkOutline';
 import ChecklistIcon from '@mui/icons-material/Checklist';
-import PaymentsIcon from '@mui/icons-material/Payments';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import PaymentsIcon from '@mui/icons-material/PaymentsOutlined';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLongOutlined';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import BarChartIcon from '@mui/icons-material/BarChart';
+import EventAvailableIcon from '@mui/icons-material/EventAvailableOutlined';
+import BarChartIcon from '@mui/icons-material/BarChartOutlined';
 import HistoryIcon from '@mui/icons-material/History';
-import FolderIcon from '@mui/icons-material/Folder';
-import DescriptionIcon from '@mui/icons-material/Description';
+import FolderIcon from '@mui/icons-material/FolderOutlined';
+import DescriptionIcon from '@mui/icons-material/DescriptionOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
-import PersonOffIcon from '@mui/icons-material/PersonOff';
-import GavelIcon from '@mui/icons-material/Gavel';
-import SavingsIcon from '@mui/icons-material/Savings';
-import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
-import HourglassBottomIcon from '@mui/icons-material/HourglassBottom';
-import GroupWorkIcon from '@mui/icons-material/GroupWork';
-import RequestQuoteIcon from '@mui/icons-material/RequestQuote';
+import PersonOffIcon from '@mui/icons-material/PersonOffOutlined';
+import GavelIcon from '@mui/icons-material/GavelOutlined';
+import SavingsIcon from '@mui/icons-material/SavingsOutlined';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccountsOutlined';
+import HourglassBottomIcon from '@mui/icons-material/HourglassBottomOutlined';
+import GroupWorkIcon from '@mui/icons-material/GroupWorkOutlined';
+import RequestQuoteIcon from '@mui/icons-material/RequestQuoteOutlined';
+import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 
 import { useAuth } from '../../app/AuthContext';
+import { useBranding } from '../../app/BrandingContext';
 import { httpClient } from '../../app/httpClient';
 import { NotificationBell } from '../../components/NotificationBell';
+import { BrandMark } from '../../components/BrandMark';
+import { shell } from '../../theme';
 
-const DRAWER_WIDTH = 270;
+const DRAWER_WIDTH = 264;
+const OPEN_SECTIONS_KEY = 'uniservice.nav.closed';
 
 interface NavItem {
   label: string;
   to: string;
   icon: ReactNode;
-  badgeColor?: string;
+  /** Other paths that belong to this item, e.g. a detail page under a list. */
+  also?: string[];
 }
 
 interface NavSection {
@@ -80,513 +94,497 @@ interface NavSection {
   items: NavItem[];
 }
 
+/** Pages that are not in the menu but still need a name in the breadcrumb. */
+const EXTRA_TITLES: { pattern: string; section: string; title: string }[] = [
+  { pattern: '/academic-portal', section: 'My work', title: 'Academic Staff Portal' },
+  { pattern: '/promotions/:id', section: 'My work', title: 'Promotion application' },
+  { pattern: '/appraisals/:id', section: 'Performance', title: 'Appraisal' },
+  { pattern: '/hr/step-up', section: 'HR portal', title: 'Verify your identity' },
+  { pattern: '/hr/totp/enroll', section: 'HR portal', title: 'Set up authenticator' },
+];
+
 function formatRoleLabel(role: string): string {
   return role
     .toLowerCase()
     .split('_')
-    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .map((word) => (word === 'hod' || word === 'hou' ? word.toUpperCase() : word[0]!.toUpperCase() + word.slice(1)))
     .join(' ');
+}
+
+function readClosedSections(): Set<string> {
+  try {
+    return new Set(JSON.parse(window.localStorage.getItem(OPEN_SECTIONS_KEY) ?? '[]') as string[]);
+  } catch {
+    return new Set();
+  }
 }
 
 export function DashboardLayout() {
   const { user, hasRole, hasPermission, logout, refreshUser } = useAuth();
+  const { branding } = useBranding();
+  const theme = useTheme();
+  const wide = useMediaQuery(theme.breakpoints.up('md'));
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [closed, setClosed] = useState<Set<string>>(readClosedSections);
+  const [userMenu, setUserMenu] = useState<HTMLElement | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   async function handleLogout() {
+    setUserMenu(null);
     await logout();
     navigate('/login', { replace: true });
   }
 
   async function handleExitHrServices() {
+    setUserMenu(null);
     try {
       await httpClient.post('/api/hr/step-up/exit');
       await refreshUser();
       navigate('/dashboard');
     } catch {
-      // fallback
+      // the HR session simply runs out on its own
     }
   }
 
   const stepUpActive = !!user?.hrStepUpExpiresAt && new Date(user.hrStepUpExpiresAt) > new Date();
 
-  const sections: NavSection[] = [];
+  const sections: NavSection[] = useMemo(() => {
+    const result: NavSection[] = [];
+    const add = (label: string, items: (NavItem | false)[]) => {
+      const kept = items.filter(Boolean) as NavItem[];
+      if (kept.length > 0) result.push({ label, items: kept });
+    };
+    const i = (label: string, to: string, icon: ReactNode, also?: string[]): NavItem => ({ label, to, icon, also });
 
-  if (stepUpActive) {
-    // EXCLUSIVE HR PORTAL MODE: Show ONLY HR features
-    const hrPortalItems: NavItem[] = [
-      { label: 'HR Portal Home', to: '/hr', icon: <AdminPanelSettingsIcon fontSize="small" />, badgeColor: '#14b8a6' },
-    ];
-    if (hasPermission('HR_USER_MANAGE')) {
-      hrPortalItems.push({ label: 'Staff Registration', to: '/admin/users', icon: <GroupIcon fontSize="small" />, badgeColor: '#10b981' });
-    }
-    if (hasPermission('STAFF_READ')) {
-      hrPortalItems.push({ label: 'Staff Directory', to: '/staff', icon: <BadgeIcon fontSize="small" />, badgeColor: '#0284c7' });
-    }
-    if (hasPermission('ORG_READ')) {
-      hrPortalItems.push({ label: 'Organization Chart', to: '/organization', icon: <AccountTreeIcon fontSize="small" />, badgeColor: '#f43f5e' });
-    }
-    if (hasPermission('ORG_WRITE')) {
-      hrPortalItems.push({ label: 'My Requests', to: '/organization/my-requests', icon: <PlaylistAddCheckIcon fontSize="small" />, badgeColor: '#8b5cf6' });
-    }
-    if (hasPermission('SEPARATION_MANAGE')) {
-      hrPortalItems.push({ label: 'Exit & Offboarding', to: '/offboarding', icon: <PersonOffIcon fontSize="small" />, badgeColor: '#dc2626' });
-    }
-    if (hasPermission('BENEFITS_MANAGE')) {
-      hrPortalItems.push({ label: 'Pensions & Benefits', to: '/benefits', icon: <SavingsIcon fontSize="small" />, badgeColor: '#7c3aed' });
-    }
-    if (hasPermission('DISCIPLINE_MANAGE')) {
-      hrPortalItems.push({ label: 'Discipline & Grievances', to: '/discipline', icon: <GavelIcon fontSize="small" />, badgeColor: '#b45309' });
-    }
-    if (hasPermission('TRAINING_MANAGE')) {
-      hrPortalItems.push({ label: 'Training & Development', to: '/training', icon: <SchoolIcon fontSize="small" />, badgeColor: '#0d9488' });
-    }
-    if (hasPermission('STAFF_READ')) {
-      hrPortalItems.push({ label: 'Probation & Retirement', to: '/tenure', icon: <HourglassBottomIcon fontSize="small" />, badgeColor: '#9333ea' });
-      hrPortalItems.push({ label: 'Establishment', to: '/establishment', icon: <GroupWorkIcon fontSize="small" />, badgeColor: '#0369a1' });
-    }
-    if (hasPermission('STAFF_WRITE')) {
-      hrPortalItems.push({ label: 'Profile Changes', to: '/profile-changes', icon: <ManageAccountsIcon fontSize="small" />, badgeColor: '#0891b2' });
-    }
-    if (hasPermission('DOCUMENT_MANAGE')) {
-      hrPortalItems.push({ label: 'Staff Documents', to: '/staff-documents', icon: <FolderIcon fontSize="small" />, badgeColor: '#64748b' });
-    }
-    if (hasPermission('ATTENDANCE_MANAGE')) {
-      hrPortalItems.push({ label: 'Attendance Report', to: '/attendance/report', icon: <EventAvailableIcon fontSize="small" />, badgeColor: '#6366f1' });
-    }
-    if (hasPermission('RECRUITMENT_MANAGE')) {
-      hrPortalItems.push({ label: 'Recruitment', to: '/recruitment', icon: <WorkIcon fontSize="small" />, badgeColor: '#0ea5e9' });
-    }
-    if (hasPermission('APPRAISAL_MANAGE')) {
-      hrPortalItems.push({ label: 'Appraisal Cycles', to: '/appraisal-cycles', icon: <EventNoteIcon fontSize="small" />, badgeColor: '#f59e0b' });
-    }
-    if (hasPermission('PROMOTION_MANAGE')) {
-      hrPortalItems.push({ label: 'Promotion Review', to: '/promotions/review', icon: <TrendingUpIcon fontSize="small" />, badgeColor: '#ec4899' });
-    }
-    if (hasRole('SYSTEM_ADMIN')) {
-      hrPortalItems.push({ label: 'Approvals Queue', to: '/organization/approvals', icon: <FactCheckIcon fontSize="small" />, badgeColor: '#ef4444' });
-    }
-    if (hasPermission('DEPLOYMENT_TRIGGER')) {
-      hrPortalItems.push({ label: 'Developer Tools', to: '/developer', icon: <RocketLaunchIcon fontSize="small" />, badgeColor: '#6366f1' });
+    if (stepUpActive) {
+      add('HR portal', [i('HR portal home', '/hr', <AdminPanelSettingsIcon fontSize="small" />)]);
+      add('People', [
+        hasPermission('STAFF_READ') && i('Staff directory', '/staff', <BadgeIcon fontSize="small" />, ['/staff/:id']),
+        hasPermission('HR_USER_MANAGE') && i('Staff registration', '/admin/users', <GroupIcon fontSize="small" />),
+        hasPermission('STAFF_WRITE') && i('Profile changes', '/profile-changes', <ManageAccountsIcon fontSize="small" />),
+        hasPermission('DOCUMENT_MANAGE') && i('Staff documents', '/staff-documents', <FolderIcon fontSize="small" />),
+        hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
+      ]);
+      add('Organisation', [
+        hasPermission('ORG_READ') && i('Organisation chart', '/organization', <AccountTreeIcon fontSize="small" />),
+        hasPermission('STAFF_READ') && i('Establishment', '/establishment', <GroupWorkIcon fontSize="small" />),
+        hasPermission('ORG_WRITE') && i('My change requests', '/organization/my-requests', <PlaylistAddCheckIcon fontSize="small" />),
+        hasRole('SYSTEM_ADMIN') && i('Approvals queue', '/organization/approvals', <FactCheckIcon fontSize="small" />),
+      ]);
+      add('Talent', [
+        hasPermission('RECRUITMENT_MANAGE') && i('Recruitment', '/recruitment', <WorkIcon fontSize="small" />),
+        hasPermission('APPRAISAL_MANAGE') && i('Appraisal cycles', '/appraisal-cycles', <EventNoteIcon fontSize="small" />),
+        hasPermission('PROMOTION_MANAGE') && i('Promotion review', '/promotions/review', <TrendingUpIcon fontSize="small" />),
+        hasPermission('TRAINING_MANAGE') && i('Training & development', '/training', <SchoolIcon fontSize="small" />),
+      ]);
+      add('Employee relations', [
+        hasPermission('ATTENDANCE_MANAGE') && i('Attendance report', '/attendance/report', <EventAvailableIcon fontSize="small" />),
+        hasPermission('DISCIPLINE_MANAGE') && i('Discipline & grievances', '/discipline', <GavelIcon fontSize="small" />),
+        hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
+        hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
+      ]);
+      add('Administration', [
+        hasPermission('DEPLOYMENT_TRIGGER') && i('Developer tools', '/developer', <RocketLaunchIcon fontSize="small" />),
+      ]);
+      return result;
     }
 
-    sections.push({ label: 'HR SERVICES PORTAL', items: hrPortalItems });
-  } else {
-    // STANDARD STAFF / LEADERSHIP MODE
-    sections.push({
-      label: 'OVERVIEW',
-      items: [{ label: 'Dashboard', to: '/dashboard', icon: <DashboardIcon fontSize="small" />, badgeColor: '#8b5cf6' }],
+    add('Overview', [i('Dashboard', '/dashboard', <DashboardIcon fontSize="small" />)]);
+    add('My records', [
+      i('My profile', '/staff/me', <PersonIcon fontSize="small" />),
+      i('My documents', '/my-documents', <DescriptionIcon fontSize="small" />),
+      i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
+      i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
+    ]);
+    add('Pay & benefits', [
+      i('My payslips', '/my-payslips', <ReceiptLongIcon fontSize="small" />),
+      i('Loans & deductions', '/my-loans', <RequestQuoteIcon fontSize="small" />),
+      i('Pension & benefits', '/my-benefits', <SavingsIcon fontSize="small" />),
+    ]);
+    add('Requests', [
+      i('Leave', '/leave', <BeachAccessIcon fontSize="small" />),
+      i('Training', '/my-training', <SchoolIcon fontSize="small" />),
+      i('Conduct & grievances', '/my-cases', <GavelIcon fontSize="small" />),
+      i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />),
+    ]);
+    add('Performance', [
+      i('My appraisal', '/my-appraisal', <AssignmentIcon fontSize="small" />, ['/appraisals/:id']),
+      i('Awaiting my action', '/appraisals/pending', <AssignmentTurnedInIcon fontSize="small" />),
+      i('Career progression', '/career', <TrendingUpIcon fontSize="small" />, ['/promotions/:id']),
+      hasRole('DEAN') && i('Dean portal', '/dean', <SchoolIcon fontSize="small" />),
+      !hasRole('DEAN') && hasRole('HOD') && i('HoD portal', '/hod', <ApartmentIcon fontSize="small" />),
+      !hasRole('DEAN') && !hasRole('HOD') && hasRole('HOU') && i('HoU portal', '/hou', <RateReviewIcon fontSize="small" />),
+    ]);
+    add('Finance', [
+      hasPermission('PAYROLL_MANAGE') && i('Payroll', '/payroll', <PaymentsIcon fontSize="small" />),
+      hasPermission('PAYROLL_MANAGE') && i('Staff loans', '/loans', <RequestQuoteIcon fontSize="small" />),
+      hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
+    ]);
+    add('Reports & audit', [
+      hasPermission('REPORT_READ') && i('HR reports', '/reports', <BarChartIcon fontSize="small" />),
+      hasPermission('AUDIT_READ') && i('Audit log', '/audit', <HistoryIcon fontSize="small" />),
+    ]);
+    add('Administration', [
+      hasPermission('HR_PORTAL_ACCESS') && i('HR portal', '/hr', <AdminPanelSettingsIcon fontSize="small" />),
+      hasRole('SYSTEM_ADMIN') && i('Branding', '/settings/branding', <PaletteIcon fontSize="small" />),
+      hasPermission('DEPLOYMENT_TRIGGER') && i('Developer tools', '/developer', <RocketLaunchIcon fontSize="small" />),
+    ]);
+    return result;
+  }, [stepUpActive, hasPermission, hasRole]);
+
+  function matches(item: NavItem): boolean {
+    return [item.to, ...(item.also ?? [])].some((p) => matchPath({ path: p, end: true }, location.pathname) !== null);
+  }
+
+  const current = useMemo(() => {
+    for (const s of sections) {
+      const hit = s.items.find(matches);
+      if (hit) return { section: s.label, title: hit.label };
+    }
+    const extra = EXTRA_TITLES.find((e) => matchPath({ path: e.pattern, end: true }, location.pathname));
+    if (extra) return { section: extra.section, title: extra.title };
+    if (location.pathname === '/account/password') return { section: 'Account', title: 'Account & security' };
+    return null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sections, location.pathname]);
+
+  // Open the section holding the current page, even if the user had folded it away.
+  useEffect(() => {
+    if (current && closed.has(current.section)) {
+      setClosed((prev) => {
+        const next = new Set(prev);
+        next.delete(current.section);
+        return next;
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.section]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify([...closed]));
+    } catch {
+      // not remembered between visits, which is fine
+    }
+  }, [closed]);
+
+  // Ctrl+K / Cmd+K jumps to the page search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const toggleSection = (label: string) =>
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      return next;
     });
 
-    const selfServiceItems: NavItem[] = [
-      { label: 'My Profile', to: '/staff/me', icon: <PersonIcon fontSize="small" />, badgeColor: '#10b981' },
-      { label: 'My Account', to: '/account/password', icon: <LockIcon fontSize="small" />, badgeColor: '#0284c7' },
-      { label: 'Leave Requests', to: '/leave', icon: <BeachAccessIcon fontSize="small" />, badgeColor: '#f59e0b' },
-      { label: 'My Onboarding', to: '/my-onboarding', icon: <ChecklistIcon fontSize="small" />, badgeColor: '#0ea5e9' },
-      { label: 'My Documents', to: '/my-documents', icon: <DescriptionIcon fontSize="small" />, badgeColor: '#64748b' },
-      { label: 'Training', to: '/my-training', icon: <SchoolIcon fontSize="small" />, badgeColor: '#0d9488' },
-      { label: 'Conduct & Grievances', to: '/my-cases', icon: <GavelIcon fontSize="small" />, badgeColor: '#b45309' },
-      { label: 'Pension & Benefits', to: '/my-benefits', icon: <SavingsIcon fontSize="small" />, badgeColor: '#7c3aed' },
-      { label: 'Resignation / Retirement', to: '/my-exit', icon: <LogoutOutlinedIcon fontSize="small" />, badgeColor: '#94a3b8' },
-      { label: 'Attendance', to: '/attendance', icon: <AccessTimeIcon fontSize="small" />, badgeColor: '#6366f1' },
-      { label: 'My Payslips', to: '/my-payslips', icon: <ReceiptLongIcon fontSize="small" />, badgeColor: '#16a34a' },
-      { label: 'Loans & Deductions', to: '/my-loans', icon: <RequestQuoteIcon fontSize="small" />, badgeColor: '#0891b2' },
-      { label: 'Career Progression', to: '/career', icon: <TrendingUpIcon fontSize="small" />, badgeColor: '#ec4899' },
-    ];
+  const allItems = useMemo(
+    () => sections.flatMap((s) => s.items.map((item) => ({ ...item, section: s.label }))),
+    [sections],
+  );
 
-    if (hasRole('DEAN')) {
-      selfServiceItems.push({ label: 'Dean Portal', to: '/dean', icon: <SchoolIcon fontSize="small" />, badgeColor: '#8b5cf6' });
-    } else if (hasRole('HOD')) {
-      selfServiceItems.push({ label: 'HoD Portal', to: '/hod', icon: <ApartmentIcon fontSize="small" />, badgeColor: '#0284c7' });
-    } else if (hasRole('HOU')) {
-      selfServiceItems.push({ label: 'HoU Portal (Appraise)', to: '/hou', icon: <RateReviewIcon fontSize="small" />, badgeColor: '#10b981' });
-    }
-
-    sections.push({ label: 'SELF SERVICE', items: selfServiceItems });
-
-    const performanceItems: NavItem[] = [
-      { label: 'My Appraisal', to: '/my-appraisal', icon: <AssignmentIcon fontSize="small" />, badgeColor: '#8b5cf6' },
-      { label: 'Pending Actions', to: '/appraisals/pending', icon: <AssignmentTurnedInIcon fontSize="small" />, badgeColor: '#ef4444' },
-    ];
-    sections.push({ label: 'PERFORMANCE', items: performanceItems });
-
-    const insightItems: NavItem[] = [];
-    if (hasPermission('REPORT_READ')) {
-      insightItems.push({ label: 'HR Reports', to: '/reports', icon: <BarChartIcon fontSize="small" />, badgeColor: '#f59e0b' });
-    }
-    if (hasPermission('AUDIT_READ')) {
-      insightItems.push({ label: 'Audit Log', to: '/audit', icon: <HistoryIcon fontSize="small" />, badgeColor: '#ef4444' });
-    }
-    if (insightItems.length > 0) {
-      sections.push({ label: 'REPORTS & AUDIT', items: insightItems });
-    }
-
-    const financeItems: NavItem[] = [];
-    if (hasPermission('PAYROLL_MANAGE')) {
-      financeItems.push({ label: 'Payroll', to: '/payroll', icon: <PaymentsIcon fontSize="small" />, badgeColor: '#16a34a' });
-      financeItems.push({ label: 'Staff Loans', to: '/loans', icon: <RequestQuoteIcon fontSize="small" />, badgeColor: '#0891b2' });
-    }
-    if (hasPermission('BENEFITS_MANAGE')) {
-      financeItems.push({ label: 'Pensions & Benefits', to: '/benefits', icon: <SavingsIcon fontSize="small" />, badgeColor: '#7c3aed' });
-    }
-    if (financeItems.length > 0) {
-      sections.push({ label: 'FINANCE', items: financeItems });
-    }
-
-    if (hasPermission('HR_PORTAL_ACCESS')) {
-      sections.push({
-        label: 'HR PORTAL',
-        items: [{ label: 'Enter HR Portal', to: '/hr', icon: <AdminPanelSettingsIcon fontSize="small" />, badgeColor: '#14b8a6' }],
-      });
-    }
-
-    if (hasPermission('DEPLOYMENT_TRIGGER')) {
-      sections.push({
-        label: 'DEVELOPER TOOLS',
-        items: [{ label: 'Push / Deploy', to: '/developer', icon: <RocketLaunchIcon fontSize="small" />, badgeColor: '#6366f1' }],
-      });
-    }
-  }
-
-  function isItemActive(to: string): boolean {
-    if (location.pathname === to) return true;
-    if (to === '/staff' && /^\/staff\/\d+$/.test(location.pathname)) return true;
-    return false;
-  }
-
-  const initials = user ? `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase() : 'US';
-
-  const getPageTitle = () => {
-    if (location.pathname === '/dashboard') return 'Dashboard';
-    if (location.pathname === '/academic-portal') return 'Academic Staff Portal';
-    if (location.pathname === '/dean') return 'Dean Governance Portal';
-    if (location.pathname === '/hod') return 'Head of Department (HoD) Portal';
-    if (location.pathname === '/hou') return 'Head of Unit (HoU) Staff Appraisal Engine';
-    if (location.pathname === '/leave') return 'Leave Management';
-    if (location.pathname === '/recruitment') return 'Recruitment & Onboarding';
-    if (location.pathname === '/my-onboarding') return 'My Onboarding';
-    if (location.pathname === '/payroll') return 'Payroll';
-    if (location.pathname === '/loans') return 'Staff Loans';
-    if (location.pathname === '/my-loans') return 'Loans & Deductions';
-    if (location.pathname === '/reports') return 'HR Reports';
-    if (location.pathname === '/audit') return 'Audit Log';
-    if (location.pathname === '/staff-documents') return 'Staff Documents';
-    if (location.pathname === '/profile-changes') return 'Profile Changes';
-    if (location.pathname === '/tenure') return 'Probation & Retirement';
-    if (location.pathname === '/establishment') return 'Staff Establishment';
-    if (location.pathname === '/my-documents') return 'My Documents';
-    if (location.pathname === '/my-exit') return 'Resignation & Retirement';
-    if (location.pathname === '/my-training') return 'Training & Development';
-    if (location.pathname === '/training') return 'Training & Development';
-    if (location.pathname === '/my-cases') return 'Conduct & Grievances';
-    if (location.pathname === '/discipline') return 'Discipline & Grievances';
-    if (location.pathname === '/my-benefits') return 'Pension & Benefits';
-    if (location.pathname === '/benefits') return 'Pensions & Benefits';
-    if (location.pathname === '/offboarding') return 'Exit & Offboarding';
-    if (location.pathname === '/attendance') return 'My Attendance';
-    if (location.pathname === '/attendance/report') return 'Attendance Report';
-    if (location.pathname === '/my-payslips') return 'My Payslips';
-    if (location.pathname === '/career') return 'Career Progression';
-    if (location.pathname === '/promotions/review') return 'Promotion Review';
-    if (location.pathname === '/developer') return 'Developer Tools';
-    if (/^\/promotions\/\d+$/.test(location.pathname)) return 'Promotion Application';
-    if (location.pathname === '/staff/me') return 'My Profile';
-    if (location.pathname === '/staff') return 'Staff Directory';
-    if (location.pathname === '/organization') return 'Organization Chart';
-    if (location.pathname === '/admin/users') return 'Staff Registration & Users';
-    if (location.pathname === '/hr') return 'HR Services Portal';
-    return 'UniService System';
-  };
+  const initials = user ? `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase() : 'U';
+  const roleLabel = stepUpActive
+    ? 'HR portal (verified)'
+    : (user?.roles ?? [])[0]
+      ? formatRoleLabel((user?.roles ?? [])[0]!)
+      : 'Staff';
+  const accent = theme.palette.primary.main;
 
   const drawerContent = (
-    <Stack sx={{ height: '100%', bgcolor: '#17103a', color: '#ffffff' }}>
-      {/* Brand Header */}
-      <Box sx={{ p: 2.5, display: 'flex', alignItems: 'center', gap: 1.5, borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: '12px',
-            background: stepUpActive
-              ? 'linear-gradient(135deg, #059669 0%, #0d9488 100%)'
-              : 'linear-gradient(135deg, #7c3aed 0%, #d946ef 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 14px rgba(124, 58, 237, 0.5)',
-          }}
+    <Stack sx={{ height: '100%', bgcolor: shell.sidebar, color: shell.sidebarText }}>
+      <Box
+        component={RouterLink}
+        to={stepUpActive ? '/hr' : '/dashboard'}
+        sx={{ px: 2.25, py: 2, display: 'flex', alignItems: 'center', gap: 1.5, textDecoration: 'none', color: 'inherit' }}
+      >
+        <BrandMark size={36} onDark />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={{ fontWeight: 700, color: '#fff', fontSize: branding.name.length > 22 ? 13.5 : 15, lineHeight: 1.2 }} noWrap title={branding.name}>
+            {branding.name}
+          </Typography>
+          <Typography sx={{ color: shell.sidebarMuted, fontSize: 11.5, lineHeight: 1.3 }} noWrap>
+            {stepUpActive ? 'HR portal' : 'Staff portal'}
+          </Typography>
+        </Box>
+      </Box>
+
+      <Box component="nav" aria-label="Main" sx={{ flexGrow: 1, overflowY: 'auto', px: 1.25, pb: 2 }}>
+        {sections.map((section) => {
+          const isOpen = !closed.has(section.label);
+          const collapsible = section.items.length > 1;
+          return (
+            <Box key={section.label} sx={{ mt: 1.5 }}>
+              <ListItemButton
+                onClick={collapsible ? () => toggleSection(section.label) : undefined}
+                disableRipple={!collapsible}
+                aria-expanded={collapsible ? isOpen : undefined}
+                sx={{
+                  px: 1.25,
+                  py: 0.25,
+                  borderRadius: 1,
+                  cursor: collapsible ? 'pointer' : 'default',
+                  '&:hover': { bgcolor: collapsible ? 'rgba(255,255,255,0.04)' : 'transparent' },
+                }}
+              >
+                <Typography
+                  component="span"
+                  sx={{ flexGrow: 1, color: shell.sidebarMuted, fontWeight: 600, fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+                >
+                  {section.label}
+                </Typography>
+                {collapsible && (
+                  <ExpandMoreIcon
+                    sx={{ fontSize: 16, color: shell.sidebarMuted, transition: 'transform 0.15s', transform: isOpen ? 'none' : 'rotate(-90deg)' }}
+                  />
+                )}
+              </ListItemButton>
+              <Collapse in={isOpen || !collapsible} timeout="auto">
+                <List dense disablePadding sx={{ mt: 0.25 }}>
+                  {section.items.map((item) => {
+                    const active = matches(item);
+                    return (
+                      <ListItemButton
+                        key={item.to}
+                        component={RouterLink}
+                        to={item.to}
+                        onClick={() => setMobileOpen(false)}
+                        aria-current={active ? 'page' : undefined}
+                        sx={{
+                          mb: 0.25,
+                          borderRadius: 1.5,
+                          py: 0.75,
+                          px: 1.25,
+                          position: 'relative',
+                          color: active ? '#fff' : shell.sidebarText,
+                          bgcolor: active ? alpha(accent, 0.28) : 'transparent',
+                          '&:hover': { bgcolor: active ? alpha(accent, 0.34) : 'rgba(255,255,255,0.06)', color: '#fff' },
+                          '&::before': active
+                            ? { content: '""', position: 'absolute', left: -10, top: 8, bottom: 8, width: 3, borderRadius: 2, bgcolor: theme.palette.primary.light }
+                            : undefined,
+                        }}
+                      >
+                        <ListItemIcon sx={{ minWidth: 32, color: active ? '#fff' : shell.sidebarMuted }}>{item.icon}</ListItemIcon>
+                        <ListItemText primary={item.label} slotProps={{ primary: { fontSize: 13.5, fontWeight: active ? 600 : 500 } }} />
+                      </ListItemButton>
+                    );
+                  })}
+                </List>
+              </Collapse>
+            </Box>
+          );
+        })}
+      </Box>
+
+      <Box sx={{ p: 1.25, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <ListItemButton
+          onClick={(e) => setUserMenu(e.currentTarget)}
+          aria-label="Account menu"
+          aria-haspopup="menu"
+          sx={{ borderRadius: 1.5, px: 1, py: 0.75, '&:hover': { bgcolor: 'rgba(255,255,255,0.06)' } }}
         >
-          <SchoolIcon sx={{ color: '#fff', fontSize: 24 }} />
-        </Box>
-        <Box>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: '#ffffff', letterSpacing: -0.5, lineHeight: 1.1 }}>
-            UNISERVICE
-          </Typography>
-          <Typography variant="caption" sx={{ color: stepUpActive ? '#6ee7b7' : '#a78bfa', fontSize: '10px', fontWeight: 700, letterSpacing: 0.5 }}>
-            {stepUpActive ? 'HR SERVICES ACTIVE' : 'ENTERPRISE UHCM'}
-          </Typography>
-        </Box>
-      </Box>
-
-      {/* Navigation Links */}
-      <Box sx={{ flexGrow: 1, overflowY: 'auto', px: 1.5, py: 2 }}>
-        {sections.map((section) => (
-          <Box key={section.label} sx={{ mb: 2.5 }}>
-            <Typography
-              variant="caption"
-              sx={{
-                display: 'block',
-                px: 1.5,
-                mb: 1,
-                color: stepUpActive ? '#6ee7b7' : '#94a3b8',
-                fontWeight: 800,
-                letterSpacing: '0.08em',
-                fontSize: '10px',
-              }}
-            >
-              {section.label}
-            </Typography>
-            <List dense disablePadding>
-              {section.items.map((item) => {
-                const active = isItemActive(item.to);
-                return (
-                  <ListItemButton
-                    key={item.to}
-                    component={RouterLink}
-                    to={item.to}
-                    onClick={() => setMobileOpen(false)}
-                    sx={{
-                      mb: 0.6,
-                      borderRadius: '12px',
-                      py: 1,
-                      px: 1.5,
-                      background: active
-                        ? stepUpActive
-                          ? 'linear-gradient(135deg, #059669 0%, #047857 100%)'
-                          : 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'
-                        : 'transparent',
-                      color: active ? '#ffffff' : '#cbd5e1',
-                      boxShadow: active ? '0 6px 18px rgba(124, 58, 237, 0.45)' : 'none',
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        background: active
-                          ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'
-                          : 'rgba(255, 255, 255, 0.06)',
-                        color: '#ffffff',
-                      },
-                    }}
-                  >
-                    <ListItemIcon
-                      sx={{
-                        minWidth: 34,
-                        color: active ? '#ffffff' : item.badgeColor || '#a78bfa',
-                      }}
-                    >
-                      {item.icon}
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={item.label}
-                      slotProps={{ primary: { fontSize: 13.5, fontWeight: active ? 700 : 500 } }}
-                    />
-                  </ListItemButton>
-                );
-              })}
-            </List>
-          </Box>
-        ))}
-      </Box>
-
-      {/* User Profile Card Footer */}
-      <Box sx={{ p: 2, borderTop: '1px solid rgba(255, 255, 255, 0.08)', bgcolor: stepUpActive ? '#064e3b' : '#241a54' }}>
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <Avatar sx={{ width: 38, height: 38, bgcolor: stepUpActive ? '#059669' : '#7c3aed', fontSize: 14, fontWeight: 700, border: '2px solid rgba(255,255,255,0.2)' }}>
+          <Avatar sx={{ width: 34, height: 34, bgcolor: stepUpActive ? '#047857' : accent, fontSize: 13, fontWeight: 600, mr: 1.25 }}>
             {initials}
           </Avatar>
           <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-            <Typography variant="body2" fontWeight={700} sx={{ color: '#ffffff' }} noWrap>
+            <Typography variant="body2" sx={{ color: '#fff', fontWeight: 600 }} noWrap>
               {user?.firstName} {user?.lastName}
             </Typography>
-            <Typography variant="caption" sx={{ color: stepUpActive ? '#6ee7b7' : '#a78bfa', fontWeight: 600 }} noWrap>
-              {stepUpActive ? 'HR Officer Active' : (user?.roles ?? [])[0] ? formatRoleLabel((user?.roles ?? [])[0]) : 'Staff'}
+            <Typography sx={{ color: shell.sidebarMuted, fontSize: 11.5 }} noWrap>
+              {roleLabel}
             </Typography>
           </Box>
-
-          {stepUpActive ? (
-            <Tooltip title="Exit HR Services">
-              <IconButton size="small" onClick={handleExitHrServices} sx={{ color: '#f59e0b', '&:hover': { bgcolor: 'rgba(245, 158, 11, 0.15)' } }} aria-label="Exit HR Services">
-                <ExitToAppIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          ) : (
-            <Tooltip title="Log out">
-              <IconButton size="small" onClick={handleLogout} sx={{ color: '#f43f5e', '&:hover': { bgcolor: 'rgba(244, 63, 94, 0.15)' } }} aria-label="Log out">
-                <LogoutIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
-        </Stack>
+          <UnfoldMoreIcon sx={{ fontSize: 18, color: shell.sidebarMuted }} />
+        </ListItemButton>
       </Box>
     </Stack>
   );
 
-  const formattedDate = new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-
   return (
-    <Box sx={{ display: 'flex', bgcolor: '#f1f5f9', minHeight: '100vh' }}>
-      {/* Top Header Bar */}
+    <Box sx={{ display: 'flex', bgcolor: shell.canvas, minHeight: '100vh' }}>
       <AppBar
         position="fixed"
+        color="inherit"
         sx={{
-          zIndex: (t) => t.zIndex.drawer + 1,
           width: { sm: `calc(100% - ${DRAWER_WIDTH}px)` },
           ml: { sm: `${DRAWER_WIDTH}px` },
-          background: stepUpActive
-            ? 'linear-gradient(90deg, #047857 0%, #059669 100%)'
-            : 'linear-gradient(90deg, #1e40af 0%, #2563eb 100%)',
-          color: '#ffffff',
-          boxShadow: '0 4px 20px rgba(37, 99, 235, 0.15)',
+          bgcolor: alpha('#ffffff', 0.92),
+          backdropFilter: 'blur(8px)',
+          borderBottom: `1px solid ${shell.border}`,
         }}
       >
-        <Toolbar sx={{ justifyContent: 'space-between', px: { xs: 2, sm: 3 } }}>
-          <Stack direction="row" alignItems="center" spacing={2}>
-            <IconButton
-              color="inherit"
-              edge="start"
-              onClick={() => setMobileOpen((v) => !v)}
-              sx={{ display: { sm: 'none' } }}
-            >
-              <MenuIcon />
-            </IconButton>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: '#ffffff', fontSize: '1.2rem', letterSpacing: -0.3 }}>
-              {getPageTitle()}
+        <Toolbar sx={{ gap: 2, px: { xs: 2, sm: 3 }, minHeight: { xs: 56, sm: 60 } }}>
+          <IconButton edge="start" onClick={() => setMobileOpen((v) => !v)} sx={{ display: { sm: 'none' } }} aria-label="Open menu">
+            <MenuIcon />
+          </IconButton>
+
+          <Breadcrumbs aria-label="Breadcrumb" sx={{ flexGrow: 1, minWidth: 0, '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' } }}>
+            {current && wide && (
+              <Typography variant="body2" color="text.secondary" noWrap>
+                {current.section}
+              </Typography>
+            )}
+            <Typography variant="body2" color="text.primary" sx={{ fontWeight: 600 }} noWrap>
+              {current?.title ?? (branding.shortName || branding.name)}
             </Typography>
-            {stepUpActive && (
-              <Chip
-                label="HR Portal Active"
-                size="small"
-                sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: '#ffffff', fontWeight: 800, fontSize: '11px' }}
+          </Breadcrumbs>
+
+          <Autocomplete
+            options={allItems}
+            groupBy={(o) => o.section}
+            getOptionLabel={(o) => o.label}
+            onChange={(_, value) => {
+              if (value) {
+                navigate(value.to);
+                searchRef.current?.blur();
+              }
+            }}
+            value={null}
+            blurOnSelect
+            clearOnBlur
+            size="small"
+            sx={{ width: 260, display: { xs: 'none', md: 'block' } }}
+            renderOption={(props, option) => {
+              const { key, ...rest } = props as typeof props & { key: string };
+              return (
+                <li key={key} {...rest}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary', '& svg': { fontSize: 18 } }}>
+                    {option.icon}
+                    <Typography variant="body2" color="text.primary">{option.label}</Typography>
+                  </Box>
+                </li>
+              );
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                inputRef={searchRef}
+                placeholder="Go to page…"
+                slotProps={{
+                  input: {
+                    ...params.InputProps,
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                      </InputAdornment>
+                    ),
+                    endAdornment: (
+                      <Typography component="kbd" sx={{ fontSize: 11, color: 'text.secondary', border: 1, borderColor: 'divider', borderRadius: 0.75, px: 0.6, mr: 0.5 }}>
+                        Ctrl K
+                      </Typography>
+                    ),
+                  },
+                }}
+                sx={{ '& .MuiOutlinedInput-root': { bgcolor: shell.canvas, pr: '8px !important' } }}
               />
             )}
-          </Stack>
+          />
 
-          {/* Search Bar & Date Widget */}
-          <Stack direction="row" alignItems="center" spacing={2}>
-            <TextField
-              placeholder="Search staff, requests, units..."
-              size="small"
-              sx={{
-                display: { xs: 'none', md: 'block' },
-                width: 280,
-                '& .MuiOutlinedInput-root': {
-                  bgcolor: 'rgba(255, 255, 255, 0.15)',
-                  color: '#ffffff',
-                  borderRadius: '20px',
-                  '& fieldset': { border: 'none' },
-                  '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.22)' },
-                },
-                '& .MuiInputBase-input::placeholder': {
-                  color: 'rgba(255, 255, 255, 0.7)',
-                  opacity: 1,
-                  fontSize: '13px',
-                },
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: '#ffffff', fontSize: 18 }} />
-                  </InputAdornment>
-                ),
-              }}
-            />
-
-            {/* Date Pill Widget */}
-            <Box
-              sx={{
-                display: { xs: 'none', sm: 'flex' },
-                alignItems: 'center',
-                gap: 1,
-                px: 2,
-                py: 0.6,
-                borderRadius: '20px',
-                bgcolor: 'rgba(255, 255, 255, 0.15)',
-                color: '#ffffff',
-                fontSize: '12px',
-                fontWeight: 600,
-              }}
-            >
-              <CalendarTodayIcon sx={{ fontSize: 14 }} />
-              {formattedDate}
-            </Box>
-
-            {stepUpActive && (
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={<ExitToAppIcon />}
-                onClick={handleExitHrServices}
-                sx={{
-                  bgcolor: '#ef4444',
-                  color: '#fff',
-                  fontWeight: 700,
-                  borderRadius: '20px',
-                  px: 2,
-                  '&:hover': { bgcolor: '#dc2626' },
-                }}
-              >
-                Exit HR Services
+          {stepUpActive && (
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Chip
+                icon={<VerifiedUserIcon />}
+                label="HR portal"
+                color="success"
+                variant="outlined"
+                sx={{ display: { xs: 'none', sm: 'flex' } }}
+              />
+              <Button variant="outlined" color="inherit" startIcon={<ExitToAppIcon />} onClick={handleExitHrServices}>
+                Exit
               </Button>
-            )}
+            </Stack>
+          )}
 
+          <Box sx={{ color: 'text.secondary' }}>
             <NotificationBell />
-          </Stack>
+          </Box>
         </Toolbar>
       </AppBar>
 
-      {/* Mobile Drawer */}
+      <Menu
+        anchorEl={userMenu}
+        open={userMenu !== null}
+        onClose={() => setUserMenu(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        slotProps={{ paper: { sx: { minWidth: 220 } } }}
+      >
+        <Box sx={{ px: 2, py: 1 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>{user?.firstName} {user?.lastName}</Typography>
+          <Typography variant="caption" color="text.secondary">{user?.email}</Typography>
+        </Box>
+        <Divider />
+        <MenuItem component={RouterLink} to="/staff/me" onClick={() => setUserMenu(null)}>
+          <ListItemIcon><PersonIcon fontSize="small" /></ListItemIcon>
+          My profile
+        </MenuItem>
+        <MenuItem component={RouterLink} to="/account/password" onClick={() => setUserMenu(null)}>
+          <ListItemIcon><LockIcon fontSize="small" /></ListItemIcon>
+          Account & security
+        </MenuItem>
+        <Divider />
+        {stepUpActive && (
+          <MenuItem onClick={handleExitHrServices}>
+            <ListItemIcon><ExitToAppIcon fontSize="small" /></ListItemIcon>
+            Exit HR portal
+          </MenuItem>
+        )}
+        <MenuItem onClick={handleLogout}>
+          <ListItemIcon><LogoutIcon fontSize="small" /></ListItemIcon>
+          Sign out
+        </MenuItem>
+      </Menu>
+
       <Drawer
         variant="temporary"
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         ModalProps={{ keepMounted: true }}
-        sx={{ display: { xs: 'block', sm: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH } }}
+        sx={{ display: { xs: 'block', sm: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none' } }}
       >
         {drawerContent}
       </Drawer>
 
-      {/* Desktop Permanent Drawer */}
       <Drawer
         variant="permanent"
         sx={{
           display: { xs: 'none', sm: 'block' },
           width: DRAWER_WIDTH,
           flexShrink: 0,
-          '& .MuiDrawer-paper': { width: DRAWER_WIDTH, boxSizing: 'border-box', borderRight: 'none' },
+          '& .MuiDrawer-paper': { width: DRAWER_WIDTH, boxSizing: 'border-box', border: 'none' },
         }}
         open
       >
         {drawerContent}
       </Drawer>
 
-      {/* Main Content Area */}
       <Box
         component="main"
         sx={{
           flexGrow: 1,
           minWidth: 0,
-          p: { xs: 2.5, sm: 4 },
+          px: { xs: 2, sm: 4 },
+          pb: { xs: 3, sm: 5 },
           width: { sm: `calc(100% - ${DRAWER_WIDTH}px)` },
-          bgcolor: '#f1f5f9',
           minHeight: '100vh',
         }}
       >
-        <Toolbar />
-        <Outlet />
+        <Toolbar sx={{ minHeight: { xs: 56, sm: 60 } }} />
+        <Box sx={{ pt: { xs: 2, sm: 3 }, maxWidth: 1440, mx: 'auto' }}>
+          <Outlet />
+        </Box>
       </Box>
     </Box>
   );

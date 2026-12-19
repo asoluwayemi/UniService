@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, CardContent, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material';
@@ -8,6 +9,7 @@ import { useAuth } from '../../app/AuthContext';
 import type { TotpSetupResponse } from './types';
 
 export function TotpEnrollPage() {
+  usePageTitle('Set up authenticator');
   const navigate = useNavigate();
   const location = useLocation();
   const { refreshUser } = useAuth();
@@ -60,18 +62,17 @@ export function TotpEnrollPage() {
                   width: 44,
                   height: 44,
                   borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #10b981 0%, #0d9488 100%)',
+                  bgcolor: 'primary.main',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
                 }}
               >
                 <QrCode2Icon sx={{ color: '#fff', fontSize: 24 }} />
               </Box>
               <Box>
-                <Typography variant="h5" sx={{ fontWeight: 800 }}>Set Up Authenticator App</Typography>
-                <Typography variant="caption" color="text.secondary">HR Portal Multi-Factor Security</Typography>
+                <Typography variant="h5" component="h1">Set up your authenticator app</Typography>
+                <Typography variant="caption" color="text.secondary">Needed once, before you first use the HR portal.</Typography>
               </Box>
             </Stack>
 
@@ -79,7 +80,7 @@ export function TotpEnrollPage() {
               Scan this QR code with an authenticator app (Google Authenticator, Authy), then enter the 6-digit code it generates.
             </Typography>
 
-            {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
+            {error && <Alert severity="error">{error}</Alert>}
 
             {setup && (
               <Paper variant="outlined" sx={{ p: 3, borderRadius: '14px' }}>
@@ -109,7 +110,7 @@ export function TotpEnrollPage() {
               size="large"
               disabled={submitting || code.length !== 6}
               onClick={() => handleConfirm()}
-              sx={{ py: 1.4, borderRadius: '12px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' }}
+              sx={{ py: 1.4, borderRadius: '12px' }}
             >
               {submitting ? 'Verifying…' : 'Confirm & Enable'}
             </Button>

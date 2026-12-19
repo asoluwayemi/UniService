@@ -1,3 +1,5 @@
+import { LoadingState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -7,7 +9,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Divider,
   Grid,
   IconButton,
@@ -62,6 +63,7 @@ function emptyUnitHeadReview(): UnitHeadReviewPayload {
 export function AppraisalDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [form, setForm] = useState<AppraisalForm | null>(null);
+  usePageTitle(form ? `Appraisal ${form.cycleYear}` : 'Appraisal');
   const [error, setError] = useState<string | null>(null);
 
   const [scheduleOfDuties, setScheduleOfDuties] = useState('');
@@ -164,9 +166,7 @@ export function AppraisalDetailPage() {
 
   if (!form) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-        <CircularProgress />
-      </Box>
+      <LoadingState variant="detail" />
     );
   }
 
@@ -178,7 +178,7 @@ export function AppraisalDetailPage() {
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
         <Box>
-          <Typography variant="h4">Appraisal — {form.cycleYear}</Typography>
+          <Typography variant="h4" component="h1">Appraisal {form.cycleYear}</Typography>
           <Typography color="text.secondary">
             {form.staffFullName} · {form.staffNumber}
           </Typography>

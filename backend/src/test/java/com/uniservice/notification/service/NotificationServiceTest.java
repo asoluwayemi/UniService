@@ -4,6 +4,7 @@ import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.notification.email.EmailSender;
 import com.uniservice.notification.email.MailProperties;
+import com.uniservice.branding.service.BrandingService;
 import com.uniservice.notification.entity.Notification;
 import com.uniservice.notification.repository.NotificationRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +26,7 @@ class NotificationServiceTest {
     @Mock private NotificationRepository repository;
     @Mock private UserRepository userRepository;
     @Mock private EmailSender emailSender;
+    @Mock private BrandingService branding;
     private final MailProperties mailProperties = new MailProperties();
 
     private NotificationService service;
@@ -34,7 +36,8 @@ class NotificationServiceTest {
     @BeforeEach
     void setUp() {
         mailProperties.setAppUrl("https://hr.example.edu/");
-        service = new NotificationService(repository, userRepository, emailSender, mailProperties);
+        service = new NotificationService(repository, userRepository, emailSender, mailProperties, branding);
+        lenient().when(branding.displayName()).thenReturn("UniService");
         owner = new User();
         owner.setId(1L);
         owner.setUsername("jdoe");

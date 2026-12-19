@@ -1,10 +1,11 @@
+import { LoadingState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   Box,
   Button,
   Chip,
-  CircularProgress,
   Paper,
   Dialog,
   DialogActions,
@@ -41,6 +42,7 @@ const ALL_ROLES = [
 ];
 
 export function UsersPage() {
+  usePageTitle('Staff accounts');
   const { hasRole } = useAuth();
   const isSystemAdmin = hasRole('SYSTEM_ADMIN');
 
@@ -74,7 +76,7 @@ export function UsersPage() {
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
         <Box>
-          <Typography variant="h4">Staff Accounts</Typography>
+          <Typography variant="h4" component="h1">Staff accounts</Typography>
           <Typography color="text.secondary">
             Manage system user accounts. Create new accounts and control access.
           </Typography>
@@ -91,9 +93,7 @@ export function UsersPage() {
       {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
 
       {!users && !error && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <CircularProgress />
-        </Box>
+        <LoadingState />
       )}
 
       {users && (

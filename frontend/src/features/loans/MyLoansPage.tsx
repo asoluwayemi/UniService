@@ -1,3 +1,5 @@
+import { EmptyState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, Stack,
@@ -13,6 +15,7 @@ const KINDS: LoanKind[] = ['SALARY_ADVANCE', 'COOPERATIVE', 'PERSONAL', 'CAR', '
 
 /** A staff member's loans and deductions, and a form to ask for a loan or salary advance. */
 export function MyLoansPage() {
+  usePageTitle('Loans & deductions');
   const [data, setData] = useState<MyLoans | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -77,7 +80,7 @@ export function MyLoansPage() {
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 800 }}>Loans & deductions</Typography>
+          <Typography variant="h4" component="h1">Loans & deductions</Typography>
           <Typography color="text.secondary">Salary advances and loans are repaid from your monthly pay.</Typography>
         </Box>
         <Button variant="contained" onClick={openForm} disabled={!canApply}>Ask for a loan</Button>
@@ -121,7 +124,7 @@ export function MyLoansPage() {
       <Card><CardContent>
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Your loans</Typography>
         {!data && !error && <Typography color="text.secondary">Loading…</Typography>}
-        {data && data.loans.length === 0 && <Typography color="text.secondary">You have no loans.</Typography>}
+        {data && data.loans.length === 0 && <EmptyState title="You have no loans." description="Ask for a salary advance or a loan with the button above." bare />}
         <Stack spacing={2}>
           {data?.loans.map((l) => (
             <LoanSummary key={l.id} loan={l} actions={l.status === 'REQUESTED' && <Button size="small" color="error" onClick={() => cancel(l.id)}>Cancel request</Button>} />

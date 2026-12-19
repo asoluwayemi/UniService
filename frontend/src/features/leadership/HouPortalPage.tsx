@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -38,6 +39,7 @@ import type { StaffProfileSummary } from '../staff/types';
 import type { AppraisalSummary } from '../appraisal/types';
 
 export function HouPortalPage() {
+  usePageTitle('HoU portal');
   const { user } = useAuth();
   const navigate = useNavigate();
   const [tabIndex, setTabIndex] = useState(0);
@@ -128,9 +130,9 @@ export function HouPortalPage() {
         sx={{
           p: 3.5,
           borderRadius: '16px',
-          background: 'linear-gradient(135deg, #059669 0%, #0d9488 100%)',
-          color: '#ffffff',
-          boxShadow: '0 8px 30px rgba(5, 150, 105, 0.25)',
+          bgcolor: 'background.paper',
+          border: '1px solid',
+          borderColor: 'divider',
         }}
       >
         <Stack direction="row" spacing={2.5} alignItems="center">
@@ -138,18 +140,16 @@ export function HouPortalPage() {
             sx={{
               width: 58,
               height: 58,
-              bgcolor: '#10b981',
-              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.5)',
-              border: '2px solid rgba(255,255,255,0.2)',
+              bgcolor: 'primary.main',
             }}
           >
             <RateReviewIcon sx={{ fontSize: 32 }} />
           </Avatar>
           <Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>
+            <Typography variant="h4" component="h1" sx={{ mb: 0.5 }}>
               Head of Unit (HoU) Portal · Staff Appraisal Engine
             </Typography>
-            <Typography variant="body1" sx={{ color: '#a7f3d0' }}>
+            <Typography variant="body1" color="text.secondary">
               Specialized Portal: Evaluate performance ratings & appraise unit staff for APER & career advancement
             </Typography>
           </Box>
@@ -164,7 +164,7 @@ export function HouPortalPage() {
 
       {/* Top Stat Cards */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2.5 }}>
-        <Card sx={{ borderTop: '4px solid #10b981' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
@@ -183,7 +183,7 @@ export function HouPortalPage() {
           </CardContent>
         </Card>
 
-        <Card sx={{ borderTop: '4px solid #f59e0b' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
@@ -202,7 +202,7 @@ export function HouPortalPage() {
           </CardContent>
         </Card>
 
-        <Card sx={{ borderTop: '4px solid #8b5cf6' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>

@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack, Table, TableBody,
@@ -44,7 +45,7 @@ export function AttendanceReportPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Attendance Report</Typography>
+      <PageHeader title="Attendance report" subtitle="Monthly attendance for all staff. Add or correct entries where a clock-in was missed." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
       <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>

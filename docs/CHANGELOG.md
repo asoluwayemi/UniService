@@ -100,6 +100,23 @@
   expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
   until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a
   disabled account.
+- University branding (`branding` package, migration V42). System administrators set the university's name, short name,
+  motto, colour, address, HR contact email and website, and upload a logo (PNG, JPEG or WebP up to 512 KB; SVG is refused
+  because it can carry script) under Administration › Branding. `GET /api/branding` and the logo are public so the sign-in
+  page can use them. The whole app is drawn in the chosen colour; the logo or the university's initials appear on the
+  sign-in pages, in the sidebar and as the browser-tab icon; email subjects and bodies use the short name.
+- A more consistent, professional interface:
+  - A new app shell: a neutral sidebar grouped into folding sections (open/closed is remembered, and the current page's
+    section always opens), a white top bar with a breadcrumb, a working "Go to page" search (Ctrl+K), and an account menu
+    with profile, account & security and sign out. The decorative search box and date pill are gone. HR portal mode is
+    shown by a "HR portal" badge and an Exit button.
+  - Every page starts with the same header (title, a line explaining the page, its main actions) and names the browser
+    tab, e.g. "Staff loans · UI". Unknown addresses show a "page not found" page instead of silently going to the dashboard.
+  - Dashboards greet by time of day with the date and role; the emoji, the "System Administrator Portal" label shown to
+    every role, raw permission codes and the rainbow tiles are gone. Portal banners and HR verification screens use the
+    university colour instead of fixed gradients.
+  - Browser confirm() pop-ups are replaced by an in-app confirmation dialog that says what will happen; full-page spinners
+    by skeleton placeholders; plain "nothing here" lines by empty states that say what the list is for.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

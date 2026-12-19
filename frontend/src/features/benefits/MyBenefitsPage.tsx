@@ -1,3 +1,5 @@
+import { LoadingState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Chip, Grid, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead,
@@ -33,7 +35,7 @@ export function MyBenefitsPage() {
   }
 
   if (!data) {
-    return <Box>{error ? <Alert severity="error">{error}</Alert> : <Typography>Loading…</Typography>}</Box>;
+    return <Box>{error ? <Alert severity="error">{error}</Alert> : <LoadingState variant="cards" rows={2} />}</Box>;
   }
 
   const p = data.pension;
@@ -41,7 +43,7 @@ export function MyBenefitsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Pension & Benefits</Typography>
+      <PageHeader title="Pension & benefits" subtitle="Your pension account, contributions to date and the benefit plans you belong to." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 

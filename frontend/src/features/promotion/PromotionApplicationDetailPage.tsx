@@ -1,3 +1,5 @@
+import { LoadingState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -7,7 +9,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -82,6 +83,7 @@ function Field({ label, value }: { label: string; value: string | number | null 
 }
 
 export function PromotionApplicationDetailPage() {
+  usePageTitle('Promotion application');
   const { id } = useParams();
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
@@ -137,9 +139,7 @@ export function PromotionApplicationDetailPage() {
 
   if (!loaded) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-        <CircularProgress />
-      </Box>
+      <LoadingState variant="detail" />
     );
   }
 
@@ -156,7 +156,7 @@ export function PromotionApplicationDetailPage() {
   return (
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="h4">Promotion Application</Typography>
+        <Typography variant="h4" component="h1">Promotion application</Typography>
         <Button variant="outlined" onClick={() => navigate(canManage ? '/promotions/review' : '/career')}>
           Back
         </Button>

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { alpha, lighten } from '@mui/material/styles';
 import {
   Alert, Box, Button, CircularProgress, Divider, IconButton, InputAdornment, Link, Stack, TextField, Typography,
 } from '@mui/material';
@@ -15,7 +16,10 @@ import KeyboardCapslockIcon from '@mui/icons-material/KeyboardCapslock';
 
 import { useAuth } from '../../../app/AuthContext';
 import { httpClient } from '../../../app/httpClient';
-import { BRAND_GRADIENT, BrandMark, authFieldSx as fieldSx } from '../AuthCard';
+import { BrandLockup, authButtonSx, authFieldSx as fieldSx } from '../AuthCard';
+import { BrandMark as AppBrandMark } from '../../../components/BrandMark';
+import { useBranding, usePageTitle } from '../../../app/BrandingContext';
+import { shell } from '../../../theme';
 
 /** What people can do once signed in: informational only, nothing here is clickable. */
 const HIGHLIGHTS: { icon: ReactNode; title: string; text: string }[] = [
@@ -52,6 +56,8 @@ function loginErrorMessage(e: unknown): string {
 
 export function LoginPage() {
   const { login } = useAuth();
+  const { branding } = useBranding();
+  usePageTitle('Sign in');
   const navigate = useNavigate();
   const location = useLocation();
   const [username, setUsername] = useState('');
@@ -104,26 +110,26 @@ export function LoginPage() {
           flexDirection: 'column',
           p: { md: 6, lg: 8 },
           color: '#ffffff',
-          background:
-            'radial-gradient(circle at 12% 18%, rgba(99,102,241,0.30) 0%, transparent 42%), ' +
-            'radial-gradient(circle at 88% 85%, rgba(217,70,239,0.22) 0%, transparent 45%), #0b1020',
+          bgcolor: shell.sidebar,
+          backgroundImage: (t) =>
+            `radial-gradient(circle at 15% 20%, ${alpha(t.palette.primary.main, 0.35)} 0%, transparent 45%)`,
         }}
       >
         <Stack direction="row" alignItems="center" spacing={1.5}>
-          <BrandMark size={44} />
+          <AppBrandMark size={44} onDark />
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: -0.4, lineHeight: 1.1 }}>UniService</Typography>
-            <Typography variant="caption" sx={{ color: '#94a3b8', letterSpacing: 0.6 }}>UNIVERSITY STAFF MANAGEMENT</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }}>{branding.name}</Typography>
+            {branding.tagline && <Typography variant="body2" sx={{ color: '#94a3b8' }}>{branding.tagline}</Typography>}
           </Box>
         </Stack>
 
         <Box sx={{ my: 'auto', py: 6, maxWidth: 560 }}>
           <Typography
             component="h2"
-            sx={{ fontSize: { md: '2.4rem', lg: '2.9rem' }, fontWeight: 800, letterSpacing: -1, lineHeight: 1.15, mb: 2 }}
+            sx={{ fontSize: { md: '2.3rem', lg: '2.7rem' }, fontWeight: 700, letterSpacing: -1, lineHeight: 1.15, mb: 2 }}
           >
             Everything about working at the university,{' '}
-            <Box component="span" sx={{ background: BRAND_GRADIENT, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <Box component="span" sx={{ color: (t) => lighten(t.palette.primary.main, 0.45) }}>
               in one place.
             </Box>
           </Typography>
@@ -137,7 +143,7 @@ export function LoginPage() {
                 <Box
                   sx={{
                     flex: '0 0 auto', width: 42, height: 42, borderRadius: '12px', display: 'grid', placeItems: 'center',
-                    bgcolor: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', color: '#c7d2fe',
+                    bgcolor: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', color: (t) => lighten(t.palette.primary.main, 0.6),
                   }}
                 >
                   {h.icon}
@@ -152,7 +158,7 @@ export function LoginPage() {
         </Box>
 
         <Typography variant="caption" sx={{ color: '#64748b' }}>
-          © {new Date().getFullYear()} UniService
+          © {new Date().getFullYear()} {branding.name}
         </Typography>
       </Box>
 
@@ -167,16 +173,15 @@ export function LoginPage() {
       >
         <Box
           sx={{
-            width: '100%', maxWidth: 440, bgcolor: '#ffffff', borderRadius: '20px',
+            width: '100%', maxWidth: 440, bgcolor: '#ffffff', borderRadius: '16px',
             p: { xs: 3, sm: 5 }, border: '1px solid #e2e8f0', boxShadow: '0 24px 60px rgba(15, 23, 42, 0.08)',
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 4, display: { xs: 'flex', md: 'none' } }}>
-            <BrandMark size={38} />
-            <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a' }}>UniService</Typography>
-          </Stack>
+          <Box sx={{ mb: 4, display: { xs: 'block', md: 'none' } }}>
+            <BrandLockup />
+          </Box>
 
-          <Typography component="h1" sx={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a', letterSpacing: -0.5 }}>
+          <Typography component="h1" sx={{ fontSize: '1.75rem', fontWeight: 700, color: '#0f172a', letterSpacing: -0.5 }}>
             Welcome back
           </Typography>
           <Typography sx={{ color: '#64748b', mt: 0.75, mb: 4 }}>
@@ -185,7 +190,7 @@ export function LoginPage() {
 
           <Box component="form" onSubmit={handleSubmit} noValidate>
             <Stack spacing={2.5}>
-              {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
+              {error && <Alert severity="error" >{error}</Alert>}
 
               <TextField
                 label="Username or email"
@@ -254,13 +259,7 @@ export function LoginPage() {
                 disabled={submitting}
                 fullWidth
                 endIcon={submitting ? undefined : <ArrowForwardIcon />}
-                sx={{
-                  py: 1.5, borderRadius: '12px', fontWeight: 700, fontSize: '1rem', textTransform: 'none',
-                  background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
-                  boxShadow: '0 10px 24px rgba(79, 70, 229, 0.30)',
-                  '&:hover': { background: 'linear-gradient(135deg, #4338ca 0%, #6d28d9 100%)' },
-                  '&.Mui-disabled': { color: '#ffffff', opacity: 0.8 },
-                }}
+                sx={authButtonSx}
               >
                 {submitting ? <><CircularProgress size={20} sx={{ color: '#fff', mr: 1.5 }} />Signing in…</> : 'Sign in'}
               </Button>

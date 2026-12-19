@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Chip, Paper, Stack, Table, TableBody, TableCell, TableContainer,
@@ -38,7 +39,7 @@ export function MyAttendancePage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>My Attendance</Typography>
+      <PageHeader title="My attendance" subtitle="Clock in and out, and see your attendance history." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
 
       <Card sx={{ mb: 3 }}>

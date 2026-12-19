@@ -1,3 +1,5 @@
+import { EmptyState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Chip, Container, Dialog, DialogActions, DialogContent, DialogTitle,
@@ -10,6 +12,7 @@ const EMPTY = { firstName: '', lastName: '', email: '', phone: '', coverLetter: 
 
 /** Public page: no login required. */
 export function CareersPage() {
+  usePageTitle('Careers');
   const [vacancies, setVacancies] = useState<PublicVacancy[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [applying, setApplying] = useState<PublicVacancy | null>(null);
@@ -41,7 +44,7 @@ export function CareersPage() {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
-      <Typography variant="h4" gutterBottom>Careers</Typography>
+      <Typography variant="h4" component="h1" gutterBottom>Careers</Typography>
       {done && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setDone(false)}>Application submitted. We will contact you by email.</Alert>}
       {error && !applying && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <Stack spacing={2}>
@@ -66,7 +69,7 @@ export function CareersPage() {
             </CardContent>
           </Card>
         ))}
-        {loaded && vacancies.length === 0 && <Typography>There are no open vacancies right now.</Typography>}
+        {loaded && vacancies.length === 0 && <EmptyState title="There are no open vacancies right now." description="Please check back later." />}
       </Stack>
 
       <Dialog open={!!applying} onClose={() => setApplying(null)} fullWidth maxWidth="sm">

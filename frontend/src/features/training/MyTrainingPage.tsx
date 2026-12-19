@@ -1,4 +1,7 @@
+import { EmptyState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
+import { useConfirm } from '../../components/ConfirmDialog';
 import {
   Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Paper, Rating, Stack,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
@@ -11,6 +14,7 @@ import {
 const ACTIVE = ['REQUESTED', 'APPROVED', 'ATTENDED', 'NO_SHOW'];
 
 export function MyTrainingPage() {
+  const confirm = useConfirm();
   const [programs, setPrograms] = useState<TrainingProgram[]>([]);
   const [mine, setMine] = useState<Enrollment[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +70,7 @@ export function MyTrainingPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Training & Development</Typography>
+      <PageHeader title="Training & development" subtitle="Programmes you can join, and training you have asked for or attended." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 
@@ -97,7 +101,7 @@ export function MyTrainingPage() {
             </Card>
           );
         })}
-        {programs.length === 0 && <Typography color="text.secondary">No upcoming programmes at the moment.</Typography>}
+        {programs.length === 0 && <EmptyState title="No upcoming programmes at the moment." />}
       </Stack>
 
       <Stack direction="row" spacing={2} alignItems="baseline" sx={{ mb: 1 }}>
@@ -125,8 +129,8 @@ export function MyTrainingPage() {
                 <TableCell>{e.certificateNumber ?? '—'}</TableCell>
                 <TableCell align="right">
                   {(e.status === 'REQUESTED' || e.status === 'APPROVED') && (
-                    <Button size="small" onClick={() => {
-                      if (window.confirm(`Withdraw from "${e.programTitle}"?`)) {
+                    <Button size="small" onClick={async () => {
+                      if (await confirm({ title: `Withdraw from "${e.programTitle}"?`, message: 'Your place will be released for someone else.', confirmText: 'Withdraw', tone: 'danger' })) {
                         run(() => httpClient.post(`/api/training/mine/${e.id}/withdraw`), 'Withdrawn.');
                       }
                     }}>Withdraw</Button>

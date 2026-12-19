@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Card, CardContent, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
@@ -53,7 +54,7 @@ export function CareerProgressionPage() {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h4">Career Progression</Typography>
+      <PageHeader title="Career progression" subtitle="Your promotion eligibility, and the applications you have made." mb={0} />
 
       {error && (
         <Alert severity="error" onClose={() => setError(null)}>

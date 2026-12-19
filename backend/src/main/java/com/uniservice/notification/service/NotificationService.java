@@ -4,6 +4,7 @@ import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.notification.email.EmailSender;
 import com.uniservice.notification.email.MailProperties;
+import com.uniservice.branding.service.BrandingService;
 import com.uniservice.notification.entity.Notification;
 import com.uniservice.notification.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ public class NotificationService {
     private final UserRepository userRepository;
     private final EmailSender emailSender;
     private final MailProperties mailProperties;
+    private final BrandingService branding;
 
     public Notification notify(User recipient, String message, String link) {
         if (!recipient.isNotificationsEnabled()) {
@@ -45,7 +47,7 @@ public class NotificationService {
         if (to == null || to.isBlank()) {
             return;
         }
-        String subject = "UniService: " + (message.length() > 90 ? message.substring(0, 87) + "..." : message);
+        String subject = branding.displayName() + ": " + (message.length() > 90 ? message.substring(0, 87) + "..." : message);
         String body = emailBody(recipient, message, link);
         Runnable send = () -> emailSender.send(to, subject, body);
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
@@ -68,7 +70,7 @@ public class NotificationService {
             String base = mailProperties.getAppUrl().replaceAll("/+$", "");
             body.append("\nOpen it here: ").append(base).append(link.startsWith("/") ? link : "/" + link).append("\n");
         }
-        body.append("\nYou are receiving this because notifications are on for your UniService account. ")
+        body.append("\nYou are receiving this because notifications are on for your " + branding.displayName() + " account. ")
                 .append("You can turn them off from the notifications menu.\n");
         return body.toString();
     }

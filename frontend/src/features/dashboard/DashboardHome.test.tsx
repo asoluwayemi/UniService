@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardHome } from './DashboardHome';
@@ -11,13 +12,13 @@ vi.mock('./PendingActionsCard', () => ({
   PendingActionsCard: () => <div>Waiting for you</div>,
 }));
 vi.mock('./AdminDashboardHome', () => ({
-  AdminDashboardHome: () => <div>Admin Dashboard</div>,
+  AdminDashboardHome: ({ top }: { top?: ReactNode }) => <div>{top}Admin Dashboard</div>,
 }));
 vi.mock('./AcademicStaffDashboard', () => ({
-  AcademicStaffDashboard: () => <div>Academic Dashboard</div>,
+  AcademicStaffDashboard: ({ top }: { top?: ReactNode }) => <div>{top}Academic Dashboard</div>,
 }));
 vi.mock('./NonAcademicStaffDashboard', () => ({
-  NonAcademicStaffDashboard: () => <div>Non-Academic Dashboard</div>,
+  NonAcademicStaffDashboard: ({ top }: { top?: ReactNode }) => <div>{top}Non-Academic Dashboard</div>,
 }));
 
 const mockedUseAuth = vi.mocked(useAuth);

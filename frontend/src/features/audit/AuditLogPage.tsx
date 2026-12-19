@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Chip, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
@@ -9,6 +10,7 @@ interface AuditEvent { id: number; occurredAt: string; actor: string; method: st
 interface AuditPage { events: AuditEvent[]; page: number; totalPages: number; totalElements: number }
 
 export function AuditLogPage() {
+  usePageTitle('Audit log');
   const [actor, setActor] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -28,7 +30,7 @@ export function AuditLogPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Audit Log</Typography>
+      <Typography variant="h4" component="h1">Audit log</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Every state-changing request (create, update, delete, approve) with who made it and whether it succeeded. Defaults to the last 7 days.
       </Typography>

@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
@@ -13,6 +14,7 @@ function statusLabel(s: string): string {
 
 /** HR review of staff requests to change sensitive record details. */
 export function ProfileChangesPage() {
+  usePageTitle('Profile change requests');
   const [tab, setTab] = useState<'pending' | 'all'>('pending');
   const [rows, setRows] = useState<ChangeRequest[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export function ProfileChangesPage() {
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>Profile change requests</Typography>
+        <Typography variant="h4" component="h1">Profile change requests</Typography>
         <Typography color="text.secondary">
           Check each change against evidence before approving. Approved changes update the record at once; bank
           changes apply from the next payroll. Nobody can approve a change to their own record.

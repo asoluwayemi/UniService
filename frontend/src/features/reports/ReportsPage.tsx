@@ -1,3 +1,5 @@
+import { LoadingState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import {
   Alert, Box, Card, CardContent, LinearProgress, Paper, Stack, Table, TableBody, TableCell, TableContainer,
@@ -52,7 +54,7 @@ export function ReportsPage() {
   }, []);
 
   if (error) return <Alert severity="error">Could not load the HR summary.</Alert>;
-  if (!data) return <Typography>Loading…</Typography>;
+  if (!data) return <LoadingState variant="cards" />;
 
   const hires = Object.entries(data.hiresByMonth);
   const maxHires = Math.max(1, ...hires.map(([, n]) => n));
@@ -60,7 +62,7 @@ export function ReportsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>HR Reports</Typography>
+      <PageHeader title="HR reports" subtitle="Headcount, leave, contracts and other figures across the university." />
       <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap" useFlexGap>
         <Card><CardContent><Typography variant="h4">{data.headcount}</Typography><Typography variant="body2">Current headcount</Typography></CardContent></Card>
         <Card><CardContent><Typography variant="h4">{data.pendingLeaveRequests}</Typography><Typography variant="body2">Pending leave requests</Typography></CardContent></Card>

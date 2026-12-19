@@ -1,4 +1,3 @@
-import { Stack } from '@mui/material';
 import { useAuth } from '../../app/AuthContext';
 import { AdminDashboardHome } from './AdminDashboardHome';
 import { AcademicStaffDashboard } from './AcademicStaffDashboard';
@@ -18,19 +17,8 @@ export function DashboardHome() {
     hasPermission('USER_MANAGE') ||
     hasPermission('HR_USER_MANAGE');
 
-  let dashboard;
-  if (isManagement) {
-    dashboard = <AdminDashboardHome />;
-  } else if (hasRole('NON_ACADEMIC_STAFF')) {
-    dashboard = <NonAcademicStaffDashboard />;
-  } else {
-    dashboard = <AcademicStaffDashboard />;
-  }
-
-  return (
-    <Stack spacing={3}>
-      <PendingActionsCard />
-      {dashboard}
-    </Stack>
-  );
+  const top = <PendingActionsCard />;
+  if (isManagement) return <AdminDashboardHome top={top} />;
+  if (hasRole('NON_ACADEMIC_STAFF')) return <NonAcademicStaffDashboard top={top} />;
+  return <AcademicStaffDashboard top={top} />;
 }

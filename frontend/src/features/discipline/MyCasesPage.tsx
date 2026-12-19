@@ -1,4 +1,7 @@
+import { EmptyState } from '../../components/PageStates';
+import { PageHeader } from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
+import { useConfirm } from '../../components/ConfirmDialog';
 import {
   Alert, Box, Button, Card, CardContent, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
   FormControlLabel, MenuItem, Stack, Tab, Tabs, TextField, Typography,
@@ -11,6 +14,7 @@ import {
 const EMPTY_GRIEVANCE = { category: 'WORKLOAD', subject: '', description: '', againstParty: '', confidential: false };
 
 export function MyCasesPage() {
+  const confirm = useConfirm();
   const [tab, setTab] = useState(0);
   const [cases, setCases] = useState<DisciplinaryCase[]>([]);
   const [grievances, setGrievances] = useState<Grievance[]>([]);
@@ -59,7 +63,7 @@ export function MyCasesPage() {
 
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Conduct & Grievances</Typography>
+      <PageHeader title="Conduct & grievances" subtitle="Queries issued to you, cases you are part of and grievances you have raised." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {info && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
 
@@ -85,14 +89,14 @@ export function MyCasesPage() {
                   <Typography variant="body2" sx={{ mt: 1, whiteSpace: 'pre-wrap' }}>{g.description}</Typography>
                   {g.resolution && <Alert severity={g.status === 'RESOLVED' ? 'success' : 'info'} sx={{ mt: 1 }}>HR response: {g.resolution}</Alert>}
                   {(g.status === 'SUBMITTED' || g.status === 'UNDER_REVIEW') && (
-                    <Button size="small" sx={{ mt: 1 }} onClick={() => {
-                      if (window.confirm('Withdraw this grievance?')) run(() => httpClient.post(`/api/discipline/grievances/mine/${g.id}/withdraw`), 'Grievance withdrawn.');
+                    <Button size="small" sx={{ mt: 1 }} onClick={async () => {
+                      if (await confirm({ title: 'Withdraw this grievance?', message: 'HR will stop looking into it. You can raise a new one later.', confirmText: 'Withdraw', tone: 'danger' })) run(() => httpClient.post(`/api/discipline/grievances/mine/${g.id}/withdraw`), 'Grievance withdrawn.');
                     }}>Withdraw</Button>
                   )}
                 </CardContent>
               </Card>
             ))}
-            {grievances.length === 0 && <Typography color="text.secondary">You have not raised any grievances.</Typography>}
+            {grievances.length === 0 && <EmptyState title="You have not raised any grievances." />}
           </Stack>
         </Box>
       )}
@@ -134,7 +138,7 @@ export function MyCasesPage() {
               </CardContent>
             </Card>
           ))}
-          {cases.length === 0 && <Typography color="text.secondary">You have no disciplinary matters.</Typography>}
+          {cases.length === 0 && <EmptyState title="You have no disciplinary matters." />}
         </Stack>
       )}
 

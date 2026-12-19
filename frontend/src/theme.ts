@@ -1,197 +1,101 @@
 import { alpha, createTheme } from '@mui/material/styles';
 
-export const theme = createTheme({
-  palette: {
-    primary: {
-      main: '#1d4ed8',
-      light: '#60a5fa',
-      dark: '#1e40af',
-      contrastText: '#ffffff',
+export const DEFAULT_PRIMARY = '#1d4ed8';
+
+/** Neutral greys used across the app shell, so pages look the same whatever the university's colour is. */
+export const shell = {
+  sidebar: '#0f172a',
+  sidebarRaised: '#1e293b',
+  sidebarText: '#cbd5e1',
+  sidebarMuted: '#64748b',
+  border: '#e2e8f0',
+  canvas: '#f8fafc',
+};
+
+/** The app theme, drawn in the university's own colour (set by an administrator under Settings › Branding). */
+export function createAppTheme(primary: string = DEFAULT_PRIMARY) {
+  return createTheme({
+    palette: {
+      primary: { main: primary, contrastText: '#ffffff' },
+      secondary: { main: '#475569', contrastText: '#ffffff' },
+      success: { main: '#059669', light: '#34d399', dark: '#047857' },
+      warning: { main: '#d97706', light: '#fbbf24', dark: '#b45309' },
+      error: { main: '#dc2626', light: '#f87171', dark: '#b91c1c' },
+      info: { main: '#0284c7', light: '#38bdf8', dark: '#0369a1' },
+      background: { default: shell.canvas, paper: '#ffffff' },
+      divider: shell.border,
+      text: { primary: '#0f172a', secondary: '#64748b' },
     },
-    secondary: {
-      main: '#2563eb',
-      light: '#60a5fa',
-      dark: '#1d4ed8',
-      contrastText: '#ffffff',
+    shape: { borderRadius: 10 },
+    typography: {
+      fontFamily: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'].join(','),
+      fontSize: 13,
+      h1: { fontSize: '2.25rem', fontWeight: 700, letterSpacing: '-0.02em' },
+      h2: { fontSize: '1.875rem', fontWeight: 700, letterSpacing: '-0.02em' },
+      h3: { fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.01em' },
+      h4: { fontSize: '1.25rem', fontWeight: 700, letterSpacing: '-0.01em' },
+      h5: { fontSize: '1.05rem', fontWeight: 700 },
+      h6: { fontSize: '0.95rem', fontWeight: 600 },
+      subtitle1: { fontSize: '0.875rem', fontWeight: 600 },
+      subtitle2: { fontSize: '0.8rem', fontWeight: 600 },
+      body1: { fontSize: '0.85rem' },
+      body2: { fontSize: '0.78rem' },
+      button: { fontSize: '0.8rem' },
+      caption: { fontSize: '0.7rem' },
+      overline: { fontSize: '0.65rem', fontWeight: 600, letterSpacing: '0.08em' },
     },
-    success: {
-      main: '#10b981',
-      light: '#34d399',
-      dark: '#059669',
-    },
-    warning: {
-      main: '#f59e0b',
-      light: '#fbbf24',
-      dark: '#d97706',
-    },
-    error: {
-      main: '#ef4444',
-      light: '#f87171',
-      dark: '#dc2626',
-    },
-    info: {
-      main: '#0284c7',
-      light: '#38bdf8',
-      dark: '#0369a1',
-    },
-    background: {
-      default: '#f1f5f9',
-      paper: '#ffffff',
-    },
-    divider: 'rgba(226, 232, 240, 0.8)',
-    text: {
-      primary: '#0f172a',
-      secondary: '#64748b',
-    },
-  },
-  shape: {
-    borderRadius: 14,
-  },
-  typography: {
-    fontFamily: [
-      'Inter',
-      '-apple-system',
-      'BlinkMacSystemFont',
-      '"Segoe UI"',
-      'Roboto',
-      'Arial',
-      'sans-serif',
-    ].join(','),
-    fontSize: 13,
-    h1: { fontSize: '2.25rem', fontWeight: 800, letterSpacing: '-0.02em' },
-    h2: { fontSize: '1.875rem', fontWeight: 800, letterSpacing: '-0.02em' },
-    h3: { fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.01em' },
-    h4: { fontSize: '1.25rem', fontWeight: 700, letterSpacing: '-0.01em' },
-    h5: { fontSize: '1.05rem', fontWeight: 700 },
-    h6: { fontSize: '0.95rem', fontWeight: 700 },
-    subtitle1: { fontSize: '0.875rem', fontWeight: 600 },
-    subtitle2: { fontSize: '0.8rem', fontWeight: 600 },
-    body1: { fontSize: '0.85rem' },
-    body2: { fontSize: '0.78rem' },
-    button: { fontSize: '0.8rem' },
-    caption: { fontSize: '0.7rem' },
-    overline: { fontSize: '0.65rem' },
-  },
-  components: {
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
+    components: {
+      MuiPaper: {
+        styleOverrides: {
+          root: { backgroundImage: 'none' },
+          elevation1: { boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06)', border: `1px solid ${shell.border}` },
         },
       },
-    },
-    MuiButton: {
-      defaultProps: {
-        size: 'small',
+      MuiButton: {
+        defaultProps: { size: 'small', disableElevation: true },
+        styleOverrides: { root: { textTransform: 'none', fontWeight: 600, borderRadius: 8 } },
       },
-      styleOverrides: {
-        root: {
-          textTransform: 'none',
-          fontWeight: 700,
-          borderRadius: 10,
+      MuiIconButton: { defaultProps: { size: 'small' } },
+      MuiTextField: { defaultProps: { size: 'small' } },
+      MuiFormControl: { defaultProps: { size: 'small' } },
+      MuiSelect: { defaultProps: { size: 'small' } },
+      MuiAppBar: { styleOverrides: { root: { boxShadow: 'none' } } },
+      MuiCard: {
+        defaultProps: { elevation: 0 },
+        styleOverrides: { root: { border: `1px solid ${shell.border}`, borderRadius: 12 } },
+      },
+      MuiChip: {
+        defaultProps: { size: 'small' },
+        styleOverrides: { root: { fontWeight: 600, borderRadius: 6 } },
+      },
+      MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600, minHeight: 44 } } },
+      MuiTabs: { styleOverrides: { root: { minHeight: 44 } } },
+      MuiTable: { defaultProps: { size: 'small' } },
+      MuiTableCell: {
+        styleOverrides: {
+          root: { fontSize: '0.8rem', padding: '8px 12px', borderColor: shell.border },
+          head: {
+            fontSize: '0.7rem',
+            fontWeight: 600,
+            color: '#475569',
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em',
+            backgroundColor: shell.canvas,
+          },
         },
       },
+      MuiTableRow: {
+        styleOverrides: { root: { '&.MuiTableRow-hover:hover': { backgroundColor: alpha(primary, 0.04) } } },
+      },
+      MuiDialogTitle: { styleOverrides: { root: { fontWeight: 700, fontSize: '1.05rem' } } },
+      MuiListItemText: {
+        styleOverrides: { primary: { fontSize: '0.85rem' }, secondary: { fontSize: '0.75rem' } },
+      },
+      MuiInputBase: { styleOverrides: { input: { fontSize: '0.85rem' } } },
+      MuiMenuItem: { styleOverrides: { root: { fontSize: '0.85rem', minHeight: 'auto' } } },
+      MuiTooltip: { styleOverrides: { tooltip: { fontSize: '0.7rem' } } },
     },
-    MuiIconButton: {
-      defaultProps: {
-        size: 'small',
-      },
-    },
-    MuiTextField: {
-      defaultProps: {
-        size: 'small',
-      },
-    },
-    MuiFormControl: {
-      defaultProps: {
-        size: 'small',
-      },
-    },
-    MuiSelect: {
-      defaultProps: {
-        size: 'small',
-      },
-    },
-    MuiAppBar: {
-      styleOverrides: {
-        root: {
-          boxShadow: 'none',
-        },
-      },
-    },
-    MuiCard: {
-      defaultProps: {
-        elevation: 0,
-      },
-      styleOverrides: {
-        root: {
-          border: '1px solid #e2e8f0',
-          borderRadius: 16,
-        },
-      },
-    },
-    MuiChip: {
-      defaultProps: {
-        size: 'small',
-      },
-      styleOverrides: {
-        root: {
-          fontWeight: 700,
-          borderRadius: 8,
-        },
-      },
-    },
-    MuiTable: {
-      defaultProps: {
-        size: 'small',
-      },
-    },
-    MuiTableCell: {
-      styleOverrides: {
-        root: {
-          fontSize: '0.8rem',
-          padding: '8px 12px',
-        },
-        head: {
-          fontSize: '0.72rem',
-          fontWeight: 700,
-          textTransform: 'uppercase',
-          letterSpacing: '0.03em',
-        },
-      },
-    },
-    MuiListItemText: {
-      styleOverrides: {
-        primary: {
-          fontSize: '0.85rem',
-        },
-        secondary: {
-          fontSize: '0.75rem',
-        },
-      },
-    },
-    MuiInputBase: {
-      styleOverrides: {
-        input: {
-          fontSize: '0.85rem',
-        },
-      },
-    },
-    MuiMenuItem: {
-      styleOverrides: {
-        root: {
-          fontSize: '0.85rem',
-          minHeight: 'auto',
-        },
-      },
-    },
-    MuiTooltip: {
-      styleOverrides: {
-        tooltip: {
-          fontSize: '0.7rem',
-        },
-      },
-    },
-  },
-});
+  });
+}
+
+export const theme = createAppTheme();

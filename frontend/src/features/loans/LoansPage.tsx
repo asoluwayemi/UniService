@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert, Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, Tab, Table, TableBody,
@@ -19,6 +20,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /** Finance: decide loan requests, follow repayments, record direct payments and manage standing deductions. */
 export function LoansPage() {
+  usePageTitle('Staff loans');
   const [tab, setTab] = useState<TabKey>('requests');
   const [loans, setLoans] = useState<Loan[] | null>(null);
   const [deductions, setDeductions] = useState<Deduction[]>([]);
@@ -126,7 +128,7 @@ export function LoansPage() {
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>Staff loans</Typography>
+        <Typography variant="h4" component="h1">Staff loans</Typography>
         <Typography color="text.secondary">
           Repayments are deducted on each payslip and recorded when the payroll run is finalized.
           {groups.active.length > 0 && ` ${groups.active.length} ${groups.active.length === 1 ? 'loan' : 'loans'} being repaid: ${naira(outstanding)} outstanding, about ${naira(monthly)} a month.`}
