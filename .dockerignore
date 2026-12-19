@@ -1,0 +1,12 @@
+**/node_modules
+**/target
+frontend/dist
+backend/uploads
+backend/*.log
+backend/src/main/resources/static
+.git
+.claude
+Archives
+docs
+*.xlsx
+.env*
