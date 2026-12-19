@@ -66,6 +66,7 @@ class PendingActionsServiceTest {
     @Mock private TenureService tenure;
     @Mock private com.uniservice.establishment.service.EstablishmentService establishment;
     @Mock private com.uniservice.loans.service.LoanService loanService;
+    @Mock private com.uniservice.letters.service.LetterService letterService;
 
     private PendingActionsService service;
     private User user;
@@ -75,7 +76,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();

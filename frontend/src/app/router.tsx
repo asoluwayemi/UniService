@@ -34,6 +34,9 @@ import { PayrollPage } from '../features/payroll/PayrollPage';
 import { MyPayslipsPage } from '../features/payroll/MyPayslipsPage';
 import { MyLoansPage } from '../features/loans/MyLoansPage';
 import { LoansPage } from '../features/loans/LoansPage';
+import { MyLettersPage } from '../features/letters/MyLettersPage';
+import { LettersPage } from '../features/letters/LettersPage';
+import { VerifyLetterPage } from '../features/letters/VerifyLetterPage';
 import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
 import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -64,6 +67,8 @@ export function AppRouter() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/careers" element={<CareersPage />} />
+      <Route path="/verify" element={<VerifyLetterPage />} />
+      <Route path="/verify/:code" element={<VerifyLetterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
@@ -83,6 +88,7 @@ export function AppRouter() {
         <Route path="/my-onboarding" element={<MyOnboardingPage />} />
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
         <Route path="/my-loans" element={<MyLoansPage />} />
+        <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
         <Route path="/my-exit" element={<MyExitPage />} />
@@ -189,6 +195,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="ATTENDANCE_MANAGE">
               <RequireHrStepUp>
                 <AttendanceReportPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/letters"
+          element={
+            <ProtectedRoute requiredPermission="LETTER_MANAGE">
+              <RequireHrStepUp>
+                <LettersPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

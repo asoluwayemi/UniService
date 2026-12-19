@@ -117,6 +117,18 @@
     university colour instead of fixed gradients.
   - Browser confirm() pop-ups are replaced by an in-app confirmation dialog that says what will happen; full-page spinners
     by skeleton placeholders; plain "nothing here" lines by empty states that say what the list is for.
+- Official letters (`letters` package, migration V43, PDFBox 3.0.3). HR keeps letter templates with `{{placeholders}}`
+  filled from the staff record (name, staff number, post, department, grade, key dates, purpose); six are seeded:
+  introduction, certificate of service, employment confirmation, confirmation of appointment, promotion and appointment.
+  HR fills a template for a staff member, edits the wording (a letter cannot be issued while a placeholder is unfilled),
+  names the signatory and issues it. Each letter gets a reference number (e.g. UI/HR/2026/00001), a 12-character
+  verification code and a frozen copy of its text, and downloads as an A4 PDF on the university letterhead (logo, name,
+  motto, address and colour from Branding) with the verification link in the footer. Staff ask for self-service letters
+  (introduction, certificate of service, employment confirmation) with a purpose and addressee, can withdraw a waiting
+  request, and download their letters from My letters; they are notified when a letter is issued, declined or withdrawn.
+  HR can withdraw a letter issued in error with a reason. The public page `/verify/{code}` (`GET /api/letters/verify/{code}`,
+  no sign-in) tells anyone holding a letter whether it is genuine, withdrawn or unknown. New `LETTER_MANAGE` permission for
+  HR_ADMIN and SYSTEM_ADMIN, behind HR verification; waiting requests appear in the dashboard's "Waiting for you" panel.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

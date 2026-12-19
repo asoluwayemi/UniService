@@ -70,6 +70,7 @@ import HourglassBottomIcon from '@mui/icons-material/HourglassBottomOutlined';
 import GroupWorkIcon from '@mui/icons-material/GroupWorkOutlined';
 import RequestQuoteIcon from '@mui/icons-material/RequestQuoteOutlined';
 import PaletteIcon from '@mui/icons-material/PaletteOutlined';
+import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 
 import { useAuth } from '../../app/AuthContext';
 import { useBranding } from '../../app/BrandingContext';
@@ -165,6 +166,7 @@ export function DashboardLayout() {
         hasPermission('HR_USER_MANAGE') && i('Staff registration', '/admin/users', <GroupIcon fontSize="small" />),
         hasPermission('STAFF_WRITE') && i('Profile changes', '/profile-changes', <ManageAccountsIcon fontSize="small" />),
         hasPermission('DOCUMENT_MANAGE') && i('Staff documents', '/staff-documents', <FolderIcon fontSize="small" />),
+        hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
       ]);
       add('Organisation', [
@@ -195,6 +197,7 @@ export function DashboardLayout() {
     add('My records', [
       i('My profile', '/staff/me', <PersonIcon fontSize="small" />),
       i('My documents', '/my-documents', <DescriptionIcon fontSize="small" />),
+      i('My letters', '/my-letters', <MailIcon fontSize="small" />),
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
     ]);

@@ -60,6 +60,7 @@ public class PendingActionsService {
     private final TenureService tenure;
     private final com.uniservice.establishment.service.EstablishmentService establishment;
     private final com.uniservice.loans.service.LoanService loanService;
+    private final com.uniservice.letters.service.LetterService letterService;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -163,6 +164,9 @@ public class PendingActionsService {
         }
         if (authorities.contains("PAYROLL_MANAGE")) {
             queue(list, "Payroll", "Loan requests to decide", "/loans", loanService.countRequested());
+        }
+        if (authorities.contains("LETTER_MANAGE")) {
+            queue(list, "Letters", "Letter requests to issue", "/letters", letterService.countRequested());
         }
         if (authorities.contains("SEPARATION_MANAGE")) {
             queue(list, "Exits", "Resignations and retirements to review", "/offboarding", separations.countByStatus(SeparationStatus.SUBMITTED));
