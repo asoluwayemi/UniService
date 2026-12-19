@@ -1,0 +1,54 @@
+# UniService on BREWSERVE, reached through the Cloudflare tunnel that already runs there (tunnel "brewserv"):
+#   theuniservice.com -> http://localhost:8098 -> uniservice (this stack) -> postgres
+# Port 8098 is published on 127.0.0.1 only, so only the tunnel on BREWSERVE can reach it. See docs/DEPLOY-BREWSERVE.md.
+#   cp deploy/brewserve/env.example .env.production   # fill it in
+#   docker compose -f docker-compose.brewserve.yml --env-file .env.production up -d --build
+name: uniservice
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: uniservice
+      POSTGRES_USER: uniservice
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      TZ: ${TZ:-Africa/Lagos}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uniservice -d uniservice"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  uniservice:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/uniservice
+      SPRING_DATASOURCE_USERNAME: uniservice
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?set APP_JWT_SECRET}
+      APP_TOTP_SECRETENCRYPTIONKEY: ${APP_TOTP_SECRET_ENCRYPTION_KEY:?set APP_TOTP_SECRET_ENCRYPTION_KEY}
+      APP_CORS_ALLOWEDORIGIN: ${APP_CORS_ALLOWED_ORIGIN:?set APP_CORS_ALLOWED_ORIGIN}
+      APP_MAIL_APPURL: https://${SITE_ADDRESS:?set SITE_ADDRESS}
+      APP_MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      APP_MAIL_HOST: ${MAIL_HOST:-}
+      APP_MAIL_PORT: ${MAIL_PORT:-587}
+      APP_MAIL_USERNAME: ${MAIL_USERNAME:-}
+      APP_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      APP_MAIL_FROM: ${MAIL_FROM:-no-reply@theuniservice.com}
+      # Cloudflare's tunnel is the only way in and it sets X-Forwarded-For, so sign-in limits can count real client addresses.
+      APP_SECURITY_TRUSTFORWARDEDFOR: "true"
+      TZ: ${TZ:-Africa/Lagos}
+    volumes:
+      - appdata:/data
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8098}:8080"
+
+volumes:
+  pgdata:
+  appdata:
