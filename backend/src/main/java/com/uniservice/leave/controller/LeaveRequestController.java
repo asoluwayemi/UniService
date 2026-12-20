@@ -45,6 +45,11 @@ public class LeaveRequestController {
         return service.acceptHandover(id, p.getUser());
     }
 
+    @GetMapping("/{id}/overlaps")
+    public com.uniservice.leave.dto.LeaveCalendarDtos.OverlapCheck overlaps(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal p) {
+        return service.overlaps(id, p.getUser());
+    }
+
     @PostMapping("/{id}/approve")
     public LeaveRequestResponse approve(@PathVariable Long id, @Valid @RequestBody ReviewLeaveRequest r, @AuthenticationPrincipal UserPrincipal p) {
         return service.approve(id, r, p.getUser());
