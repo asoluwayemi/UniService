@@ -63,6 +63,7 @@ public class PendingActionsService {
     private final com.uniservice.letters.service.LetterService letterService;
     private final com.uniservice.announcements.service.AnnouncementService announcementService;
     private final com.uniservice.idcards.service.IdCardService idCardService;
+    private final com.uniservice.awards.service.LongServiceService longService;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -175,6 +176,9 @@ public class PendingActionsService {
         }
         if (authorities.contains("ID_CARD_MANAGE")) {
             queue(list, "ID cards", "ID card requests to issue", "/id-cards", idCardService.countRequested());
+        }
+        if (authorities.contains("AWARD_MANAGE")) {
+            queue(list, "Long service", "Service milestones reached without an award", "/long-service", longService.countDueWithoutAward());
         }
         if (authorities.contains("SEPARATION_MANAGE")) {
             queue(list, "Exits", "Resignations and retirements to review", "/offboarding", separations.countByStatus(SeparationStatus.SUBMITTED));

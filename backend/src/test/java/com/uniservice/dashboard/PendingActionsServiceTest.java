@@ -69,6 +69,7 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.letters.service.LetterService letterService;
     @Mock private com.uniservice.announcements.service.AnnouncementService announcementService;
     @Mock private com.uniservice.idcards.service.IdCardService idCardService;
+    @Mock private com.uniservice.awards.service.LongServiceService longService;
 
     private PendingActionsService service;
     private User user;
@@ -78,7 +79,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, longService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -205,6 +206,15 @@ class PendingActionsServiceTest {
         assertThat(service.actionsFor(user, Set.of("STAFF_WRITE"))).extracting(PendingAction::title)
                 .containsExactlyInAnyOrder("Profile change requests to review", "Probations ending: confirm or extend",
                         "Retirements due with no exit case yet", "Posts with more staff than approved");
+    }
+
+    @Test
+    void hrWithAwardManage_seesMilestonesWithoutAnAward() {
+        when(longService.countDueWithoutAward()).thenReturn(3L);
+        assertThat(service.actionsFor(user, Set.of("AWARD_MANAGE"))).singleElement().satisfies(a -> {
+            assertThat(a.title()).isEqualTo("Service milestones reached without an award");
+            assertThat(a.count()).isEqualTo(3);
+        });
     }
 
     @Test

@@ -145,6 +145,15 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Long-service awards (`awards` package, migration V50). Years of service count from the date of first appointment, or the
+  date of hire when that is not recorded. HR sees everyone serving who completes a milestone in a chosen year (10, 15, 20,
+  25, 30 and 35 years by default; HR can change the list) and every service anniversary in the next 90 days. HR records
+  one award per person per milestone (date presented, certificate, plaque, cash gift with amount, gift or other, ceremony,
+  notes and signatory); recording the same milestone twice is refused. Each award prints as an A4 landscape certificate on
+  the university letterhead. The staff member is told when an award is recorded (HR can turn this off). Staff see their
+  length of service, next milestone and awards on My service and download their certificates. Milestones reached in the
+  past year without an award appear in HR's "Waiting for you" panel. New `AWARD_MANAGE` permission for HR_ADMIN and
+  SYSTEM_ADMIN, behind HR verification.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

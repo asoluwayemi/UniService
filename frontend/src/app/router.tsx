@@ -42,6 +42,8 @@ import { ManageAnnouncementsPage } from '../features/announcements/ManageAnnounc
 import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
 import { IdCardsPage } from '../features/idcards/IdCardsPage';
 import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
+import { MyServicePage } from '../features/longservice/MyServicePage';
+import { LongServicePage } from '../features/longservice/LongServicePage';
 import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
 import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -97,6 +99,7 @@ export function AppRouter() {
         <Route path="/my-loans" element={<MyLoansPage />} />
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
+        <Route path="/my-service" element={<MyServicePage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
@@ -234,6 +237,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="ID_CARD_MANAGE">
               <RequireHrStepUp>
                 <IdCardsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/long-service"
+          element={
+            <ProtectedRoute requiredPermission="AWARD_MANAGE">
+              <RequireHrStepUp>
+                <LongServicePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
