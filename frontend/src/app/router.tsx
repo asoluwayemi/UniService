@@ -23,6 +23,7 @@ import { TotpEnrollPage } from '../features/hr/TotpEnrollPage';
 import { HrStepUpPage } from '../features/hr/HrStepUpPage';
 import { HrPortalHome } from '../features/hr/HrPortalHome';
 import { LeaveRequestsPage } from '../features/leave/LeaveRequestsPage';
+import { LeaveCalendarPage } from '../features/leave/LeaveCalendarPage';
 import { CareerProgressionPage } from '../features/promotion/CareerProgressionPage';
 import { PromotionReviewPage } from '../features/promotion/PromotionReviewPage';
 import { PromotionApplicationDetailPage } from '../features/promotion/PromotionApplicationDetailPage';
@@ -92,6 +93,18 @@ export function AppRouter() {
         <Route path="/staff/me" element={<MyProfilePage />} />
         <Route path="/academic-portal" element={<AcademicPortalPage />} />
         <Route path="/leave" element={<LeaveRequestsPage />} />
+        <Route path="/leave/calendar" element={<LeaveCalendarPage mode="unit" />} />
+        <Route path="/leave/calendar/team" element={<LeaveCalendarPage mode="team" />} />
+        <Route
+          path="/leave/calendar/university"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_READ">
+              <RequireHrStepUp>
+                <LeaveCalendarPage mode="hr" />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
         <Route path="/my-onboarding" element={<MyOnboardingPage />} />
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
         <Route path="/my-loans" element={<MyLoansPage />} />

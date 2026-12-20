@@ -6,6 +6,8 @@ import {
   TableContainer, TableHead, TableRow, TextField, Typography
 } from '@mui/material';
 import { httpClient } from '../../app/httpClient';
+import { Link as RouterLink } from 'react-router-dom';
+import { LeaveOverlapDialog } from './LeaveOverlapDialog';
 
 type LeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 
@@ -74,6 +76,7 @@ export function LeaveRequestsPage() {
   const [handoverNotes, setHandoverNotes] = useState('');
   const [requestAllowance, setRequestAllowance] = useState(false);
 
+  const [checking, setChecking] = useState<LeaveRequest | null>(null);
   const [resumptionDialogOpen, setResumptionDialogOpen] = useState(false);
   const [selectedLeaveId, setSelectedLeaveId] = useState<number | null>(null);
   const [resumptionDate, setResumptionDate] = useState('');
@@ -192,7 +195,10 @@ export function LeaveRequestsPage() {
             Grade-based leave entitlement, handover delegation, resumption certificates, and allowance processing.
           </Typography>
         </Box>
-        <Button variant="contained" onClick={() => setOpen(true)}>Request Leave</Button>
+        <Stack direction="row" spacing="8px">
+          <Button variant="outlined" component={RouterLink} to="/leave/calendar">Leave calendar</Button>
+          <Button variant="contained" onClick={() => setOpen(true)}>Request Leave</Button>
+        </Stack>
       </Stack>
 
       {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
@@ -308,6 +314,7 @@ export function LeaveRequestsPage() {
                   </Button>
                 ) : (
                   <>
+                    <Button size="small" variant="outlined" onClick={() => setChecking(r)}>Who else is away</Button>
                     <Button size="small" color="success" variant="outlined" onClick={() => review(r.id, 'approve')}>Approve</Button>
                     <Button size="small" color="error" variant="outlined" onClick={() => review(r.id, 'reject')}>Reject</Button>
                   </>
@@ -318,6 +325,8 @@ export function LeaveRequestsPage() {
           />
         </>
       )}
+
+      <LeaveOverlapDialog request={checking} onClose={() => setChecking(null)} onReview={review} />
 
       {/* Request Leave Modal */}
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">

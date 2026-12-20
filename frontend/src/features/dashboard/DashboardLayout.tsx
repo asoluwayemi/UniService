@@ -73,6 +73,7 @@ import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 
 import { useAuth } from '../../app/AuthContext';
 import { useBranding } from '../../app/BrandingContext';
@@ -172,6 +173,7 @@ export function DashboardLayout() {
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
+        hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
       ]);
       add('Organisation', [
         hasPermission('ORG_READ') && i('Organisation chart', '/organization', <AccountTreeIcon fontSize="small" />),
@@ -216,6 +218,9 @@ export function DashboardLayout() {
     ]);
     add('Requests', [
       i('Leave', '/leave', <BeachAccessIcon fontSize="small" />),
+      i('Leave calendar', '/leave/calendar', <CalendarMonthIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasPermission('STAFF_READ_SUBTREE')) &&
+        i('Team leave calendar', '/leave/calendar/team', <CalendarMonthIcon fontSize="small" />),
       i('Training', '/my-training', <SchoolIcon fontSize="small" />),
       i('Conduct & grievances', '/my-cases', <GavelIcon fontSize="small" />),
       i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />),
