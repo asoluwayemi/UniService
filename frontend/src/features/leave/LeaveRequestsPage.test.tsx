@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { LeaveRequestsPage } from './LeaveRequestsPage';
 import { httpClient } from '../../app/httpClient';
 
@@ -63,7 +64,7 @@ describe('LeaveRequestsPage', () => {
   it('renders the leave balance and own requests', async () => {
     mockLoad();
 
-    render(<LeaveRequestsPage />);
+    render(<MemoryRouter><LeaveRequestsPage /></MemoryRouter>);
 
     expect(await screen.findByText('GL 10')).toBeInTheDocument();
     expect(screen.getByText('25 Days')).toBeInTheDocument();
@@ -73,7 +74,7 @@ describe('LeaveRequestsPage', () => {
   it('fetches handover officer candidates from the real staff endpoint', async () => {
     mockLoad();
 
-    render(<LeaveRequestsPage />);
+    render(<MemoryRouter><LeaveRequestsPage /></MemoryRouter>);
 
     await screen.findByText('GL 10');
     await waitFor(() => expect(mockedGet).toHaveBeenCalledWith('/api/staff/colleagues'));
@@ -82,7 +83,7 @@ describe('LeaveRequestsPage', () => {
   it('shows pending review requests in a separate section', async () => {
     mockLoad({ pending: [pendingRequest] });
 
-    render(<LeaveRequestsPage />);
+    render(<MemoryRouter><LeaveRequestsPage /></MemoryRouter>);
 
     expect(await screen.findByText('Awaiting Your Approval / Review')).toBeInTheDocument();
     expect(screen.getByText('John Smith')).toBeInTheDocument();
@@ -92,7 +93,7 @@ describe('LeaveRequestsPage', () => {
     mockLoad();
     mockedPost.mockResolvedValueOnce({ data: { ...myRequest, status: 'CANCELLED' } });
 
-    render(<LeaveRequestsPage />);
+    render(<MemoryRouter><LeaveRequestsPage /></MemoryRouter>);
 
     await screen.findByText('ANNUAL');
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -105,7 +106,7 @@ describe('LeaveRequestsPage', () => {
     mockedPost.mockResolvedValueOnce({ data: { ...pendingRequest, status: 'APPROVED' } });
     const promptSpy = vi.spyOn(window, 'prompt').mockReturnValue('Looks good');
 
-    render(<LeaveRequestsPage />);
+    render(<MemoryRouter><LeaveRequestsPage /></MemoryRouter>);
 
     await screen.findByText('John Smith');
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
@@ -120,7 +121,7 @@ describe('LeaveRequestsPage', () => {
     mockLoad();
     mockedPost.mockResolvedValueOnce({ data: myRequest });
 
-    render(<LeaveRequestsPage />);
+    render(<MemoryRouter><LeaveRequestsPage /></MemoryRouter>);
 
     await screen.findByText('GL 10');
     await userEvent.click(screen.getByRole('button', { name: 'Request Leave' }));
@@ -136,5 +137,17 @@ describe('LeaveRequestsPage', () => {
     await waitFor(() => expect(mockedPost).toHaveBeenCalledWith('/api/leave-requests', expect.objectContaining({
       reason: 'Family event',
     })));
+  });
+
+  it('opens the clash check for a pending request', async () => {
+    mockLoad({ pending: [pendingRequest] });
+
+    render(<MemoryRouter><LeaveRequestsPage /></MemoryRouter>);
+
+    await screen.findByText('John Smith');
+    await userEvent.click(screen.getByRole('button', { name: 'Who else is away' }));
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await waitFor(() => expect(mockedGet).toHaveBeenCalledWith('/api/leave-requests/2/overlaps'));
   });
 });

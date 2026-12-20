@@ -11,4 +11,6 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
     List<LeaveRequest> findByHandoverOfficerIdOrderByCreatedAtDesc(Long handoverOfficerId);
     List<LeaveRequest> findByStaffProfileAndStatusIn(StaffProfile staffProfile, List<LeaveStatus> statuses);
     List<LeaveRequest> findByStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(LeaveStatus status, java.time.LocalDate end, java.time.LocalDate start);
+    /** Leave of the given statuses that touches the window [start, end] (both inclusive). */
+    List<LeaveRequest> findByStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(java.util.Collection<LeaveStatus> statuses, java.time.LocalDate end, java.time.LocalDate start);
 }
