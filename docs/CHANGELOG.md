@@ -156,6 +156,18 @@
   "Overtime" earnings lines on the payslip and are marked paid, with the run and payslip, when the run is finalized;
   finalizing a run that would pay a claim already paid in another run is refused, so a claim is never paid twice. Staff
   see their claims, status and the payslip each one was paid in on My overtime.
+- Added Travel requests (`travel` package, migration V51): staff ask to travel on duty (conference, fieldwork, official
+  meeting, training, other) with the destination (local or international), dates, transport, funding source, an
+  estimated cost broken into lines in naira (transport, accommodation, allowances/per diem, registration, other) and an
+  optional supporting document kept in document storage. The traveller's head of unit (found the way leave finds its
+  approver) reviews first, then HR or finance make the final decision; either can approve an amount up to what was asked
+  for, or decline with a reason. Nobody decides their own request, and the traveller can withdraw it until a decision is
+  made. Trips that overlap the traveller's approved leave are flagged. After returning, the traveller files a trip report
+  (summary, actual cost, optional file) within 14 days. Overdue reports show in the traveller's "Waiting for you" panel
+  and are listed for HR. Staff use My travel, heads use Travel to approve, and HR/finance get a Travel page with every
+  request, filters by status, unit and dates, and totals of approved and actual cost. Requests waiting on a head or on
+  HR/finance appear in their "Waiting for you" panel. New `TRAVEL_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and
+  SYSTEM_ADMIN, behind HR verification.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
