@@ -72,6 +72,7 @@ import RequestQuoteIcon from '@mui/icons-material/RequestQuoteOutlined';
 import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
+import PollIcon from '@mui/icons-material/PollOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
 
 import { useAuth } from '../../app/AuthContext';
@@ -171,6 +172,7 @@ export function DashboardLayout() {
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
+        hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
       ]);
       add('Organisation', [
@@ -200,6 +202,7 @@ export function DashboardLayout() {
     add('Overview', [
       i('Dashboard', '/dashboard', <DashboardIcon fontSize="small" />),
       i('Announcements', '/announcements', <CampaignIcon fontSize="small" />),
+      i('Surveys', '/surveys', <PollIcon fontSize="small" />),
     ]);
     add('My records', [
       i('My profile', '/staff/me', <PersonIcon fontSize="small" />),
