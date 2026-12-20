@@ -154,6 +154,36 @@
   length of service, next milestone and awards on My service and download their certificates. Milestones reached in the
   past year without an award appear in HR's "Waiting for you" panel. New `AWARD_MANAGE` permission for HR_ADMIN and
   SYSTEM_ADMIN, behind HR verification.
+- Overtime claims (`overtime` package, migration V52). Non-academic staff claim extra hours already worked (within 90
+  days) by start and end time (overnight shifts allowed) or hours, with the work done; Saturdays and Sundays count as
+  weekend work and staff can mark a public holiday. Claims for one month may not go over the monthly limit HR sets.
+  The head of the claimant's unit (found as for leave; payroll staff when no unit above has a head) approves, or rejects
+  with a reason, and sees waiting claims in "Waiting for you"; staff can withdraw a claim until it is decided. HR
+  (`PAYROLL_MANAGE`, behind HR verification) sets the weekday, weekend and public holiday rates as multiples of the hourly
+  basic pay (the monthly basic payroll works out from the grade and step, divided by the standard monthly hours, 176 by
+  default) and sees all claims and monthly totals by unit. Approved claims are paid in the next payroll run as
+  "Overtime" earnings lines on the payslip and are marked paid, with the run and payslip, when the run is finalized;
+  finalizing a run that would pay a claim already paid in another run is refused, so a claim is never paid twice. Staff
+  see their claims, status and the payslip each one was paid in on My overtime.
+- Added Travel requests (`travel` package, migration V54): staff ask to travel on duty (conference, fieldwork, official
+  meeting, training, other) with the destination (local or international), dates, transport, funding source, an
+  estimated cost broken into lines in naira (transport, accommodation, allowances/per diem, registration, other) and an
+  optional supporting document kept in document storage. The traveller's head of unit (found the way leave finds its
+  approver) reviews first, then HR or finance make the final decision; either can approve an amount up to what was asked
+  for, or decline with a reason. Nobody decides their own request, and the traveller can withdraw it until a decision is
+  made. Trips that overlap the traveller's approved leave are flagged. After returning, the traveller files a trip report
+  (summary, actual cost, optional file) within 14 days. Overdue reports show in the traveller's "Waiting for you" panel
+  and are listed for HR. Staff use My travel, heads use Travel to approve, and HR/finance get a Travel page with every
+  request, filters by status, unit and dates, and totals of approved and actual cost. Requests waiting on a head or on
+  HR/finance appear in their "Waiting for you" panel. New `TRAVEL_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and
+  SYSTEM_ADMIN, behind HR verification.
+- Added a leave calendar (no new tables). A month view shows how many people are away each day and who. Staff see their
+  own unit (approved leave, names and dates only, no leave types or reasons) on Leave calendar. Heads of unit, department
+  or faculty see every unit they head and all units below it on Team leave calendar; HR (behind HR verification) sees the
+  whole university. Heads and HR can filter by unit (sub-units included) and leave type, show pending requests in a
+  lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
+  When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
+  asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

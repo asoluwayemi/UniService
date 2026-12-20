@@ -23,6 +23,7 @@ import { TotpEnrollPage } from '../features/hr/TotpEnrollPage';
 import { HrStepUpPage } from '../features/hr/HrStepUpPage';
 import { HrPortalHome } from '../features/hr/HrPortalHome';
 import { LeaveRequestsPage } from '../features/leave/LeaveRequestsPage';
+import { LeaveCalendarPage } from '../features/leave/LeaveCalendarPage';
 import { CareerProgressionPage } from '../features/promotion/CareerProgressionPage';
 import { PromotionReviewPage } from '../features/promotion/PromotionReviewPage';
 import { PromotionApplicationDetailPage } from '../features/promotion/PromotionApplicationDetailPage';
@@ -34,6 +35,9 @@ import { PayrollPage } from '../features/payroll/PayrollPage';
 import { MyPayslipsPage } from '../features/payroll/MyPayslipsPage';
 import { MyLoansPage } from '../features/loans/MyLoansPage';
 import { LoansPage } from '../features/loans/LoansPage';
+import { MyOvertimePage } from '../features/overtime/MyOvertimePage';
+import { OvertimeApprovalsPage } from '../features/overtime/OvertimeApprovalsPage';
+import { OvertimePage } from '../features/overtime/OvertimePage';
 import { MyLettersPage } from '../features/letters/MyLettersPage';
 import { LettersPage } from '../features/letters/LettersPage';
 import { VerifyLetterPage } from '../features/letters/VerifyLetterPage';
@@ -44,6 +48,9 @@ import { IdCardsPage } from '../features/idcards/IdCardsPage';
 import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
 import { MyServicePage } from '../features/longservice/MyServicePage';
 import { LongServicePage } from '../features/longservice/LongServicePage';
+import { MyTravelPage } from '../features/travel/MyTravelPage';
+import { TravelApprovalsPage } from '../features/travel/TravelApprovalsPage';
+import { TravelManagePage } from '../features/travel/TravelManagePage';
 import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
 import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -94,12 +101,28 @@ export function AppRouter() {
         <Route path="/staff/me" element={<MyProfilePage />} />
         <Route path="/academic-portal" element={<AcademicPortalPage />} />
         <Route path="/leave" element={<LeaveRequestsPage />} />
+        <Route path="/leave/calendar" element={<LeaveCalendarPage mode="unit" />} />
+        <Route path="/leave/calendar/team" element={<LeaveCalendarPage mode="team" />} />
+        <Route
+          path="/leave/calendar/university"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_READ">
+              <RequireHrStepUp>
+                <LeaveCalendarPage mode="hr" />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
         <Route path="/my-onboarding" element={<MyOnboardingPage />} />
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
         <Route path="/my-loans" element={<MyLoansPage />} />
+        <Route path="/my-overtime" element={<MyOvertimePage />} />
+        <Route path="/overtime/approvals" element={<OvertimeApprovalsPage />} />
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
         <Route path="/my-service" element={<MyServicePage />} />
+        <Route path="/my-travel" element={<MyTravelPage />} />
+        <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
@@ -252,10 +275,30 @@ export function AppRouter() {
           }
         />
         <Route
+          path="/travel/manage"
+          element={
+            <ProtectedRoute requiredPermission="TRAVEL_MANAGE">
+              <RequireHrStepUp>
+                <TravelManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/loans"
           element={
             <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
               <LoansPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/overtime"
+          element={
+            <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
+              <RequireHrStepUp>
+                <OvertimePage />
+              </RequireHrStepUp>
             </ProtectedRoute>
           }
         />
