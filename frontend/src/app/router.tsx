@@ -34,6 +34,9 @@ import { PayrollPage } from '../features/payroll/PayrollPage';
 import { MyPayslipsPage } from '../features/payroll/MyPayslipsPage';
 import { MyLoansPage } from '../features/loans/MyLoansPage';
 import { LoansPage } from '../features/loans/LoansPage';
+import { MyOvertimePage } from '../features/overtime/MyOvertimePage';
+import { OvertimeApprovalsPage } from '../features/overtime/OvertimeApprovalsPage';
+import { OvertimePage } from '../features/overtime/OvertimePage';
 import { MyLettersPage } from '../features/letters/MyLettersPage';
 import { LettersPage } from '../features/letters/LettersPage';
 import { VerifyLetterPage } from '../features/letters/VerifyLetterPage';
@@ -95,6 +98,8 @@ export function AppRouter() {
         <Route path="/my-onboarding" element={<MyOnboardingPage />} />
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
         <Route path="/my-loans" element={<MyLoansPage />} />
+        <Route path="/my-overtime" element={<MyOvertimePage />} />
+        <Route path="/overtime/approvals" element={<OvertimeApprovalsPage />} />
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
@@ -243,6 +248,16 @@ export function AppRouter() {
           element={
             <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
               <LoansPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/overtime"
+          element={
+            <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
+              <RequireHrStepUp>
+                <OvertimePage />
+              </RequireHrStepUp>
             </ProtectedRoute>
           }
         />

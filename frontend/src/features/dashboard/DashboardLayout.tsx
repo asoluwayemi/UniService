@@ -56,6 +56,7 @@ import ChecklistIcon from '@mui/icons-material/Checklist';
 import PaymentsIcon from '@mui/icons-material/PaymentsOutlined';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLongOutlined';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import MoreTimeIcon from '@mui/icons-material/MoreTime';
 import EventAvailableIcon from '@mui/icons-material/EventAvailableOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
 import HistoryIcon from '@mui/icons-material/History';
@@ -212,10 +213,12 @@ export function DashboardLayout() {
     add('Pay & benefits', [
       i('My payslips', '/my-payslips', <ReceiptLongIcon fontSize="small" />),
       i('Loans & deductions', '/my-loans', <RequestQuoteIcon fontSize="small" />),
+      i('My overtime', '/my-overtime', <MoreTimeIcon fontSize="small" />),
       i('Pension & benefits', '/my-benefits', <SavingsIcon fontSize="small" />),
     ]);
     add('Requests', [
       i('Leave', '/leave', <BeachAccessIcon fontSize="small" />),
+      i('Overtime approvals', '/overtime/approvals', <MoreTimeIcon fontSize="small" />),
       i('Training', '/my-training', <SchoolIcon fontSize="small" />),
       i('Conduct & grievances', '/my-cases', <GavelIcon fontSize="small" />),
       i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />),
@@ -231,6 +234,7 @@ export function DashboardLayout() {
     add('Finance', [
       hasPermission('PAYROLL_MANAGE') && i('Payroll', '/payroll', <PaymentsIcon fontSize="small" />),
       hasPermission('PAYROLL_MANAGE') && i('Staff loans', '/loans', <RequestQuoteIcon fontSize="small" />),
+      hasPermission('PAYROLL_MANAGE') && i('Overtime', '/overtime', <MoreTimeIcon fontSize="small" />),
       hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
     ]);
     add('Reports & audit', [

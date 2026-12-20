@@ -69,6 +69,7 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.letters.service.LetterService letterService;
     @Mock private com.uniservice.announcements.service.AnnouncementService announcementService;
     @Mock private com.uniservice.idcards.service.IdCardService idCardService;
+    @Mock private com.uniservice.overtime.service.OvertimeService overtimeService;
 
     private PendingActionsService service;
     private User user;
@@ -78,7 +79,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, overtimeService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -178,6 +179,17 @@ class PendingActionsServiceTest {
         assertThat(actions).extracting(PendingAction::title)
                 .containsExactly("Accept leave handover from Ada Obi", "Leave requests to review");
         assertThat(actions.get(1).count()).isEqualTo(2);
+    }
+
+    @Test
+    void overtime_showsTheHeadsQueueOfClaimsToDecide() {
+        when(overtimeService.countAwaitingDecision(user)).thenReturn(3);
+
+        List<PendingAction> actions = service.actionsFor(user, Set.of());
+
+        assertThat(actions).extracting(PendingAction::title).containsExactly("Overtime claims to decide");
+        assertThat(actions.get(0).count()).isEqualTo(3);
+        assertThat(actions.get(0).link()).isEqualTo("/overtime/approvals");
     }
 
     @Test

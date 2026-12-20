@@ -145,6 +145,17 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Overtime claims (`overtime` package, migration V52). Non-academic staff claim extra hours already worked (within 90
+  days) by start and end time (overnight shifts allowed) or hours, with the work done; Saturdays and Sundays count as
+  weekend work and staff can mark a public holiday. Claims for one month may not go over the monthly limit HR sets.
+  The head of the claimant's unit (found as for leave; payroll staff when no unit above has a head) approves, or rejects
+  with a reason, and sees waiting claims in "Waiting for you"; staff can withdraw a claim until it is decided. HR
+  (`PAYROLL_MANAGE`, behind HR verification) sets the weekday, weekend and public holiday rates as multiples of the hourly
+  basic pay (the monthly basic payroll works out from the grade and step, divided by the standard monthly hours, 176 by
+  default) and sees all claims and monthly totals by unit. Approved claims are paid in the next payroll run as
+  "Overtime" earnings lines on the payslip and are marked paid, with the run and payslip, when the run is finalized;
+  finalizing a run that would pay a claim already paid in another run is refused, so a claim is never paid twice. Staff
+  see their claims, status and the payslip each one was paid in on My overtime.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
