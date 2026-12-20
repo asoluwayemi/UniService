@@ -168,6 +168,13 @@
   request, filters by status, unit and dates, and totals of approved and actual cost. Requests waiting on a head or on
   HR/finance appear in their "Waiting for you" panel. New `TRAVEL_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and
   SYSTEM_ADMIN, behind HR verification.
+- Added a leave calendar (no new tables). A month view shows how many people are away each day and who. Staff see their
+  own unit (approved leave, names and dates only, no leave types or reasons) on Leave calendar. Heads of unit, department
+  or faculty see every unit they head and all units below it on Team leave calendar; HR (behind HR verification) sees the
+  whole university. Heads and HR can filter by unit (sub-units included) and leave type, show pending requests in a
+  lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
+  When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
+  asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
