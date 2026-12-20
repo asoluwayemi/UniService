@@ -156,7 +156,7 @@
   "Overtime" earnings lines on the payslip and are marked paid, with the run and payslip, when the run is finalized;
   finalizing a run that would pay a claim already paid in another run is refused, so a claim is never paid twice. Staff
   see their claims, status and the payslip each one was paid in on My overtime.
-- Added Travel requests (`travel` package, migration V51): staff ask to travel on duty (conference, fieldwork, official
+- Added Travel requests (`travel` package, migration V54): staff ask to travel on duty (conference, fieldwork, official
   meeting, training, other) with the destination (local or international), dates, transport, funding source, an
   estimated cost broken into lines in naira (transport, accommodation, allowances/per diem, registration, other) and an
   optional supporting document kept in document storage. The traveller's head of unit (found the way leave finds its
