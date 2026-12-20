@@ -73,6 +73,7 @@ import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
+import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
 
 import { useAuth } from '../../app/AuthContext';
 import { useBranding } from '../../app/BrandingContext';
@@ -190,6 +191,7 @@ export function DashboardLayout() {
         hasPermission('DISCIPLINE_MANAGE') && i('Discipline & grievances', '/discipline', <GavelIcon fontSize="small" />),
         hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
+        hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
       ]);
       add('Administration', [
         hasPermission('DEPLOYMENT_TRIGGER') && i('Developer tools', '/developer', <RocketLaunchIcon fontSize="small" />),
@@ -219,6 +221,8 @@ export function DashboardLayout() {
       i('Training', '/my-training', <SchoolIcon fontSize="small" />),
       i('Conduct & grievances', '/my-cases', <GavelIcon fontSize="small" />),
       i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />),
+      i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
     ]);
     add('Performance', [
       i('My appraisal', '/my-appraisal', <AssignmentIcon fontSize="small" />, ['/appraisals/:id']),
