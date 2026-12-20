@@ -56,6 +56,7 @@ import ChecklistIcon from '@mui/icons-material/Checklist';
 import PaymentsIcon from '@mui/icons-material/PaymentsOutlined';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLongOutlined';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import MoreTimeIcon from '@mui/icons-material/MoreTime';
 import EventAvailableIcon from '@mui/icons-material/EventAvailableOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
 import HistoryIcon from '@mui/icons-material/History';
@@ -74,6 +75,8 @@ import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
 import GroupsIcon from '@mui/icons-material/GroupsOutlined';
+import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 
 import { useAuth } from '../../app/AuthContext';
 import { useBranding } from '../../app/BrandingContext';
@@ -174,6 +177,7 @@ export function DashboardLayout() {
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
         hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
+        hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
       ]);
       add('Organisation', [
         hasPermission('ORG_READ') && i('Organisation chart', '/organization', <AccountTreeIcon fontSize="small" />),
@@ -192,6 +196,7 @@ export function DashboardLayout() {
         hasPermission('DISCIPLINE_MANAGE') && i('Discipline & grievances', '/discipline', <GavelIcon fontSize="small" />),
         hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
+        hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
       ]);
       add('Administration', [
         hasPermission('DEPLOYMENT_TRIGGER') && i('Developer tools', '/developer', <RocketLaunchIcon fontSize="small" />),
@@ -215,13 +220,20 @@ export function DashboardLayout() {
     add('Pay & benefits', [
       i('My payslips', '/my-payslips', <ReceiptLongIcon fontSize="small" />),
       i('Loans & deductions', '/my-loans', <RequestQuoteIcon fontSize="small" />),
+      i('My overtime', '/my-overtime', <MoreTimeIcon fontSize="small" />),
       i('Pension & benefits', '/my-benefits', <SavingsIcon fontSize="small" />),
     ]);
     add('Requests', [
       i('Leave', '/leave', <BeachAccessIcon fontSize="small" />),
+      i('Overtime approvals', '/overtime/approvals', <MoreTimeIcon fontSize="small" />),
+      i('Leave calendar', '/leave/calendar', <CalendarMonthIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasPermission('STAFF_READ_SUBTREE')) &&
+        i('Team leave calendar', '/leave/calendar/team', <CalendarMonthIcon fontSize="small" />),
       i('Training', '/my-training', <SchoolIcon fontSize="small" />),
       i('Conduct & grievances', '/my-cases', <GavelIcon fontSize="small" />),
       i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />),
+      i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
     ]);
     add('Performance', [
       i('My appraisal', '/my-appraisal', <AssignmentIcon fontSize="small" />, ['/appraisals/:id']),
@@ -234,6 +246,7 @@ export function DashboardLayout() {
     add('Finance', [
       hasPermission('PAYROLL_MANAGE') && i('Payroll', '/payroll', <PaymentsIcon fontSize="small" />),
       hasPermission('PAYROLL_MANAGE') && i('Staff loans', '/loans', <RequestQuoteIcon fontSize="small" />),
+      hasPermission('PAYROLL_MANAGE') && i('Overtime', '/overtime', <MoreTimeIcon fontSize="small" />),
       hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
     ]);
     add('Reports & audit', [
