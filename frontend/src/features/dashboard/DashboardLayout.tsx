@@ -73,6 +73,7 @@ import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
+import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 
 import { useAuth } from '../../app/AuthContext';
 import { useBranding } from '../../app/BrandingContext';
@@ -170,6 +171,7 @@ export function DashboardLayout() {
         hasPermission('DOCUMENT_MANAGE') && i('Staff documents', '/staff-documents', <FolderIcon fontSize="small" />),
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
+        hasPermission('PROPERTY_MANAGE') && i('University property', '/property', <InventoryIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
       ]);
@@ -206,6 +208,7 @@ export function DashboardLayout() {
       i('My documents', '/my-documents', <DescriptionIcon fontSize="small" />),
       i('My letters', '/my-letters', <MailIcon fontSize="small" />),
       i('My ID card', '/my-id-card', <ContactsIcon fontSize="small" />),
+      i('My property', '/my-property', <InventoryIcon fontSize="small" />),
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
     ]);
