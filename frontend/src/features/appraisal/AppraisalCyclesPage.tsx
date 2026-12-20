@@ -1,10 +1,11 @@
+import { EmptyState, LoadingState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -25,6 +26,7 @@ import { httpClient } from '../../app/httpClient';
 import type { AppraisalCycle } from './types';
 
 export function AppraisalCyclesPage() {
+  usePageTitle('Appraisal cycles');
   const [cycles, setCycles] = useState<AppraisalCycle[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -76,7 +78,10 @@ export function AppraisalCyclesPage() {
   return (
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="h4">Appraisal Cycles</Typography>
+        <Box>
+          <Typography variant="h4" component="h1">Appraisal cycles</Typography>
+          <Typography color="text.secondary" sx={{ mt: 0.5 }}>Each year's appraisal window, from setting targets to the final review.</Typography>
+        </Box>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}>
           New Cycle
         </Button>
@@ -85,12 +90,10 @@ export function AppraisalCyclesPage() {
       {error && <Alert severity="error">{error}</Alert>}
 
       {!cycles && !error && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <CircularProgress />
-        </Box>
+        <LoadingState />
       )}
 
-      {cycles && cycles.length === 0 && <Typography color="text.secondary">No appraisal cycles yet.</Typography>}
+      {cycles && cycles.length === 0 && <EmptyState title="No appraisal cycles yet." description="Create a cycle to open appraisals for the year." />}
 
       {cycles && cycles.length > 0 && (
         <TableContainer component={Paper}>

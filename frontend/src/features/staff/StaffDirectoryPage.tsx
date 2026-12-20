@@ -1,3 +1,5 @@
+import { EmptyState, LoadingState } from '../../components/PageStates';
+import { usePageTitle } from '../../app/BrandingContext';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -5,7 +7,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Paper,
   Stack,
   Table,
@@ -23,6 +24,7 @@ import { NewStaffProfileDialog } from './NewStaffProfileDialog';
 import type { StaffProfileSummary } from './types';
 
 export function StaffDirectoryPage() {
+  usePageTitle('Staff directory');
   const { hasPermission } = useAuth();
   const canWrite = hasPermission('STAFF_WRITE');
   const navigate = useNavigate();
@@ -45,7 +47,10 @@ export function StaffDirectoryPage() {
   return (
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="h4">Staff Directory</Typography>
+        <Box>
+          <Typography variant="h4" component="h1">Staff directory</Typography>
+          <Typography color="text.secondary" sx={{ mt: 0.5 }}>Everyone with a staff record. Search by name, staff number or unit.</Typography>
+        </Box>
         {canWrite && (
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}>
             New Staff Profile
@@ -56,12 +61,10 @@ export function StaffDirectoryPage() {
       {error && <Alert severity="error">{error}</Alert>}
 
       {!staff && !error && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <CircularProgress />
-        </Box>
+        <LoadingState />
       )}
 
-      {staff && staff.length === 0 && <Typography color="text.secondary">No staff profiles yet.</Typography>}
+      {staff && staff.length === 0 && <EmptyState title="No staff profiles yet." description="Staff records appear here once they are created." />}
 
       {staff && staff.length > 0 && (
         <TableContainer component={Paper}>

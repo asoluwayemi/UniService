@@ -84,6 +84,25 @@ class RefreshTokenServiceTest {
     }
 
     @Test
+    void rotate_revokesTokenAndRefuses_whenAccountDisabled() {
+        User user = new User();
+        user.setEnabled(false);
+        RefreshToken existing = RefreshToken.builder()
+                .token("old-token")
+                .user(user)
+                .expiresAt(Instant.now().plusSeconds(60))
+                .revoked(false)
+                .build();
+
+        when(repository.findByToken("old-token")).thenReturn(Optional.of(existing));
+
+        assertThatThrownBy(() -> refreshTokenService.rotate("old-token"))
+                .isInstanceOf(BadCredentialsException.class);
+        assertThat(existing.isRevoked()).isTrue();
+        verify(repository, times(1)).save(any(RefreshToken.class));
+    }
+
+    @Test
     void rotate_throws_whenTokenNotFound() {
         when(repository.findByToken("missing")).thenReturn(Optional.empty());
 

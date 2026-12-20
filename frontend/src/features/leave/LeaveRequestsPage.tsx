@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Checkbox, Chip, Dialog, DialogActions, DialogContent,
@@ -45,9 +46,18 @@ interface StaffMember {
   staffIdNumber: string;
 }
 
+interface StaffProfileSummary {
+  id: number;
+  userId: number;
+  staffNumber: string;
+  firstName: string;
+  lastName: string;
+}
+
 const TYPES = ['ANNUAL', 'SICK', 'MATERNITY', 'PATERNITY', 'COMPASSIONATE', 'STUDY', 'UNPAID', 'OTHER'];
 
 export function LeaveRequestsPage() {
+  usePageTitle('Leave');
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [pending, setPending] = useState<LeaveRequest[]>([]);
   const [handovers, setHandovers] = useState<LeaveRequest[]>([]);
@@ -74,13 +84,13 @@ export function LeaveRequestsPage() {
     httpClient.get<LeaveRequest[]>('/api/leave-requests/mine').then((r) => setRequests(r.data)).catch(() => setError('Could not load your leave requests.'));
     httpClient.get<LeaveRequest[]>('/api/leave-requests/pending').then((r) => setPending(r.data)).catch(() => setPending([]));
     httpClient.get<LeaveRequest[]>('/api/leave-requests/handovers').then((r) => setHandovers(r.data)).catch(() => setHandovers([]));
-    httpClient.get<any[]>('/api/staff-profiles').then((r) => {
+    httpClient.get<StaffProfileSummary[]>('/api/staff/colleagues').then((r) => {
       const formatted = r.data.map((s) => ({
         id: s.id,
-        userId: s.userId || s.user?.id,
-        fullName: s.fullName || (s.user ? `${s.user.firstName} ${s.user.lastName}` : s.staffIdNumber),
-        staffIdNumber: s.staffIdNumber
-      })).filter((s) => s.userId);
+        userId: s.userId,
+        fullName: `${s.firstName} ${s.lastName}`,
+        staffIdNumber: s.staffNumber
+      }));
       setStaffList(formatted);
     }).catch(() => {});
   };
@@ -177,7 +187,7 @@ export function LeaveRequestsPage() {
     <Stack spacing={3}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
         <Box>
-          <Typography variant="h4">Leave Management</Typography>
+          <Typography variant="h4" component="h1">Leave</Typography>
           <Typography color="text.secondary">
             Grade-based leave entitlement, handover delegation, resumption certificates, and allowance processing.
           </Typography>

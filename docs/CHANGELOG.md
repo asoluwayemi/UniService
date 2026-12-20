@@ -1,5 +1,180 @@
 # Changelog
 
+## Sprint 5
+- Added Exit & Offboarding (`separation` package, migration V32): staff submit resignation or retirement notices (and can
+  withdraw them before review); HR approves or rejects, or records any exit type directly (termination, contract end,
+  deceased). Approval creates a 7-item exit clearance checklist across departments. Completing an exit requires every item
+  cleared, records the final settlement and exit interview, marks the staff profile SEPARATED (removing them from payroll
+  and attendance) and by default disables the login and revokes refresh tokens. New `SEPARATION_MANAGE` permission for
+  HR_ADMIN and SYSTEM_ADMIN.
+- Added Training & Development (`training` package, migration V33): HR runs workshops, courses, seminars, conferences
+  and certifications with dates, hours, capacity and cost. Staff request a place on upcoming programmes (and can withdraw
+  before the start); HR approves or rejects, or nominates staff directly, within capacity. Once a programme starts HR
+  records attendance (with an optional certificate number) or no-shows, and completes it when every request is decided
+  and every attendee marked. Attendees rate the programme; each staff member has a training history with total hours.
+  New `TRAINING_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN.
+- Added Discipline & Grievances (`discipline` package, migration V34). Disciplinary cases: HR issues a query with a reply
+  deadline, the staff member replies in writing, HR may schedule a panel hearing, then records the outcome (no case,
+  warnings, suspension, demotion, dismissal). Staff may appeal within 14 days; HR upholds or overturns. A suspension marks
+  the staff member SUSPENDED until lifted or overturned; a dismissal that stands starts a termination exit in offboarding
+  when the case is closed. Hearing notes are visible to HR only. Grievances: staff raise them (optionally confidential, so
+  HR alerts do not name them) and can withdraw; HR reviews, then resolves or dismisses with a written response. New
+  `DISCIPLINE_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN.
+- Added Pensions & Benefits (`benefits` package, migration V35). Contributory pension: configurable staff and employer
+  rates (seeded at the statutory 8% and 10% of basic plus allowances), each staff member's PFA and RSA PIN (validated as
+  PEN plus 12 digits; staff can enter their own) or an exemption. Payroll now deducts the staff share as a payslip line and
+  records the employer share on the payslip, via a new `PayslipContributor` hook so payroll does not depend on benefits.
+  Benefit plans (health and life insurance, housing, transport) with staff and employer monthly costs; enrolled staff have
+  the staff share deducted for every month they are covered. A monthly pension remittance report groups contributions by
+  PFA. A gratuity calculator (months of basic per completed year of service, after a minimum number of years) helps with
+  final settlements. Staff see their pension details, contributions to date, benefits and gratuity estimate. New
+  `BENEFITS_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and SYSTEM_ADMIN.
+- The HR staff profile now has tabs alongside the overview: Training (attended programmes, hours, certificates),
+  Conduct (disciplinary cases and outcomes; grievances stay out, as they may be confidential), Pension & Benefits (PFA
+  and RSA PIN, contributions to date, gratuity estimate, plan cover; new `GET /api/benefits/staff/{id}`) and Documents
+  (with download). Each tab shows only for users with the matching permission.
+- Dashboard "Waiting for you" panel (`GET /api/dashboard/actions`), shown above every dashboard. Personal to-dos:
+  queries to answer and upcoming hearings, training to rate or starting within 14 days, documents expired or expiring
+  within 60 days, own appraisal to complete or comment on, leave handovers to accept. Review queues: leave requests
+  and appraisals awaiting the user, plus training requests, query responses, appeals, grievances and exits for users
+  with the matching permission. Overdue items come first; one failing module does not hide the rest.
+- Email copies of in-app notifications over SMTP, sent after the transaction commits and on a background thread.
+  Off by default (`app.mail.enabled=false`); see `application.properties` for the `app.mail.*` settings. Staff who
+  turn notifications off get no emails either.
+- Redesigned sign-in page: honest product copy instead of decorative portal cards and unverified security claims,
+  "username or email" sign-in, field validation, Caps Lock warning, distinct messages for wrong details, an
+  unreachable server and rate limiting, password-manager friendly fields, and a link to current vacancies.
+- Self-service password reset by email (`/forgot-password`, `/reset-password`; `POST /api/auth/password-reset/request`
+  and `/confirm`, `GET /api/auth/password-reset/available`). Offered only when email is configured; otherwise the
+  sign-in page points to the HR or ICT help desk. Replies never reveal whether an account exists. Links expire after
+  30 minutes, work once, and a new one is sent at most every 2 minutes per account. Only a SHA-256 hash of the token
+  is stored (V36, `password_reset_tokens`), the token is removed from the address bar on arrival, a reset signs the
+  account out on every device, and the owner is told the password was changed.
+- Sign-in protection: an account locks for 15 minutes after 5 wrong passwords in a row (V37 adds
+  `users.failed_login_count` and `locked_until`); the owner is notified, and a password reset or re-enabling the
+  account lifts the lock. Each client address is also limited to 20 sign-in attempts per 5 minutes and a few reset
+  requests per 15 minutes (HTTP 429 with `Retry-After`). Disabled and unknown accounts now get the same "invalid
+  credentials" reply as a wrong password instead of a server error. Limits are set with `app.security.*`.
+- Profile change requests (`profilechange` package, migration V38). Staff ask HR to change their bank details, legal
+  name, date of birth, gender, nationality, NIN or TIN, with a reason; values are checked (account number 6-20 digits,
+  NIN 11 digits, plausible birth date) and only one request per kind can be open. HR (STAFF_WRITE plus HR step-up) sees
+  the record and the requested values side by side at `/profile-changes` and approves or rejects with a comment;
+  approval updates the record and keeps the old values. Nobody can review a change to their own record. Staff are
+  notified of the decision, with a fraud warning for bank changes, and HR sees open requests on the dashboard.
+  `PATCH /api/staff/me` still lets staff edit phone, address and emergency contact, and set date of birth, gender and
+  nationality once; changing those afterwards needs a request.
+- Probation & retirement (`tenure` package, migration V39 adds `staff_profiles.probation_end_date`, `confirmed_on`
+  and a `tenure_events` history). Retirement dates are worked out as the earlier of age 65 (70 for professors) or 35
+  years of service; contract and adjunct staff have none. HR (`/tenure`, STAFF_READ plus step-up) sees probations,
+  contract ends and retirements due within a chosen period, soonest and overdue first, with whether an exit case is
+  already open. With STAFF_WRITE, HR confirms appointments, extends probation (with a reason) and renews contracts;
+  each decision is recorded and the staff member notified, and nobody can decide on their own record. Probation is
+  estimated from the hire date for recent hires with none recorded. A daily job (07:00) tells staff 12 months before
+  retirement and 90 days before a contract ends, once per date, and sends HR one summary; the dashboard shows the
+  counts. Staff see their own dates on My Profile; the HR staff page has an Appointment & Retirement tab. Rules are set
+  with `app.tenure.*`; `app.scheduling.enabled=false` turns daily jobs off.
+- Staff establishment (`establishment` package, migration V40 adds `establishment_posts` and
+  `job_vacancies.establishment_post_id`). HR records how many posts of each rank each unit is approved to have
+  (`/establishment`, STAFF_READ plus step-up to view, STAFF_WRITE to change). Active staff whose unit and designation
+  match a post fill it (case and spacing ignored). The page shows approved, filled, being recruited and free posts per
+  unit and per post, flags posts with more staff than approved, and lists staff in units with an establishment whose
+  rank has no approved post. A vacancy can be raised against a post (same unit and category): publishing it, or raising
+  its positions while open, is refused unless enough posts are free after active staff and other open vacancies, and
+  hiring into a full post is refused. The hire then takes the post's designation. Vacancies without a post work as
+  before. The HR dashboard counts posts over establishment. A post used by a vacancy keeps its unit and rank and cannot
+  be removed; set its approved number to 0 instead.
+- Staff loans & deductions (`loans` package, migration V41 adds `staff_loans`, `loan_repayments`,
+  `standing_deductions` and `payslip_lines.reference`). Staff ask for a salary advance or a cooperative, car, housing
+  or personal loan at `/my-loans`, see what they can still borrow, and follow each loan's balance and repayments.
+  Limits, set with `app.loans.*`: all repayments and standing deductions together may take at most a third of monthly
+  basic pay; an advance is at most one month's basic repaid within 3 months, one at a time; other loans at most 12
+  months' basic over at most 60 months. Staff need a salary scale for their grade and step, and can have one request
+  open at a time. Finance (`/loans`, PAYROLL_MANAGE) approves with the first deduction month and any interest, or
+  declines with a reason; nobody decides on their own loan, and the staff member is notified either way. Installments
+  are deducted on payslips through the existing payslip contributor hook, and recorded as repayments only when the
+  payroll run is finalized (a `PayrollRunFinalizedEvent` in the same transaction), so recalculating a draft changes
+  nothing; the last installment is capped at the balance and a repaid loan closes itself. Finance can record direct
+  payments such as early payoff, and add or stop fixed monthly deductions (cooperative savings, union dues). The
+  dashboard counts loan requests waiting for a decision.
+- Disabled accounts are now locked out at once: the JWT filter re-checks that the user is enabled (and not locked or
+  expired) on every request, so an access token issued before the account was disabled stops working instead of lasting
+  until it expires, and a token whose user was deleted gets a 401 instead of an error. Refreshing a token is refused for a
+  disabled account.
+- University branding (`branding` package, migration V42). System administrators set the university's name, short name,
+  motto, colour, address, HR contact email and website, and upload a logo (PNG, JPEG or WebP up to 512 KB; SVG is refused
+  because it can carry script) under Administration › Branding. `GET /api/branding` and the logo are public so the sign-in
+  page can use them. The whole app is drawn in the chosen colour; the logo or the university's initials appear on the
+  sign-in pages, in the sidebar and as the browser-tab icon; email subjects and bodies use the short name.
+- A more consistent, professional interface:
+  - A new app shell: a neutral sidebar grouped into folding sections (open/closed is remembered, and the current page's
+    section always opens), a white top bar with a breadcrumb, a working "Go to page" search (Ctrl+K), and an account menu
+    with profile, account & security and sign out. The decorative search box and date pill are gone. HR portal mode is
+    shown by a "HR portal" badge and an Exit button.
+  - Every page starts with the same header (title, a line explaining the page, its main actions) and names the browser
+    tab, e.g. "Staff loans · UI". Unknown addresses show a "page not found" page instead of silently going to the dashboard.
+  - Dashboards greet by time of day with the date and role; the emoji, the "System Administrator Portal" label shown to
+    every role, raw permission codes and the rainbow tiles are gone. Portal banners and HR verification screens use the
+    university colour instead of fixed gradients.
+  - Browser confirm() pop-ups are replaced by an in-app confirmation dialog that says what will happen; full-page spinners
+    by skeleton placeholders; plain "nothing here" lines by empty states that say what the list is for.
+- Official letters (`letters` package, migration V43, PDFBox 3.0.3). HR keeps letter templates with `{{placeholders}}`
+  filled from the staff record (name, staff number, post, department, grade, key dates, purpose); six are seeded:
+  introduction, certificate of service, employment confirmation, confirmation of appointment, promotion and appointment.
+  HR fills a template for a staff member, edits the wording (a letter cannot be issued while a placeholder is unfilled),
+  names the signatory and issues it. Each letter gets a reference number (e.g. UI/HR/2026/00001), a 12-character
+  verification code and a frozen copy of its text, and downloads as an A4 PDF on the university letterhead (logo, name,
+  motto, address and colour from Branding) with the verification link in the footer. Staff ask for self-service letters
+  (introduction, certificate of service, employment confirmation) with a purpose and addressee, can withdraw a waiting
+  request, and download their letters from My letters; they are notified when a letter is issued, declined or withdrawn.
+  HR can withdraw a letter issued in error with a reason. The public page `/verify/{code}` (`GET /api/letters/verify/{code}`,
+  no sign-in) tells anyone holding a letter whether it is genuine, withdrawn or unknown. New `LETTER_MANAGE` permission for
+  HR_ADMIN and SYSTEM_ADMIN, behind HR verification; waiting requests appear in the dashboard's "Waiting for you" panel.
+- Announcements (`announcements` package, migration V44). HR writes notices (general, circular, event, closure, urgent)
+  for all staff, or narrowed to academic or non-academic staff and to chosen units (a unit includes every unit under it).
+  An announcement can be saved as a draft, published (everyone it is for is notified), pinned to the top, given an end
+  date, edited without notifying again, and withdrawn. It can ask staff to confirm they have read it; those still to
+  confirm see it in "Waiting for you". Staff read announcements on the new Announcements page (opening it marks them read)
+  and the latest three on their dashboard. HR sees, for each announcement, who among current staff has read and confirmed
+  it. New `ANNOUNCEMENT_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Staff ID cards (`idcards` package, migration V45). HR keeps a passport photo per staff member (uploads are checked,
+  cropped to 3:4 and saved as JPEG) and issues cards with a number (e.g. UI/ID/2026/00001), an expiry date (suggested:
+  five years, or the end of a fixed-term contract) and a verification code. A card downloads as a two-page PDF at bank-card
+  size: the front has the logo, name, photo, post, unit, staff number and expiry; the back has return details, a signature
+  line and a QR code. Scanning it opens the public page `/card/{code}` (no sign-in), which says whether the card is valid,
+  expired, lost, cancelled or replaced and, for a valid card only, shows its photo. Issuing a new card marks the old one
+  replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
+  (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
+  "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Overtime claims (`overtime` package, migration V52). Non-academic staff claim extra hours already worked (within 90
+  days) by start and end time (overnight shifts allowed) or hours, with the work done; Saturdays and Sundays count as
+  weekend work and staff can mark a public holiday. Claims for one month may not go over the monthly limit HR sets.
+  The head of the claimant's unit (found as for leave; payroll staff when no unit above has a head) approves, or rejects
+  with a reason, and sees waiting claims in "Waiting for you"; staff can withdraw a claim until it is decided. HR
+  (`PAYROLL_MANAGE`, behind HR verification) sets the weekday, weekend and public holiday rates as multiples of the hourly
+  basic pay (the monthly basic payroll works out from the grade and step, divided by the standard monthly hours, 176 by
+  default) and sees all claims and monthly totals by unit. Approved claims are paid in the next payroll run as
+  "Overtime" earnings lines on the payslip and are marked paid, with the run and payslip, when the run is finalized;
+  finalizing a run that would pay a claim already paid in another run is refused, so a claim is never paid twice. Staff
+  see their claims, status and the payslip each one was paid in on My overtime.
+
+## Sprint 4
+- Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
+  contracts ending soon) behind `REPORT_READ`; an audit log of every state-changing API call (actor, path, result, no request
+  bodies) behind `AUDIT_READ` for AUDITOR and SYSTEM_ADMIN; and per-staff document files with expiry tracking behind
+  `DOCUMENT_MANAGE`, downloadable by the owner or HR through an authenticated endpoint.
+- Added the Attendance & Timekeeping module (`attendance` package, migration V30): clock in/out (late flag against a
+  configurable start time, `app.attendance.work-start`, in `app.attendance.zone`), HR manual corrections, and a monthly
+  report for non-academic staff that counts present, late, approved-leave and absent weekdays. New `ATTENDANCE_MANAGE`
+  permission for HR_ADMIN and SYSTEM_ADMIN.
+- Added the Payroll module (`payroll` package, migration V29): salary scales by grade level and step,
+  configurable allowances and deductions (fixed or percent of basic), monthly payroll runs (draft, recalculable,
+  then finalized), and payslips. New `PAYROLL_MANAGE` permission for FINANCE_OFFICER and SYSTEM_ADMIN; staff see
+  only their own finalized payslips.
+- Added the Recruitment & Onboarding module (`recruitment` package, migration V28): vacancies, a public
+  careers page and apply endpoint, application pipeline (shortlist, interview, offer, hire), hire-to-staff
+  conversion (creates the user and staff profile), and onboarding checklists. New `RECRUITMENT_MANAGE`
+  permission for HR_ADMIN and SYSTEM_ADMIN.
+
 ## Sprint 3
 - Added the Staff Profile & Records module (`staff` package): staff profiles, academic
   qualifications, employment history, bank details, contract status

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardHome } from './DashboardHome';
@@ -7,14 +8,17 @@ vi.mock('../../app/AuthContext', () => ({
   useAuth: vi.fn(),
 }));
 
+vi.mock('./PendingActionsCard', () => ({
+  PendingActionsCard: () => <div>Waiting for you</div>,
+}));
 vi.mock('./AdminDashboardHome', () => ({
-  AdminDashboardHome: () => <div>Admin Dashboard</div>,
+  AdminDashboardHome: ({ top }: { top?: ReactNode }) => <div>{top}Admin Dashboard</div>,
 }));
 vi.mock('./AcademicStaffDashboard', () => ({
-  AcademicStaffDashboard: () => <div>Academic Dashboard</div>,
+  AcademicStaffDashboard: ({ top }: { top?: ReactNode }) => <div>{top}Academic Dashboard</div>,
 }));
 vi.mock('./NonAcademicStaffDashboard', () => ({
-  NonAcademicStaffDashboard: () => <div>Non-Academic Dashboard</div>,
+  NonAcademicStaffDashboard: ({ top }: { top?: ReactNode }) => <div>{top}Non-Academic Dashboard</div>,
 }));
 
 const mockedUseAuth = vi.mocked(useAuth);
@@ -55,6 +59,7 @@ describe('DashboardHome', () => {
     render(<DashboardHome />);
 
     expect(screen.getByText('Admin Dashboard')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for you')).toBeInTheDocument();
   });
 
   it('renders the academic dashboard for an ACADEMIC_STAFF user with no management permissions', () => {
@@ -73,6 +78,7 @@ describe('DashboardHome', () => {
     mockedUseAuth.mockReturnValue(
       authValue({
         user: { id: 3, username: 'psupport', email: 'p@x.com', firstName: 'Pat', lastName: 'Support', roles: ['NON_ACADEMIC_STAFF'], permissions: [], totpEnabled: false, hrStepUpExpiresAt: null },
+        hasRole: (r: string) => r === 'NON_ACADEMIC_STAFF',
       }),
     );
 

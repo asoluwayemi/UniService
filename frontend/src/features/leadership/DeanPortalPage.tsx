@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -41,6 +42,7 @@ interface DeanLeaveItem {
 }
 
 export function DeanPortalPage() {
+  usePageTitle('Dean portal');
   const { user } = useAuth();
   const navigate = useNavigate();
   const [tabIndex, setTabIndex] = useState(0);
@@ -102,9 +104,9 @@ export function DeanPortalPage() {
         sx={{
           p: 3.5,
           borderRadius: '16px',
-          background: 'linear-gradient(135deg, #17103a 0%, #312e81 100%)',
-          color: '#ffffff',
-          boxShadow: '0 8px 30px rgba(23, 16, 58, 0.25)',
+          bgcolor: 'background.paper',
+          border: '1px solid',
+          borderColor: 'divider',
         }}
       >
         <Stack direction="row" spacing={2.5} alignItems="center">
@@ -112,18 +114,16 @@ export function DeanPortalPage() {
             sx={{
               width: 58,
               height: 58,
-              bgcolor: '#7c3aed',
-              boxShadow: '0 4px 14px rgba(124, 58, 237, 0.5)',
-              border: '2px solid rgba(255,255,255,0.2)',
+              bgcolor: 'primary.main',
             }}
           >
             <SchoolIcon sx={{ fontSize: 32 }} />
           </Avatar>
           <Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>
+            <Typography variant="h4" component="h1" sx={{ mb: 0.5 }}>
               Dean Portal · {facultyName}
             </Typography>
-            <Typography variant="body1" sx={{ color: '#c7d2fe' }}>
+            <Typography variant="body1" color="text.secondary">
               Faculty Leadership: Management of departmental requests, HoD appointments & faculty staff
             </Typography>
           </Box>
@@ -132,7 +132,7 @@ export function DeanPortalPage() {
 
       {/* Dean Top Stat Cards */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2.5 }}>
-        <Card sx={{ borderTop: '4px solid #8b5cf6' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
@@ -151,7 +151,7 @@ export function DeanPortalPage() {
           </CardContent>
         </Card>
 
-        <Card sx={{ borderTop: '4px solid #0284c7' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
@@ -170,7 +170,7 @@ export function DeanPortalPage() {
           </CardContent>
         </Card>
 
-        <Card sx={{ borderTop: '4px solid #10b981' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
@@ -189,7 +189,7 @@ export function DeanPortalPage() {
           </CardContent>
         </Card>
 
-        <Card sx={{ borderTop: '4px solid #f59e0b' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>

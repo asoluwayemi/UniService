@@ -69,6 +69,11 @@ public class RefreshTokenService {
         existing.setRevoked(true);
         repository.save(existing);
 
+        // A disabled account (e.g. a completed exit) must not be able to mint new access tokens.
+        if (!existing.getUser().isEnabled()) {
+            throw new BadCredentialsException("Account is disabled");
+        }
+
         return create(existing.getUser());
     }
 }

@@ -1,5 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../features/auth/pages/LoginPage';
+import { ProfileChangesPage } from '../features/profilechange/ProfileChangesPage';
+import { TenurePage } from '../features/tenure/TenurePage';
+import { EstablishmentPage } from '../features/establishment/EstablishmentPage';
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { DashboardLayout } from '../features/dashboard/DashboardLayout';
 import { DashboardHome } from '../features/dashboard/DashboardHome';
 import { ChangePasswordPage } from '../features/account/ChangePasswordPage';
@@ -19,12 +24,49 @@ import { HrStepUpPage } from '../features/hr/HrStepUpPage';
 import { HrPortalHome } from '../features/hr/HrPortalHome';
 import { LeaveRequestsPage } from '../features/leave/LeaveRequestsPage';
 import { CareerProgressionPage } from '../features/promotion/CareerProgressionPage';
+import { PromotionReviewPage } from '../features/promotion/PromotionReviewPage';
+import { PromotionApplicationDetailPage } from '../features/promotion/PromotionApplicationDetailPage';
+import { DeveloperPage } from '../features/devops/DeveloperPage';
+import { RecruitmentPage } from '../features/recruitment/RecruitmentPage';
+import { CareersPage } from '../features/recruitment/CareersPage';
+import { MyOnboardingPage } from '../features/recruitment/MyOnboardingPage';
+import { PayrollPage } from '../features/payroll/PayrollPage';
+import { MyPayslipsPage } from '../features/payroll/MyPayslipsPage';
+import { MyLoansPage } from '../features/loans/MyLoansPage';
+import { LoansPage } from '../features/loans/LoansPage';
+import { MyOvertimePage } from '../features/overtime/MyOvertimePage';
+import { OvertimeApprovalsPage } from '../features/overtime/OvertimeApprovalsPage';
+import { OvertimePage } from '../features/overtime/OvertimePage';
+import { MyLettersPage } from '../features/letters/MyLettersPage';
+import { LettersPage } from '../features/letters/LettersPage';
+import { VerifyLetterPage } from '../features/letters/VerifyLetterPage';
+import { AnnouncementsPage } from '../features/announcements/AnnouncementsPage';
+import { ManageAnnouncementsPage } from '../features/announcements/ManageAnnouncementsPage';
+import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
+import { IdCardsPage } from '../features/idcards/IdCardsPage';
+import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
+import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
+import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
+import { ReportsPage } from '../features/reports/ReportsPage';
+import { AuditLogPage } from '../features/audit/AuditLogPage';
+import { MyDocumentsPage } from '../features/documents/MyDocumentsPage';
+import { StaffDocumentsPage } from '../features/documents/StaffDocumentsPage';
+import { MyExitPage } from '../features/separation/MyExitPage';
+import { OffboardingPage } from '../features/separation/OffboardingPage';
+import { MyTrainingPage } from '../features/training/MyTrainingPage';
+import { TrainingPage } from '../features/training/TrainingPage';
+import { MyCasesPage } from '../features/discipline/MyCasesPage';
+import { DisciplinePage } from '../features/discipline/DisciplinePage';
+import { MyBenefitsPage } from '../features/benefits/MyBenefitsPage';
+import { BenefitsPage } from '../features/benefits/BenefitsPage';
 
 import { DeanPortalPage } from '../features/leadership/DeanPortalPage';
 import { HodPortalPage } from '../features/leadership/HodPortalPage';
 import { HouPortalPage } from '../features/leadership/HouPortalPage';
 import { AcademicPortalPage } from '../features/academic/AcademicPortalPage';
 
+import { BrandingSettingsPage } from '../features/settings/BrandingSettingsPage';
+import { NotFoundPage } from '../features/dashboard/NotFoundPage';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { RequireHrStepUp } from '../components/RequireHrStepUp';
 
@@ -32,6 +74,13 @@ export function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/careers" element={<CareersPage />} />
+      <Route path="/verify" element={<VerifyLetterPage />} />
+      <Route path="/verify/:code" element={<VerifyLetterPage />} />
+      <Route path="/card" element={<VerifyCardPage />} />
+      <Route path="/card/:code" element={<VerifyCardPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route
         element={
@@ -46,7 +95,208 @@ export function AppRouter() {
         <Route path="/staff/me" element={<MyProfilePage />} />
         <Route path="/academic-portal" element={<AcademicPortalPage />} />
         <Route path="/leave" element={<LeaveRequestsPage />} />
+        <Route path="/my-onboarding" element={<MyOnboardingPage />} />
+        <Route path="/my-payslips" element={<MyPayslipsPage />} />
+        <Route path="/my-loans" element={<MyLoansPage />} />
+        <Route path="/my-overtime" element={<MyOvertimePage />} />
+        <Route path="/overtime/approvals" element={<OvertimeApprovalsPage />} />
+        <Route path="/my-letters" element={<MyLettersPage />} />
+        <Route path="/my-id-card" element={<MyIdCardPage />} />
+        <Route path="/announcements" element={<AnnouncementsPage />} />
+        <Route path="/attendance" element={<MyAttendancePage />} />
+        <Route path="/my-documents" element={<MyDocumentsPage />} />
+        <Route path="/my-exit" element={<MyExitPage />} />
+        <Route path="/my-training" element={<MyTrainingPage />} />
+        <Route path="/my-cases" element={<MyCasesPage />} />
+        <Route path="/my-benefits" element={<MyBenefitsPage />} />
+        <Route
+          path="/benefits"
+          element={
+            <ProtectedRoute requiredPermission="BENEFITS_MANAGE">
+              <BenefitsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/discipline"
+          element={
+            <ProtectedRoute requiredPermission="DISCIPLINE_MANAGE">
+              <RequireHrStepUp>
+                <DisciplinePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/training"
+          element={
+            <ProtectedRoute requiredPermission="TRAINING_MANAGE">
+              <RequireHrStepUp>
+                <TrainingPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/offboarding"
+          element={
+            <ProtectedRoute requiredPermission="SEPARATION_MANAGE">
+              <RequireHrStepUp>
+                <OffboardingPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports"
+          element={
+            <ProtectedRoute requiredPermission="REPORT_READ">
+              <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/audit"
+          element={
+            <ProtectedRoute requiredPermission="AUDIT_READ">
+              <AuditLogPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/establishment"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_READ">
+              <RequireHrStepUp>
+                <EstablishmentPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tenure"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_READ">
+              <RequireHrStepUp>
+                <TenurePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile-changes"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_WRITE">
+              <RequireHrStepUp>
+                <ProfileChangesPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/staff-documents"
+          element={
+            <ProtectedRoute requiredPermission="DOCUMENT_MANAGE">
+              <RequireHrStepUp>
+                <StaffDocumentsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/attendance/report"
+          element={
+            <ProtectedRoute requiredPermission="ATTENDANCE_MANAGE">
+              <RequireHrStepUp>
+                <AttendanceReportPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/letters"
+          element={
+            <ProtectedRoute requiredPermission="LETTER_MANAGE">
+              <RequireHrStepUp>
+                <LettersPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/announcements/manage"
+          element={
+            <ProtectedRoute requiredPermission="ANNOUNCEMENT_MANAGE">
+              <RequireHrStepUp>
+                <ManageAnnouncementsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/id-cards"
+          element={
+            <ProtectedRoute requiredPermission="ID_CARD_MANAGE">
+              <RequireHrStepUp>
+                <IdCardsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/loans"
+          element={
+            <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
+              <LoansPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/overtime"
+          element={
+            <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
+              <RequireHrStepUp>
+                <OvertimePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/payroll"
+          element={
+            <ProtectedRoute requiredPermission="PAYROLL_MANAGE">
+              <PayrollPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/recruitment"
+          element={
+            <ProtectedRoute requiredPermission="RECRUITMENT_MANAGE">
+              <RequireHrStepUp>
+                <RecruitmentPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
         <Route path="/career" element={<CareerProgressionPage />} />
+        <Route path="/promotions/:id" element={<PromotionApplicationDetailPage />} />
+        <Route
+          path="/promotions/review"
+          element={
+            <ProtectedRoute requiredPermission="PROMOTION_MANAGE">
+              <PromotionReviewPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/developer"
+          element={
+            <ProtectedRoute requiredPermission="DEPLOYMENT_TRIGGER">
+              <DeveloperPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Academic Leadership Portals */}
         <Route path="/dean" element={<DeanPortalPage />} />
@@ -148,9 +398,16 @@ export function AppRouter() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/settings/branding"
+          element={
+            <ProtectedRoute requiredRole="SYSTEM_ADMIN">
+              <BrandingSettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
-
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

@@ -15,4 +15,8 @@ public interface StaffProfileRepository extends JpaRepository<StaffProfile, Long
     boolean existsByUser(User user);
 
     Optional<StaffProfile> findByStaffNumber(String staffNumber);
+
+    java.util.List<StaffProfile> findByEmploymentStatusNot(com.uniservice.staff.entity.EmploymentStatus status);
+
+    java.util.List<StaffProfile> findByCategoryAndEmploymentStatusIn(com.uniservice.staff.entity.StaffCategory category, java.util.Collection<com.uniservice.staff.entity.EmploymentStatus> statuses);
 }

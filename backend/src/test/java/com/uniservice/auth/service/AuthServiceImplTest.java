@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 
 import java.time.Instant;
 import java.util.NoSuchElementException;
@@ -28,12 +29,13 @@ class AuthServiceImplTest {
     @Mock private UserRepository userRepository;
     @Mock private JwtService jwtService;
     @Mock private RefreshTokenService refreshTokenService;
+    @Mock private LoginAttemptService loginAttempts;
 
     private AuthServiceImpl authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthServiceImpl(authenticationManager, userRepository, jwtService, refreshTokenService);
+        authService = new AuthServiceImpl(authenticationManager, userRepository, jwtService, refreshTokenService, loginAttempts);
     }
 
     @Test
@@ -64,6 +66,7 @@ class AuthServiceImplTest {
 
         verify(authenticationManager).authenticate(any());
         verify(refreshTokenService).revokeAll(user);
+        verify(loginAttempts).recordSuccess(user);
     }
 
     @Test
@@ -90,5 +93,53 @@ class AuthServiceImplTest {
 
         assertThatThrownBy(() -> authService.login(request))
                 .isInstanceOf(NoSuchElementException.class);
+    }
+
+    @Test
+    void login_countsAFailure_forAKnownEnabledAccount_andRepliesWithTheGenericMessage() {
+        LoginRequest request = new LoginRequest();
+        request.setUsername("jdoe");
+        request.setPassword("wrong");
+        User user = new User();
+        user.setUsername("jdoe");
+        user.setEnabled(true);
+        when(userRepository.findByUsernameOrEmail("jdoe", "jdoe")).thenReturn(Optional.of(user));
+        when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("Bad credentials"));
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(BadCredentialsException.class).hasMessage("Invalid credentials");
+
+        verify(loginAttempts).checkNotLocked(user);
+        verify(loginAttempts).recordFailure(user);
+        verify(loginAttempts, never()).recordSuccess(any());
+    }
+
+    @Test
+    void login_isRefusedWithoutCheckingThePassword_whileTheAccountIsLocked() {
+        LoginRequest request = new LoginRequest();
+        request.setUsername("jdoe");
+        request.setPassword("password123");
+        User user = new User();
+        when(userRepository.findByUsernameOrEmail("jdoe", "jdoe")).thenReturn(Optional.of(user));
+        doThrow(new AccountLockedException("locked")).when(loginAttempts).checkNotLocked(user);
+
+        assertThatThrownBy(() -> authService.login(request)).isInstanceOf(AccountLockedException.class);
+
+        verifyNoInteractions(authenticationManager, refreshTokenService);
+    }
+
+    @Test
+    void login_givesADisabledAccountTheSameReply_andDoesNotCountIt() {
+        LoginRequest request = new LoginRequest();
+        request.setUsername("gone");
+        request.setPassword("password123");
+        User user = new User();
+        user.setEnabled(false);
+        when(userRepository.findByUsernameOrEmail("gone", "gone")).thenReturn(Optional.of(user));
+        when(authenticationManager.authenticate(any())).thenThrow(new DisabledException("User is disabled"));
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(BadCredentialsException.class).hasMessage("Invalid credentials");
+        verify(loginAttempts, never()).recordFailure(any());
     }
 }

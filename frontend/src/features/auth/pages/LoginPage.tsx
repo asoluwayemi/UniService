@@ -1,316 +1,255 @@
-import { useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { alpha, lighten } from '@mui/material/styles';
 import {
-  Alert, Box, Button, Card, Chip, IconButton, InputAdornment, Stack, TextField,
-  Typography
+  Alert, Box, Button, CircularProgress, Divider, IconButton, InputAdornment, Link, Stack, TextField, Typography,
 } from '@mui/material';
-import SchoolIcon from '@mui/icons-material/School';
-import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
-import SecurityIcon from '@mui/icons-material/Security';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import EventAvailableIcon from '@mui/icons-material/EventAvailable';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import InsightsIcon from '@mui/icons-material/Insights';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import KeyboardCapslockIcon from '@mui/icons-material/KeyboardCapslock';
 
 import { useAuth } from '../../../app/AuthContext';
+import { httpClient } from '../../../app/httpClient';
+import { BrandLockup, authButtonSx, authFieldSx as fieldSx } from '../AuthCard';
+import { BrandMark as AppBrandMark } from '../../../components/BrandMark';
+import { useBranding, usePageTitle } from '../../../app/BrandingContext';
+import { shell } from '../../../theme';
+
+/** What people can do once signed in: informational only, nothing here is clickable. */
+const HIGHLIGHTS: { icon: ReactNode; title: string; text: string }[] = [
+  {
+    icon: <EventAvailableIcon />,
+    title: 'Your work life in one place',
+    text: 'Apply for leave, download payslips, track training and keep your documents up to date.',
+  },
+  {
+    icon: <BadgeOutlinedIcon />,
+    title: 'HR processes, start to finish',
+    text: 'Recruitment, appraisals, promotions, discipline, pensions and exits, with every step on record.',
+  },
+  {
+    icon: <InsightsIcon />,
+    title: 'Clear view for leaders',
+    text: 'Heads of units, deans and management see their staff, approvals and reports at a glance.',
+  },
+];
+
+/** Turns a failed login into a message the person can act on, without saying whether the account exists. */
+function loginErrorMessage(e: unknown): string {
+  const response = (e as { response?: { status?: number; data?: { message?: string } } }).response;
+  if (!response) return 'We could not reach the server. Check your connection and try again.';
+  if (response.status === 401 || response.status === 403 || response.status === 400) {
+    return 'That username or password is not right. Check them and try again.';
+  }
+  if (response.status === 429) {
+    // The server says how long to wait (account lockout or too many tries from this device).
+    return response.data?.message ?? 'Too many attempts. Wait a few minutes, then try again.';
+  }
+  return 'Something went wrong on our side. Please try again in a moment.';
+}
 
 export function LoginPage() {
   const { login } = useAuth();
+  const { branding } = useBranding();
+  usePageTitle('Sign in');
   const navigate = useNavigate();
   const location = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [selectedPortal, setSelectedPortal] = useState<string>('academic');
+  const [resetAvailable, setResetAvailable] = useState(false);
+
+  useEffect(() => {
+    httpClient
+      .get<{ available: boolean }>('/api/auth/password-reset/available')
+      .then((r) => setResetAvailable(r.data.available))
+      .catch(() => setResetAvailable(false));
+  }, []);
 
   const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/dashboard';
+  const usernameMissing = touched && username.trim() === '';
+  const passwordMissing = touched && password === '';
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    setTouched(true);
     setError(null);
+    if (username.trim() === '' || password === '') return;
     setSubmitting(true);
     try {
-      await login(username, password);
+      await login(username.trim(), password);
       navigate(from, { replace: true });
-    } catch {
-      setError('Invalid username or password.');
+    } catch (e) {
+      setError(loginErrorMessage(e));
     } finally {
       setSubmitting(false);
     }
   }
 
-  const portals = [
-    {
-      id: 'academic',
-      title: 'Academic & Faculty Portal',
-      subtitle: 'Faculty rosters, research grants & grade submissions',
-      gradient: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-      icon: <SchoolIcon sx={{ fontSize: 26, color: '#ffffff' }} />,
-    },
-    {
-      id: 'hr',
-      title: 'HR & Talent Operations',
-      subtitle: 'Staff onboarding, APER evaluations, & promotions',
-      gradient: 'linear-gradient(135deg, #10b981 0%, #0d9488 100%)',
-      icon: <PeopleAltIcon sx={{ fontSize: 26, color: '#ffffff' }} />,
-    },
-    {
-      id: 'leadership',
-      title: 'Executive Leadership & Deans',
-      subtitle: 'University-wide metrics, org chart & governance',
-      gradient: 'linear-gradient(135deg, #d946ef 0%, #e11d48 100%)',
-      icon: <WorkspacePremiumIcon sx={{ fontSize: 26, color: '#ffffff' }} />,
-    },
-    {
-      id: 'audit',
-      title: 'Audit & RBAC Security',
-      subtitle: 'Real-time compliance, permission matrices & logs',
-      gradient: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
-      icon: <SecurityIcon sx={{ fontSize: 26, color: '#ffffff' }} />,
-    },
-  ];
+  function trackCapsLock(event: KeyboardEvent) {
+    setCapsLock(event.getModifierState?.('CapsLock') ?? false);
+  }
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', bgcolor: '#0b0f19', color: '#ffffff', overflow: 'hidden' }}>
-      {/* LEFT HERO & COLOURFUL PORTALS PANEL (60% width desktop) */}
+    <Box sx={{ minHeight: '100vh', display: 'flex', bgcolor: '#f8fafc' }}>
+      {/* Brand panel (desktop only) */}
       <Box
         sx={{
-          flex: { xs: '0 0 100%', md: '0 0 58%', lg: '0 0 62%' },
+          flex: '1 1 55%',
           display: { xs: 'none', md: 'flex' },
           flexDirection: 'column',
-          justify: 'space-between',
-          p: { md: 5, lg: 7 },
-          position: 'relative',
-          background: 'radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.25) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(217, 70, 239, 0.2) 0%, transparent 45%), #090d16',
-          borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+          p: { md: 6, lg: 8 },
+          color: '#ffffff',
+          bgcolor: shell.sidebar,
+          backgroundImage: (t) =>
+            `radial-gradient(circle at 15% 20%, ${alpha(t.palette.primary.main, 0.35)} 0%, transparent 45%)`,
         }}
       >
-        {/* Brand Header */}
-        <Stack direction="row" alignItems="center" spacing={2}>
-          <Box
-            sx={{
-              width: 44,
-              height: 44,
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #6366f1 0%, #d946ef 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 8px 24px rgba(99, 102, 241, 0.4)',
-            }}
-          >
-            <SchoolIcon sx={{ color: '#fff', fontSize: 26 }} />
-          </Box>
+        <Stack direction="row" alignItems="center" spacing={1.5}>
+          <AppBrandMark size={44} onDark />
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.1 }}>
-              UniService
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#94a3b8', letterSpacing: 0.5, fontWeight: 500 }}>
-              ENTERPRISE UHCM PLATFORM
-            </Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }}>{branding.name}</Typography>
+            {branding.tagline && <Typography variant="body2" sx={{ color: '#94a3b8' }}>{branding.tagline}</Typography>}
           </Box>
-          <Chip
-            size="small"
-            icon={<VerifiedUserIcon sx={{ fontSize: '14px !important', color: '#10b981 !important' }} />}
-            label="SYSTEM OPERATIONAL"
-            sx={{
-              bgcolor: 'rgba(16, 185, 129, 0.12)',
-              color: '#34d399',
-              border: '1px solid rgba(16, 185, 129, 0.3)',
-              fontWeight: 600,
-              fontSize: '11px',
-              ml: 'auto !important',
-            }}
-          />
         </Stack>
 
-        {/* Hero Title & Intro */}
-        <Box sx={{ my: 'auto', py: 4 }}>
+        <Box sx={{ my: 'auto', py: 6, maxWidth: 560 }}>
           <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 800,
-              letterSpacing: -1,
-              lineHeight: 1.2,
-              mb: 2,
-              background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
+            component="h2"
+            sx={{ fontSize: { md: '2.3rem', lg: '2.7rem' }, fontWeight: 700, letterSpacing: -1, lineHeight: 1.15, mb: 2 }}
           >
-            Unified Higher Education Human Capital & Governance
+            Everything about working at the university,{' '}
+            <Box component="span" sx={{ color: (t) => lighten(t.palette.primary.main, 0.45) }}>
+              in one place.
+            </Box>
           </Typography>
-          <Typography variant="body1" sx={{ color: '#94a3b8', maxWidth: 620, mb: 4, fontSize: '1.05rem', lineHeight: 1.6 }}>
-            Select your functional portal below to explore university workforce operations, promotion workflows, leave allowances, and administrative analytics.
+          <Typography sx={{ color: '#a5b0c2', fontSize: '1.05rem', lineHeight: 1.65, mb: 5 }}>
+            One account for staff self-service, HR and management.
           </Typography>
 
-          {/* Colourful Portals Showcase */}
-          <Stack spacing={2}>
-            {portals.map((portal) => {
-              const isSelected = selectedPortal === portal.id;
-              return (
-                <Card
-                  key={portal.id}
-                  onClick={() => setSelectedPortal(portal.id)}
+          <Stack spacing={3}>
+            {HIGHLIGHTS.map((h) => (
+              <Stack key={h.title} direction="row" spacing={2} alignItems="flex-start">
+                <Box
                   sx={{
-                    cursor: 'pointer',
-                    p: 2.2,
-                    borderRadius: '16px',
-                    background: isSelected ? 'rgba(255, 255, 255, 0.07)' : 'rgba(255, 255, 255, 0.03)',
-                    backdropFilter: 'blur(12px)',
-                    border: isSelected ? '1px solid rgba(255, 255, 255, 0.3)' : '1px solid rgba(255, 255, 255, 0.07)',
-                    transition: 'all 0.3s ease',
-                    transform: isSelected ? 'translateX(8px)' : 'none',
-                    boxShadow: isSelected ? '0 12px 32px rgba(0,0,0,0.3)' : 'none',
-                    '&:hover': {
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      borderColor: 'rgba(255, 255, 255, 0.25)',
-                    },
+                    flex: '0 0 auto', width: 42, height: 42, borderRadius: '12px', display: 'grid', placeItems: 'center',
+                    bgcolor: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', color: (t) => lighten(t.palette.primary.main, 0.6),
                   }}
                 >
-                  <Stack direction="row" alignItems="center" spacing={2.5}>
-                    <Box
-                      sx={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: '12px',
-                        background: portal.gradient,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        boxShadow: '0 6px 16px rgba(0,0,0,0.25)',
-                      }}
-                    >
-                      {portal.icon}
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#ffffff', lineHeight: 1.2 }}>
-                        {portal.title}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8', fontSize: '0.85rem', mt: 0.3 }}>
-                        {portal.subtitle}
-                      </Typography>
-                    </Box>
-                    <ArrowForwardIcon sx={{ color: isSelected ? '#ffffff' : '#64748b', transition: 'transform 0.2s', transform: isSelected ? 'translateX(4px)' : 'none' }} />
-                  </Stack>
-                </Card>
-              );
-            })}
+                  {h.icon}
+                </Box>
+                <Box>
+                  <Typography sx={{ fontWeight: 700, mb: 0.3 }}>{h.title}</Typography>
+                  <Typography variant="body2" sx={{ color: '#94a3b8', lineHeight: 1.6 }}>{h.text}</Typography>
+                </Box>
+              </Stack>
+            ))}
           </Stack>
         </Box>
 
-        {/* Footer */}
         <Typography variant="caption" sx={{ color: '#64748b' }}>
-          © {new Date().getFullYear()} UniService Enterprise UHCM System. All rights reserved. Protected by 256-bit AES & Multi-Factor Authentication.
+          © {new Date().getFullYear()} {branding.name}
         </Typography>
       </Box>
 
-      {/* RIGHT AUTH CARD FORM PANEL (40% width desktop) */}
+      {/* Sign-in panel */}
       <Box
+        component="main"
         sx={{
-          flex: { xs: '1 1 100%', md: '0 0 42%', lg: '0 0 38%' },
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          p: { xs: 3, sm: 5, md: 6 },
-          bgcolor: '#ffffff',
-          color: '#0f172a',
+          flex: { xs: '1 1 100%', md: '1 1 45%' },
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          p: { xs: 2, sm: 4 },
         }}
       >
-        <Box sx={{ width: '100%', maxWidth: 420 }}>
-          {/* Mobile Header Logo */}
-          <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', spacing: 1.5, mb: 4 }}>
-            <Box
-              sx={{
-                width: 40,
-                height: 40,
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #6366f1 0%, #d946ef 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                mr: 1.5,
-              }}
-            >
-              <SchoolIcon sx={{ color: '#fff' }} />
-            </Box>
-            <Typography variant="h6" sx={{ fontWeight: 800 }}>
-              UniService
-            </Typography>
+        <Box
+          sx={{
+            width: '100%', maxWidth: 440, bgcolor: '#ffffff', borderRadius: '16px',
+            p: { xs: 3, sm: 5 }, border: '1px solid #e2e8f0', boxShadow: '0 24px 60px rgba(15, 23, 42, 0.08)',
+          }}
+        >
+          <Box sx={{ mb: 4, display: { xs: 'block', md: 'none' } }}>
+            <BrandLockup />
           </Box>
 
-          <Stack spacing={1} sx={{ mb: 4 }}>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#0f172a', letterSpacing: -0.5 }}>
-              Sign In
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.95rem' }}>
-              Access your institutional account and university portals.
-            </Typography>
-          </Stack>
+          <Typography component="h1" sx={{ fontSize: '1.75rem', fontWeight: 700, color: '#0f172a', letterSpacing: -0.5 }}>
+            Welcome back
+          </Typography>
+          <Typography sx={{ color: '#64748b', mt: 0.75, mb: 4 }}>
+            Sign in with your university username or email address.
+          </Typography>
 
           <Box component="form" onSubmit={handleSubmit} noValidate>
             <Stack spacing={2.5}>
-              {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
+              {error && <Alert severity="error" >{error}</Alert>}
 
               <TextField
-                label="Username"
+                label="Username or email"
+                name="username"
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
                 autoFocus
                 fullWidth
-                variant="outlined"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <PersonOutlineIcon sx={{ color: '#64748b' }} />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: '12px',
+                error={usernameMissing}
+                helperText={usernameMissing ? 'Enter your username or email address.' : undefined}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start"><PersonOutlineIcon sx={{ color: '#94a3b8' }} /></InputAdornment>
+                    ),
                   },
                 }}
+                sx={fieldSx}
               />
 
               <TextField
                 label="Password"
+                name="password"
+                autoComplete="current-password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={trackCapsLock}
+                onKeyUp={trackCapsLock}
+                onBlur={() => setCapsLock(false)}
                 required
                 fullWidth
-                variant="outlined"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LockOutlinedIcon sx={{ color: '#64748b' }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        aria-label="toggle visibility"
-                        onClick={() => setShowPassword(!showPassword)}
-                        edge="end"
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: '12px',
+                error={passwordMissing}
+                helperText={
+                  passwordMissing ? 'Enter your password.'
+                    : capsLock ? <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: '#b45309' }}><KeyboardCapslockIcon sx={{ fontSize: 16 }} />Caps Lock is on</Box>
+                      : undefined
+                }
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start"><LockOutlinedIcon sx={{ color: '#94a3b8' }} /></InputAdornment>
+                    ),
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          onClick={() => setShowPassword((v) => !v)}
+                          edge="end"
+                        >
+                          {showPassword ? <VisibilityOff /> : <Visibility />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
                   },
                 }}
+                sx={fieldSx}
               />
 
               <Button
@@ -319,34 +258,33 @@ export function LoginPage() {
                 size="large"
                 disabled={submitting}
                 fullWidth
-                sx={{
-                  py: 1.6,
-                  borderRadius: '12px',
-                  fontWeight: 700,
-                  fontSize: '1.05rem',
-                  textTransform: 'none',
-                  background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
-                  boxShadow: '0 8px 24px rgba(79, 70, 229, 0.35)',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    background: 'linear-gradient(135deg, #4338ca 0%, #6d28d9 100%)',
-                    boxShadow: '0 12px 28px rgba(79, 70, 229, 0.45)',
-                  },
-                }}
+                endIcon={submitting ? undefined : <ArrowForwardIcon />}
+                sx={authButtonSx}
               >
-                {submitting ? 'Signing in…' : 'Sign In'}
+                {submitting ? <><CircularProgress size={20} sx={{ color: '#fff', mr: 1.5 }} />Signing in…</> : 'Sign in'}
               </Button>
             </Stack>
           </Box>
 
-          {/* Security Notice */}
-          <Box sx={{ mt: 5, pt: 3, borderTop: '1px solid #e2e8f0', textAlign: 'center' }}>
-            <Typography variant="caption" sx={{ color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
-              <LockOutlinedIcon sx={{ fontSize: 14 }} /> Protected by JWT Authorization & TLS 1.3
+          {resetAvailable ? (
+            <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }}>
+              <Link component={RouterLink} to="/forgot-password" sx={{ fontWeight: 600 }}>Forgot your password?</Link>
             </Typography>
-          </Box>
+          ) : (
+            <Typography variant="body2" sx={{ color: '#64748b', mt: 3, textAlign: 'center' }}>
+              Forgot your password or locked out? Contact the HR or ICT help desk to reset it.
+            </Typography>
+          )}
+
+          <Divider sx={{ my: 3 }} />
+
+          <Typography variant="body2" sx={{ color: '#475569', textAlign: 'center' }}>
+            Looking for a job at the university?{' '}
+            <Link component={RouterLink} to="/careers" sx={{ fontWeight: 600 }}>See current vacancies</Link>
+          </Typography>
         </Box>
       </Box>
     </Box>
   );
 }
+

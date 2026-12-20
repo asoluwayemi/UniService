@@ -1,0 +1,212 @@
+package com.uniservice.separation;
+
+import com.uniservice.auth.entity.User;
+import com.uniservice.auth.repository.UserRepository;
+import com.uniservice.auth.service.RefreshTokenService;
+import com.uniservice.notification.service.NotificationService;
+import com.uniservice.separation.dto.SeparationDtos.*;
+import com.uniservice.separation.entity.*;
+import com.uniservice.separation.repository.ExitClearanceTaskRepository;
+import com.uniservice.separation.repository.SeparationRequestRepository;
+import com.uniservice.separation.service.SeparationService;
+import com.uniservice.staff.entity.EmploymentStatus;
+import com.uniservice.staff.entity.StaffProfile;
+import com.uniservice.staff.repository.StaffProfileRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class SeparationServiceTest {
+
+    @Mock private SeparationRequestRepository requests;
+    @Mock private ExitClearanceTaskRepository tasks;
+    @Mock private StaffProfileRepository staffProfiles;
+    @Mock private UserRepository users;
+    @Mock private RefreshTokenService refreshTokens;
+    @Mock private NotificationService notifications;
+
+    private SeparationService service;
+    private final LocalDate today = LocalDate.of(2027, 3, 1);
+    private User staffUser;
+    private User hr;
+    private StaffProfile profile;
+
+    @BeforeEach
+    void setUp() {
+        service = new SeparationService(requests, tasks, staffProfiles, users, refreshTokens, notifications,
+                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC));
+        staffUser = new User();
+        staffUser.setId(1L);
+        staffUser.setUsername("staff");
+        staffUser.setFirstName("Ada");
+        staffUser.setLastName("Obi");
+        staffUser.setEnabled(true);
+        hr = new User();
+        hr.setId(2L);
+        hr.setUsername("hr");
+        profile = StaffProfile.builder().user(staffUser).staffNumber("S-1").employmentStatus(EmploymentStatus.ACTIVE).build();
+        profile.setId(10L);
+        lenient().when(requests.save(any(SeparationRequest.class))).thenAnswer(i -> {
+            SeparationRequest r = i.getArgument(0);
+            if (r.getId() == null) r.setId(50L);
+            return r;
+        });
+        lenient().when(tasks.save(any(ExitClearanceTask.class))).thenAnswer(i -> i.getArgument(0));
+    }
+
+    private SeparationRequest request(SeparationStatus status) {
+        SeparationRequest r = SeparationRequest.builder().staffProfile(profile).separationType(SeparationType.RESIGNATION)
+                .lastWorkingDay(today.plusDays(30)).status(status).build();
+        r.setId(50L);
+        lenient().when(requests.findById(50L)).thenReturn(Optional.of(r));
+        return r;
+    }
+
+    @Test
+    void staffCanResignAndHrIsNotified() {
+        when(staffProfiles.findByUser(staffUser)).thenReturn(Optional.of(profile));
+        when(users.findByRoles_NameAndEnabledTrue("HR_ADMIN")).thenReturn(List.of(hr));
+
+        SeparationResponse r = service.submitMine(
+                new SubmitSeparationRequest(SeparationType.RESIGNATION, "Relocating", today.plusDays(30)), staffUser);
+
+        assertThat(r.status()).isEqualTo(SeparationStatus.SUBMITTED);
+        assertThat(r.initiatedByHr()).isFalse();
+        verify(notifications).notify(eq(hr), contains("resignation"), eq("/offboarding"));
+    }
+
+    @Test
+    void staffCannotSubmitTermination() {
+        assertThatThrownBy(() -> service.submitMine(
+                new SubmitSeparationRequest(SeparationType.TERMINATION, null, today.plusDays(1)), staffUser))
+                .isInstanceOf(IllegalArgumentException.class);
+        verifyNoInteractions(requests);
+    }
+
+    @Test
+    void staffCannotPickPastLastDayOrOpenASecondRequest() {
+        when(staffProfiles.findByUser(staffUser)).thenReturn(Optional.of(profile));
+        assertThatThrownBy(() -> service.submitMine(
+                new SubmitSeparationRequest(SeparationType.RESIGNATION, null, today.minusDays(1)), staffUser))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("past");
+
+        when(requests.existsByStaffProfileAndStatusIn(eq(profile), anyCollection())).thenReturn(true);
+        assertThatThrownBy(() -> service.submitMine(
+                new SubmitSeparationRequest(SeparationType.RESIGNATION, null, today.plusDays(5)), staffUser))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("already an open");
+    }
+
+    @Test
+    void approvalGeneratesClearanceChecklist() {
+        request(SeparationStatus.SUBMITTED);
+
+        SeparationResponse r = service.approve(50L, new ReviewRequest("ok"), hr);
+
+        assertThat(r.status()).isEqualTo(SeparationStatus.APPROVED);
+        verify(tasks, times(7)).save(any(ExitClearanceTask.class));
+        verify(notifications).notify(eq(staffUser), contains("approved"), eq("/my-exit"));
+    }
+
+    @Test
+    void cannotApproveTwiceOrRejectAfterApproval() {
+        request(SeparationStatus.APPROVED);
+        assertThatThrownBy(() -> service.approve(50L, new ReviewRequest(null), hr)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.reject(50L, new ReviewRequest(null), hr)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void hrInitiatedSeparationIsApprovedImmediatelyEvenWithPastDate() {
+        when(staffProfiles.findById(10L)).thenReturn(Optional.of(profile));
+
+        SeparationResponse r = service.initiate(10L,
+                new SubmitSeparationRequest(SeparationType.TERMINATION, "Misconduct", today.minusDays(2)), hr);
+
+        assertThat(r.status()).isEqualTo(SeparationStatus.APPROVED);
+        assertThat(r.initiatedByHr()).isTrue();
+        verify(tasks, times(7)).save(any(ExitClearanceTask.class));
+    }
+
+    @Test
+    void onlyOwnerCanWithdrawAndOnlyBeforeReview() {
+        SeparationRequest r = request(SeparationStatus.SUBMITTED);
+        assertThatThrownBy(() -> service.withdraw(50L, hr)).isInstanceOf(AccessDeniedException.class);
+
+        assertThat(service.withdraw(50L, staffUser).status()).isEqualTo(SeparationStatus.WITHDRAWN);
+
+        r.setStatus(SeparationStatus.APPROVED);
+        assertThatThrownBy(() -> service.withdraw(50L, staffUser)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void completionBlockedWhileClearancePending() {
+        SeparationRequest r = request(SeparationStatus.APPROVED);
+        when(tasks.countBySeparationRequestAndStatus(r, ClearanceStatus.PENDING)).thenReturn(2L);
+
+        assertThatThrownBy(() -> service.complete(50L, new CompleteSeparationRequest(null, null, null, true), hr))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("2 clearance");
+        assertThat(profile.getEmploymentStatus()).isEqualTo(EmploymentStatus.ACTIVE);
+    }
+
+    @Test
+    void completionSeparatesStaffDisablesLoginAndRevokesTokens() {
+        SeparationRequest r = request(SeparationStatus.APPROVED);
+        when(tasks.countBySeparationRequestAndStatus(r, ClearanceStatus.PENDING)).thenReturn(0L);
+
+        SeparationResponse res = service.complete(50L,
+                new CompleteSeparationRequest(new BigDecimal("250000.00"), "Gratuity", "Positive", true), hr);
+
+        assertThat(res.status()).isEqualTo(SeparationStatus.COMPLETED);
+        assertThat(res.settlementAmount()).isEqualByComparingTo("250000.00");
+        assertThat(profile.getEmploymentStatus()).isEqualTo(EmploymentStatus.SEPARATED);
+        assertThat(staffUser.isEnabled()).isFalse();
+        verify(refreshTokens).revokeAll(staffUser);
+    }
+
+    @Test
+    void completionCanKeepLoginEnabled() {
+        SeparationRequest r = request(SeparationStatus.APPROVED);
+        when(tasks.countBySeparationRequestAndStatus(r, ClearanceStatus.PENDING)).thenReturn(0L);
+
+        service.complete(50L, new CompleteSeparationRequest(null, null, null, false), hr);
+
+        assertThat(staffUser.isEnabled()).isTrue();
+        verifyNoInteractions(refreshTokens);
+        assertThat(profile.getEmploymentStatus()).isEqualTo(EmploymentStatus.SEPARATED);
+    }
+
+    @Test
+    void clearanceFrozenOutsideApprovedState() {
+        SeparationRequest r = request(SeparationStatus.COMPLETED);
+        ExitClearanceTask t = ExitClearanceTask.builder().separationRequest(r).title("x").department("HR").build();
+        when(tasks.findById(9L)).thenReturn(Optional.of(t));
+
+        assertThatThrownBy(() -> service.clear(9L, new ClearanceUpdateRequest(null), hr))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void alreadySeparatedStaffCannotStartAnotherExit() {
+        profile.setEmploymentStatus(EmploymentStatus.SEPARATED);
+        when(staffProfiles.findById(10L)).thenReturn(Optional.of(profile));
+
+        assertThatThrownBy(() -> service.initiate(10L,
+                new SubmitSeparationRequest(SeparationType.CONTRACT_END, null, today), hr))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("already separated");
+    }
+}

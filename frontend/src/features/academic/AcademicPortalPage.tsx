@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/BrandingContext';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -87,6 +88,7 @@ interface AcademicDataResponse {
 }
 
 export function AcademicPortalPage() {
+  usePageTitle('Academic staff portal');
   const { user } = useAuth();
   const navigate = useNavigate();
   const [tabIndex, setTabIndex] = useState(0);
@@ -273,9 +275,9 @@ export function AcademicPortalPage() {
         sx={{
           p: 3.5,
           borderRadius: '16px',
-          background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%)',
-          color: '#ffffff',
-          boxShadow: '0 8px 30px rgba(30, 27, 75, 0.3)',
+          bgcolor: 'background.paper',
+          border: '1px solid',
+          borderColor: 'divider',
         }}
       >
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ xs: 'flex-start', md: 'center' }} justifyContent="space-between">
@@ -284,22 +286,20 @@ export function AcademicPortalPage() {
               sx={{
                 width: 64,
                 height: 64,
-                bgcolor: '#6366f1',
-                boxShadow: '0 4px 16px rgba(99, 102, 241, 0.5)',
-                border: '3px solid rgba(255,255,255,0.2)',
+                bgcolor: 'primary.main',
               }}
             >
               <SchoolIcon sx={{ fontSize: 36 }} />
             </Avatar>
             <Box>
-              <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>
+              <Typography variant="h4" component="h1" sx={{ mb: 0.5 }}>
                 Academic Staff Portal
               </Typography>
-              <Typography variant="body1" sx={{ color: '#c7d2fe', fontWeight: 600 }}>
+              <Typography variant="body1" color="text.secondary">
                 {user?.firstName} {user?.lastName} · {designation}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#a5b4fc', fontWeight: 500 }}>
-                {orgUnitName} · University Academic & Research Ecosystem
+              <Typography variant="caption" color="text.secondary">
+                {orgUnitName}
               </Typography>
             </Box>
           </Stack>
@@ -309,14 +309,6 @@ export function AcademicPortalPage() {
               variant="contained"
               startIcon={<TrendingUpIcon />}
               onClick={() => navigate('/career')}
-              sx={{
-                bgcolor: '#6366f1',
-                color: '#fff',
-                fontWeight: 700,
-                borderRadius: '10px',
-                px: 2.5,
-                '&:hover': { bgcolor: '#4f46e5' },
-              }}
             >
               Promotion & APER
             </Button>
@@ -324,13 +316,6 @@ export function AcademicPortalPage() {
               variant="outlined"
               startIcon={<BeachAccessIcon />}
               onClick={() => navigate('/leave')}
-              sx={{
-                color: '#ffffff',
-                borderColor: 'rgba(255,255,255,0.3)',
-                fontWeight: 700,
-                borderRadius: '10px',
-                '&:hover': { borderColor: '#ffffff', bgcolor: 'rgba(255,255,255,0.1)' },
-              }}
             >
               Academic Leave
             </Button>
@@ -340,7 +325,7 @@ export function AcademicPortalPage() {
 
       {/* Top Academic Stat Cards */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2.5 }}>
-        <Card sx={{ borderTop: '4px solid #6366f1' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
@@ -359,7 +344,7 @@ export function AcademicPortalPage() {
           </CardContent>
         </Card>
 
-        <Card sx={{ borderTop: '4px solid #0284c7' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
@@ -378,7 +363,7 @@ export function AcademicPortalPage() {
           </CardContent>
         </Card>
 
-        <Card sx={{ borderTop: '4px solid #10b981' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
@@ -397,7 +382,7 @@ export function AcademicPortalPage() {
           </CardContent>
         </Card>
 
-        <Card sx={{ borderTop: '4px solid #f59e0b' }}>
+        <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>

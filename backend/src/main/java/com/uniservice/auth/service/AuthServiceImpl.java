@@ -16,18 +16,36 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final LoginAttemptService loginAttempts;
 
     @Override
     public LoginResult login(LoginRequest request) {
 
-        authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(
-                request.getUsername(),
-                request.getPassword()));
-
-        User user = userRepository
+        User known = userRepository
             .findByUsernameOrEmail(request.getUsername(), request.getUsername())
-            .orElseThrow();
+            .orElse(null);
+        if (known != null) {
+            loginAttempts.checkNotLocked(known);
+        }
+
+        try {
+            authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                    request.getUsername(),
+                    request.getPassword()));
+        } catch (BadCredentialsException | DisabledException | LockedException e) {
+            if (known != null && known.isEnabled()) {
+                loginAttempts.recordFailure(known); // throws once the account gets locked
+            }
+            // Same reply for a wrong password, an unknown account or a disabled one: nothing to learn from it.
+            throw new BadCredentialsException("Invalid credentials");
+        }
+
+        if (known == null) {
+            throw new java.util.NoSuchElementException("Account not found after authentication");
+        }
+        User user = known;
+        loginAttempts.recordSuccess(user);
 
         refreshTokenService.revokeAll(user);
         RefreshToken refreshToken = refreshTokenService.create(user);

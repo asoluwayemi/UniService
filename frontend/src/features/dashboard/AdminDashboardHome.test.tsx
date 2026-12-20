@@ -88,7 +88,7 @@ describe('AdminDashboardHome', () => {
     expect(await screen.findByText('Total Staff')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
     expect(await screen.findByText('1 academic · 1 non-academic')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Organization' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Organisation' })).toBeInTheDocument();
 
     const collegesCard = screen.getByText('Colleges').closest('button') as HTMLElement;
     expect(within(collegesCard).getByText('1')).toBeInTheDocument();
@@ -157,7 +157,7 @@ describe('AdminDashboardHome', () => {
     renderPage();
 
     expect(await screen.findByText('Total Staff')).toBeInTheDocument();
-    expect(screen.queryByText('Organization')).not.toBeInTheDocument();
+    expect(screen.queryByText('Organisation')).not.toBeInTheDocument();
     expect(screen.queryByText('Colleges')).not.toBeInTheDocument();
     expect(screen.queryByText('Pending Approvals')).not.toBeInTheDocument();
     expect(screen.queryByText('System Users')).not.toBeInTheDocument();
@@ -179,9 +179,9 @@ describe('AdminDashboardHome', () => {
 
     renderPage();
 
-    await screen.findByText('Welcome back, HR');
+    await screen.findByText('HR verification required');
     expect(screen.queryByText('Total Staff')).not.toBeInTheDocument();
-    expect(screen.queryByText('Organization')).not.toBeInTheDocument();
+    expect(screen.queryByText('Organisation')).not.toBeInTheDocument();
     expect(screen.queryByText('Staff Directory')).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { StaffDashboard } from './StaffDashboard';
 
-export function AcademicStaffDashboard() {
-  return <StaffDashboard audienceLabel="Academic Staff" />;
+export function AcademicStaffDashboard({ top }: { top?: ReactNode }) {
+  return <StaffDashboard audienceLabel="Academic Staff" top={top} />;
 }

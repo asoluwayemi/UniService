@@ -1,6 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Avatar, Box, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { Avatar, Box, Button, Card, CardActionArea, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { PageHeader } from '../../components/PageHeader';
+import { longDate, roleLabel, timeOfDayGreeting } from './greeting';
 import GroupsIcon from '@mui/icons-material/Groups';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import SchoolIcon from '@mui/icons-material/School';
@@ -13,12 +17,12 @@ import BadgeIcon from '@mui/icons-material/Badge';
 import BeachAccessIcon from '@mui/icons-material/BeachAccess';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import AssignmentIcon from '@mui/icons-material/Assignment';
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import LockIcon from '@mui/icons-material/LockOutlined';
 
 import { useAuth } from '../../app/AuthContext';
 import { httpClient } from '../../app/httpClient';
 import { RecentNotificationsCard } from './RecentNotificationsCard';
+import { AnnouncementsCard } from '../announcements/AnnouncementsCard';
 import type { StaffProfileSummary } from '../staff/types';
 import type { OrgUnit, ChangeRequest } from '../organization/types';
 import type { UserSummary } from '../auth/types';
@@ -29,8 +33,6 @@ interface QuickActionTile {
   subtitle: string;
   to: string;
   icon: ReactNode;
-  bgTint: string;
-  iconBg: string;
 }
 
 interface OrgUnitCounts {
@@ -40,7 +42,7 @@ interface OrgUnitCounts {
   unit: number;
 }
 
-export function AdminDashboardHome() {
+export function AdminDashboardHome({ top }: { top?: ReactNode } = {}) {
   const { user, hasPermission, hasRole } = useAuth();
   const navigate = useNavigate();
 
@@ -102,250 +104,183 @@ export function AdminDashboardHome() {
   if (!user) return null;
 
   const quickActionTiles: QuickActionTile[] = [
-    {
-      id: 'academic',
-      label: 'Academic Staff Portal',
-      subtitle: 'Teaching, research & PG supervision',
-      to: '/academic-portal',
-      icon: <SchoolIcon sx={{ color: '#fff', fontSize: 24 }} />,
-      bgTint: '#e0e7ff',
-      iconBg: '#4f46e5',
-    },
-    {
-      id: 'staff',
-      label: 'Staff Directory',
-      subtitle: 'View workforce & academic profiles',
-      to: '/staff',
-      icon: <BadgeIcon sx={{ color: '#fff', fontSize: 24 }} />,
-      bgTint: '#e0f2fe',
-      iconBg: '#0284c7',
-    },
-    {
-      id: 'leave',
-      label: 'Request Leave',
-      subtitle: 'Entitlements, handovers & allowances',
-      to: '/leave',
-      icon: <BeachAccessIcon sx={{ color: '#fff', fontSize: 24 }} />,
-      bgTint: '#d1fae5',
-      iconBg: '#10b981',
-    },
-    {
-      id: 'career',
-      label: 'Career Progression',
-      subtitle: 'Check eligibility & apply for promotion',
-      to: '/career',
-      icon: <TrendingUpIcon sx={{ color: '#fff', fontSize: 24 }} />,
-      bgTint: '#f3e8ff',
-      iconBg: '#8b5cf6',
-    },
-    {
-      id: 'appraisal',
-      label: 'My Appraisal',
-      subtitle: 'APER targets & self-evaluations',
-      to: '/my-appraisal',
-      icon: <AssignmentIcon sx={{ color: '#fff', fontSize: 24 }} />,
-      bgTint: '#fef3c7',
-      iconBg: '#f59e0b',
-    },
-    {
-      id: 'org',
-      label: 'Organization Chart',
-      subtitle: 'Colleges, faculties & departments',
-      to: '/organization',
-      icon: <AccountTreeIcon sx={{ color: '#fff', fontSize: 24 }} />,
-      bgTint: '#ffe4e6',
-      iconBg: '#f43f5e',
-    },
+    { id: 'academic', label: 'Academic Staff Portal', subtitle: 'Teaching, research and postgraduate supervision', to: '/academic-portal', icon: <SchoolIcon /> },
+    ...(canReadStaff ? [{ id: 'staff', label: 'Staff Directory', subtitle: 'Find staff and open their records', to: '/staff', icon: <BadgeIcon /> }] : []),
+    { id: 'leave', label: 'Request leave', subtitle: 'Entitlements, handover and allowances', to: '/leave', icon: <BeachAccessIcon /> },
+    { id: 'career', label: 'Career progression', subtitle: 'Check eligibility and apply for promotion', to: '/career', icon: <TrendingUpIcon /> },
+    { id: 'appraisal', label: 'My appraisal', subtitle: 'Targets and self-evaluation', to: '/my-appraisal', icon: <AssignmentIcon /> },
+    ...(canReadOrg ? [{ id: 'org', label: 'Organisation chart', subtitle: 'Colleges, faculties and departments', to: '/organization', icon: <AccountTreeIcon /> }] : []),
   ];
 
+  const orgCards = orgUnitCounts && [
+    { label: 'Colleges', count: orgUnitCounts.college, icon: <AccountBalanceIcon fontSize="small" /> },
+    { label: 'Faculties', count: orgUnitCounts.faculty, icon: <ApartmentIcon fontSize="small" /> },
+    { label: 'Departments', count: orgUnitCounts.department, icon: <AccountTreeIcon fontSize="small" /> },
+    { label: 'Units', count: orgUnitCounts.unit, icon: <GroupWorkIcon fontSize="small" /> },
+  ];
+
+  const stats = [
+    canReadStaff && {
+      label: 'Total Staff',
+      value: staffCount,
+      note: staffCount !== null ? `${academicCount} academic · ${staffCount - academicCount} non-academic` : 'Active staff records',
+      icon: <GroupsIcon fontSize="small" />,
+      to: '/staff',
+    },
+    isSystemAdmin && {
+      label: 'Pending Approvals',
+      value: pendingApprovalsCount,
+      note: 'Organisation changes awaiting a decision',
+      icon: <FactCheckIcon fontSize="small" />,
+      to: '/organization/approvals',
+    },
+    isSystemAdmin && {
+      label: 'System Users',
+      value: userCount,
+      note: 'Accounts that can sign in',
+      icon: <ManageAccountsIcon fontSize="small" />,
+      to: '/admin/users',
+    },
+  ].filter(Boolean) as { label: string; value: number | null; note: string; icon: ReactNode; to: string }[];
+
   return (
-    <Stack spacing={3.5}>
-      {/* Welcome Banner */}
-      <Box sx={{ p: 3, borderRadius: '16px', background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)', color: '#fff', boxShadow: '0 8px 30px rgba(30, 27, 75, 0.2)' }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>
-          Welcome back, {user.firstName}! 👋
-        </Typography>
-        <Typography variant="body1" sx={{ color: '#c7d2fe', fontSize: '0.95rem' }}>
-          {user.email} · System Administrator Portal
-        </Typography>
-      </Box>
+    <Stack spacing={3}>
+      <PageHeader
+        title={`${timeOfDayGreeting()}, ${user.firstName}`}
+        documentTitle="Dashboard"
+        subtitle={`${longDate()} · ${roleLabel(user.roles)}`}
+      />
 
-      {/* VIBRANT TOP STAT CARDS ROW (Matching Screenshot #2 Top Row) */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2.5 }}>
-        {/* Card 1: Total Staff */}
-        <Card sx={{ borderTop: '4px solid #10b981', cursor: 'pointer', '&:hover': { transform: 'translateY(-2px)' }, transition: 'all 0.2s' }} onClick={() => navigate('/staff')}>
-          <CardContent sx={{ p: 2.5 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
-              <Box>
-                <Typography color="text.secondary" variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  TOTAL STAFF
-                </Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, mt: 0.5 }}>
-                  {staffCount ?? '—'}
+      {top}
+      <AnnouncementsCard />
+
+      {!hrGateOk && (
+        <Card>
+          <CardContent sx={{ p: 3 }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+              <Avatar sx={{ bgcolor: (t) => alpha(t.palette.primary.main, 0.1), color: 'primary.main' }}>
+                <LockIcon />
+              </Avatar>
+              <Box sx={{ flexGrow: 1 }}>
+                <Typography variant="subtitle1" component="h2">HR verification required</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Your role can see sensitive HR figures. Confirm it is you with your authenticator app to show them here.
                 </Typography>
               </Box>
-              <Avatar sx={{ bgcolor: 'rgba(16, 185, 129, 0.12)', color: '#10b981', width: 46, height: 46 }}>
-                <GroupsIcon />
-              </Avatar>
+              <Button variant="contained" onClick={() => navigate('/hr/step-up')}>
+                Verify now
+              </Button>
             </Stack>
-            <Chip
-              size="small"
-              icon={<ArrowUpwardIcon sx={{ fontSize: '12px !important', color: '#065f46 !important' }} />}
-              label={staffCount !== null ? `${academicCount} Academic · ${staffCount - academicCount} Non-Academic` : 'Workforce Record'}
-              sx={{ bgcolor: '#d1fae5', color: '#065f46', fontWeight: 700, fontSize: '11px' }}
-            />
           </CardContent>
         </Card>
+      )}
 
-        {/* Card 2: Pending Approvals */}
-        <Card sx={{ borderTop: '4px solid #8b5cf6', cursor: 'pointer', '&:hover': { transform: 'translateY(-2px)' }, transition: 'all 0.2s' }} onClick={() => navigate('/organization/approvals')}>
-          <CardContent sx={{ p: 2.5 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
-              <Box>
-                <Typography color="text.secondary" variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  PENDING APPROVALS
-                </Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, mt: 0.5 }}>
-                  {pendingApprovalsCount ?? '—'}
-                </Typography>
+      {hrGateOk && (
+        <>
+          {stats.length > 0 && (
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2 }}>
+              {stats.map((s) => (
+                <Card key={s.label}>
+                  <CardActionArea onClick={() => navigate(s.to)} sx={{ height: '100%' }}>
+                    <CardContent sx={{ p: 2.5 }}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
+                        <Box>
+                          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                            {s.label}
+                          </Typography>
+                          <Typography sx={{ fontSize: '1.75rem', fontWeight: 700, lineHeight: 1.3, mt: 0.5 }}>
+                            {s.value ?? '—'}
+                          </Typography>
+                        </Box>
+                        <Avatar variant="rounded" sx={{ bgcolor: (t) => alpha(t.palette.primary.main, 0.08), color: 'primary.main', width: 36, height: 36 }}>
+                          {s.icon}
+                        </Avatar>
+                      </Stack>
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                        {s.note}
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
+                </Card>
+              ))}
+            </Box>
+          )}
+
+          {canReadOrg && orgCards && (
+            <Box>
+              <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
+                Organisation
+              </Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2 }}>
+                {orgCards.map((card) => (
+                  <Card key={card.label}>
+                    <CardActionArea onClick={() => navigate('/organization')}>
+                      <CardContent sx={{ p: 2 }}>
+                        <Stack direction="row" spacing={1.5} alignItems="center">
+                          <Box sx={{ color: 'text.secondary', display: 'flex' }}>{card.icon}</Box>
+                          <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>
+                            {card.label}
+                          </Typography>
+                          <Typography sx={{ fontSize: '1.25rem', fontWeight: 700 }}>{card.count}</Typography>
+                        </Stack>
+                      </CardContent>
+                    </CardActionArea>
+                  </Card>
+                ))}
               </Box>
-              <Avatar sx={{ bgcolor: 'rgba(139, 92, 246, 0.12)', color: '#8b5cf6', width: 46, height: 46 }}>
-                <FactCheckIcon />
-              </Avatar>
-            </Stack>
-            <Chip
-              size="small"
-              label="Requires Executive Review"
-              sx={{ bgcolor: '#f3e8ff', color: '#6b21a8', fontWeight: 700, fontSize: '11px' }}
-            />
-          </CardContent>
-        </Card>
+            </Box>
+          )}
 
-        {/* Card 3: System Users */}
-        <Card sx={{ borderTop: '4px solid #0284c7', cursor: 'pointer', '&:hover': { transform: 'translateY(-2px)' }, transition: 'all 0.2s' }} onClick={() => navigate('/admin/users')}>
-          <CardContent sx={{ p: 2.5 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
-              <Box>
-                <Typography color="text.secondary" variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  SYSTEM USERS
-                </Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, mt: 0.5 }}>
-                  {userCount ?? '—'}
-                </Typography>
-              </Box>
-              <Avatar sx={{ bgcolor: 'rgba(2, 132, 199, 0.12)', color: '#0284c7', width: 46, height: 46 }}>
-                <ManageAccountsIcon />
-              </Avatar>
-            </Stack>
-            <Chip
-              size="small"
-              label="RBAC Accounts Active"
-              sx={{ bgcolor: '#e0f2fe', color: '#075985', fontWeight: 700, fontSize: '11px' }}
-            />
-          </CardContent>
-        </Card>
+          <Box>
+            <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
+              Shortcuts
+            </Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2 }}>
+              {quickActionTiles.map((tile) => (
+                <Card key={tile.id}>
+                  <CardActionArea onClick={() => navigate(tile.to)} sx={{ height: '100%' }}>
+                    <CardContent sx={{ p: 2 }}>
+                      <Stack direction="row" spacing={1.75} alignItems="center">
+                        <Avatar variant="rounded" sx={{ bgcolor: (t) => alpha(t.palette.primary.main, 0.08), color: 'primary.main', width: 40, height: 40 }}>
+                          {tile.icon}
+                        </Avatar>
+                        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                          <Typography variant="subtitle1" component="p" sx={{ lineHeight: 1.3 }}>
+                            {tile.label}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {tile.subtitle}
+                          </Typography>
+                        </Box>
+                        <ChevronRightIcon sx={{ color: 'text.disabled' }} />
+                      </Stack>
+                    </CardContent>
+                  </CardActionArea>
+                </Card>
+              ))}
+            </Box>
+          </Box>
 
-        {/* Card 4: Org Structure */}
-        <Card sx={{ borderTop: '4px solid #f59e0b', cursor: 'pointer', '&:hover': { transform: 'translateY(-2px)' }, transition: 'all 0.2s' }} onClick={() => navigate('/organization')}>
-          <CardContent sx={{ p: 2.5 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
-              <Box>
-                <Typography color="text.secondary" variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  FACULTIES & UNITS
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '7fr 5fr' }, gap: 3 }}>
+            <RecentNotificationsCard />
+            <Card>
+              <CardContent sx={{ p: 3 }}>
+                <Typography variant="h6" component="h2" sx={{ mb: 0.5 }}>
+                  Your access
                 </Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, mt: 0.5 }}>
-                  {(orgUnitCounts?.faculty ?? 0) + (orgUnitCounts?.department ?? 0)}
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  What you can see and do comes from these roles. Ask a system administrator if something is missing.
                 </Typography>
-              </Box>
-              <Avatar sx={{ bgcolor: 'rgba(245, 158, 11, 0.12)', color: '#f59e0b', width: 46, height: 46 }}>
-                <AccountBalanceIcon />
-              </Avatar>
-            </Stack>
-            <Chip
-              size="small"
-              label={`${orgUnitCounts?.college ?? 0} Colleges · ${orgUnitCounts?.faculty ?? 0} Faculties`}
-              sx={{ bgcolor: '#fef3c7', color: '#92400e', fontWeight: 700, fontSize: '11px' }}
-            />
-          </CardContent>
-        </Card>
-      </Box>
-
-      {/* QUICK ACTIONS GRID TILES (Matching Screenshot #2 Pastel Tiles Grid) */}
-      <Box>
-        <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>
-          Quick Portals & Actions
-        </Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2 }}>
-          {quickActionTiles.map((tile) => (
-            <Card
-              key={tile.id}
-              onClick={() => navigate(tile.to)}
-              sx={{
-                bgcolor: tile.bgTint,
-                border: 'none',
-                cursor: 'pointer',
-                p: 1,
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  transform: 'translateY(-3px)',
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.06)',
-                },
-              }}
-            >
-              <CardContent sx={{ p: 2 }}>
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <Avatar sx={{ bgcolor: tile.iconBg, width: 48, height: 48, boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
-                    {tile.icon}
-                  </Avatar>
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#0f172a', lineHeight: 1.2 }}>
-                      {tile.label}
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: '#475467', fontSize: '0.8rem', mt: 0.4 }}>
-                      {tile.subtitle}
-                    </Typography>
-                  </Box>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {(user.roles ?? []).map((role) => (
+                    <Chip key={role} label={roleLabel([role])} variant="outlined" />
+                  ))}
                 </Stack>
               </CardContent>
             </Card>
-          ))}
-        </Box>
-      </Box>
-
-      {/* BOTTOM SECTION: Notifications & Role Access */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '7fr 5fr' }, gap: 3 }}>
-        <RecentNotificationsCard />
-
-        <Card>
-          <CardContent sx={{ p: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>
-              Your System Access
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block', mb: 1 }}>
-              ACTIVE ROLES
-            </Typography>
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2.5 }}>
-              {(user.roles ?? []).map((role) => (
-                <Chip key={role} label={role} color="primary" sx={{ fontWeight: 700 }} size="small" />
-              ))}
-            </Stack>
-            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block', mb: 1 }}>
-              SYSTEM PERMISSIONS
-            </Typography>
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              {(user.permissions ?? []).length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
-                  No permissions assigned.
-                </Typography>
-              ) : (
-                (user.permissions ?? []).map((permission) => (
-                  <Chip key={permission} label={permission} color="secondary" variant="outlined" sx={{ fontWeight: 700 }} size="small" />
-                ))
-              )}
-            </Stack>
-          </CardContent>
-        </Card>
-      </Box>
+          </Box>
+        </>
+      )}
     </Stack>
   );
 }
