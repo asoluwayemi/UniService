@@ -236,7 +236,7 @@ public final class LetterPdf {
     }
 
     /** The standard PDF fonts cover Western European text; anything else is swapped for a close character. */
-    static String safe(String s, PDType1Font font) {
+    public static String safe(String s, PDType1Font font) {
         if (s == null) return "";
         StringBuilder out = new StringBuilder(s.length());
         s.codePoints().forEach(cp -> {
@@ -256,7 +256,7 @@ public final class LetterPdf {
 
     private static boolean notBlank(String s) { return s != null && !s.isBlank(); }
 
-    static float[] rgb(String hex) {
+    public static float[] rgb(String hex) {
         try {
             int v = Integer.parseInt(hex.substring(1), 16);
             return new float[]{((v >> 16) & 0xff) / 255f, ((v >> 8) & 0xff) / 255f, (v & 0xff) / 255f};

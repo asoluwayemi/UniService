@@ -136,6 +136,15 @@
   confirm see it in "Waiting for you". Staff read announcements on the new Announcements page (opening it marks them read)
   and the latest three on their dashboard. HR sees, for each announcement, who among current staff has read and confirmed
   it. New `ANNOUNCEMENT_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Staff ID cards (`idcards` package, migration V45). HR keeps a passport photo per staff member (uploads are checked,
+  cropped to 3:4 and saved as JPEG) and issues cards with a number (e.g. UI/ID/2026/00001), an expiry date (suggested:
+  five years, or the end of a fixed-term contract) and a verification code. A card downloads as a two-page PDF at bank-card
+  size: the front has the logo, name, photo, post, unit, staff number and expiry; the back has return details, a signature
+  line and a QR code. Scanning it opens the public page `/card/{code}` (no sign-in), which says whether the card is valid,
+  expired, lost, cancelled or replaced and, for a valid card only, shows its photo. Issuing a new card marks the old one
+  replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
+  (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
+  "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

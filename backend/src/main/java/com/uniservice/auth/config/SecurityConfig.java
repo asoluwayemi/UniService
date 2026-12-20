@@ -44,6 +44,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/careers/vacancies").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/branding", "/api/branding/logo").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/letters/verify/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/id-cards/verify/*", "/api/id-cards/verify/*/photo").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/careers/vacancies/*/apply").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll())

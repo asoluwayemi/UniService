@@ -39,6 +39,9 @@ import { LettersPage } from '../features/letters/LettersPage';
 import { VerifyLetterPage } from '../features/letters/VerifyLetterPage';
 import { AnnouncementsPage } from '../features/announcements/AnnouncementsPage';
 import { ManageAnnouncementsPage } from '../features/announcements/ManageAnnouncementsPage';
+import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
+import { IdCardsPage } from '../features/idcards/IdCardsPage';
+import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
 import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
 import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -71,6 +74,8 @@ export function AppRouter() {
       <Route path="/careers" element={<CareersPage />} />
       <Route path="/verify" element={<VerifyLetterPage />} />
       <Route path="/verify/:code" element={<VerifyLetterPage />} />
+      <Route path="/card" element={<VerifyCardPage />} />
+      <Route path="/card/:code" element={<VerifyCardPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
@@ -91,6 +96,7 @@ export function AppRouter() {
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
         <Route path="/my-loans" element={<MyLoansPage />} />
         <Route path="/my-letters" element={<MyLettersPage />} />
+        <Route path="/my-id-card" element={<MyIdCardPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
@@ -218,6 +224,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="ANNOUNCEMENT_MANAGE">
               <RequireHrStepUp>
                 <ManageAnnouncementsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/id-cards"
+          element={
+            <ProtectedRoute requiredPermission="ID_CARD_MANAGE">
+              <RequireHrStepUp>
+                <IdCardsPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
