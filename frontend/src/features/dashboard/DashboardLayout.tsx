@@ -73,6 +73,7 @@ import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
+import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 
 import { useAuth } from '../../app/AuthContext';
 import { useBranding } from '../../app/BrandingContext';
@@ -171,6 +172,7 @@ export function DashboardLayout() {
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
+        hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
       ]);
       add('Organisation', [
@@ -206,6 +208,7 @@ export function DashboardLayout() {
       i('My documents', '/my-documents', <DescriptionIcon fontSize="small" />),
       i('My letters', '/my-letters', <MailIcon fontSize="small" />),
       i('My ID card', '/my-id-card', <ContactsIcon fontSize="small" />),
+      i('My committees', '/my-committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
     ]);

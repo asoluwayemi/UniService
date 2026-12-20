@@ -145,6 +145,16 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Committees and boards (`committees` package, migration V49): a register of Senate, Council committees, faculty
+  boards, appointments & promotions panels, standing committees and ad-hoc panels, with type, optional parent unit,
+  terms of reference, secretary and status (active or dissolved). Members are staff with a role (chair, secretary,
+  member, ex-officio), how they joined (elected, appointed, by office) and a term; seats ending within 60 days are listed
+  for HR and counted in "Waiting for you". Meetings have a date and time, venue, agenda, minutes (text and an optional
+  uploaded file), attendance (present, apologies, absent) and action items with an owner and due date. Members are
+  notified when a meeting is scheduled, moved or cancelled; owners see open action items in "Waiting for you" and on
+  the new My committees page, and mark them done. Meetings and minutes are only shown to current members, the
+  secretary and HR; the secretary runs the committee's meetings without needing HR rights. New `COMMITTEE_MANAGE`
+  permission for HR_ADMIN and SYSTEM_ADMIN.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

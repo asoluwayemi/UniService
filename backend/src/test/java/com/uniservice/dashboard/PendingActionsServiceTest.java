@@ -69,6 +69,7 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.letters.service.LetterService letterService;
     @Mock private com.uniservice.announcements.service.AnnouncementService announcementService;
     @Mock private com.uniservice.idcards.service.IdCardService idCardService;
+    @Mock private com.uniservice.committees.service.CommitteeService committeeService;
 
     private PendingActionsService service;
     private User user;
@@ -78,7 +79,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, committeeService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -222,5 +223,23 @@ class PendingActionsServiceTest {
 
         assertThat(service.actionsFor(user, Set.of())).extracting(PendingAction::title).containsExactly("Leave requests to review");
         verifyNoInteractions(cases, documents);
+    }
+
+    @Test
+    void committeeActionItemsAreListedForTheirOwner_andTermsEndingForCommitteeManagers() {
+        var action = new com.uniservice.committees.dto.CommitteeDtos.ActionView(1L, 2L, 3L, "Senate", "Regular meeting",
+                null, "Draft the report", 10L, "Ada Obi", TODAY.minusDays(1),
+                com.uniservice.committees.entity.ActionItemStatus.OPEN, null, null, true);
+        when(committeeService.openActionsFor(user)).thenReturn(List.of(action));
+        when(committeeService.countTermsEnding()).thenReturn(2L);
+
+        List<PendingAction> staffView = service.actionsFor(user, Set.of());
+        assertThat(staffView).extracting(PendingAction::title).containsExactly("Action: Draft the report");
+        assertThat(staffView.get(0).overdue()).isTrue();
+        assertThat(staffView.get(0).link()).isEqualTo("/my-committees");
+
+        List<PendingAction> managerView = service.actionsFor(user, Set.of("COMMITTEE_MANAGE"));
+        assertThat(managerView).extracting(PendingAction::title)
+                .contains("Committee terms ending within 60 days");
     }
 }

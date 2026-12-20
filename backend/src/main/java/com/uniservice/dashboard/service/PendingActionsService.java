@@ -63,6 +63,7 @@ public class PendingActionsService {
     private final com.uniservice.letters.service.LetterService letterService;
     private final com.uniservice.announcements.service.AnnouncementService announcementService;
     private final com.uniservice.idcards.service.IdCardService idCardService;
+    private final com.uniservice.committees.service.CommitteeService committeeService;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -80,6 +81,9 @@ public class PendingActionsService {
         collect("announcements", out, list -> announcementService.awaitingAcknowledgement(user).forEach(title -> list.add(
                 PendingAction.item("Announcements", "Read and confirm: " + title,
                         "This announcement asks you to confirm you have read it", "/announcements", null, today))));
+        collect("committees", out, list -> committeeService.openActionsFor(user).forEach(a -> list.add(PendingAction.item(
+                "Committees", "Action: " + a.description(), "From " + a.committeeName() + ", " + a.meetingTitle(),
+                "/my-committees", a.dueOn(), today))));
         collect("leave", out, list -> leaveActions(user, today, list));
         collect("appraisal review", out, list -> appraisals.listPendingMyAction(user).forEach(a -> list.add(PendingAction.item(
                 "Appraisal", "Review " + a.staffFullName() + "'s " + a.cycleYear() + " appraisal",
@@ -172,6 +176,9 @@ public class PendingActionsService {
         }
         if (authorities.contains("LETTER_MANAGE")) {
             queue(list, "Letters", "Letter requests to issue", "/letters", letterService.countRequested());
+        }
+        if (authorities.contains("COMMITTEE_MANAGE")) {
+            queue(list, "Committees", "Committee terms ending within " + com.uniservice.committees.service.CommitteeService.TERM_ENDING_DAYS + " days", "/committees", committeeService.countTermsEnding());
         }
         if (authorities.contains("ID_CARD_MANAGE")) {
             queue(list, "ID cards", "ID card requests to issue", "/id-cards", idCardService.countRequested());
