@@ -129,6 +129,13 @@
   HR can withdraw a letter issued in error with a reason. The public page `/verify/{code}` (`GET /api/letters/verify/{code}`,
   no sign-in) tells anyone holding a letter whether it is genuine, withdrawn or unknown. New `LETTER_MANAGE` permission for
   HR_ADMIN and SYSTEM_ADMIN, behind HR verification; waiting requests appear in the dashboard's "Waiting for you" panel.
+- Announcements (`announcements` package, migration V44). HR writes notices (general, circular, event, closure, urgent)
+  for all staff, or narrowed to academic or non-academic staff and to chosen units (a unit includes every unit under it).
+  An announcement can be saved as a draft, published (everyone it is for is notified), pinned to the top, given an end
+  date, edited without notifying again, and withdrawn. It can ask staff to confirm they have read it; those still to
+  confirm see it in "Waiting for you". Staff read announcements on the new Announcements page (opening it marks them read)
+  and the latest three on their dashboard. HR sees, for each announcement, who among current staff has read and confirmed
+  it. New `ANNOUNCEMENT_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

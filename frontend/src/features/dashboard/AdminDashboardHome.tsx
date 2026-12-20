@@ -22,6 +22,7 @@ import LockIcon from '@mui/icons-material/LockOutlined';
 import { useAuth } from '../../app/AuthContext';
 import { httpClient } from '../../app/httpClient';
 import { RecentNotificationsCard } from './RecentNotificationsCard';
+import { AnnouncementsCard } from '../announcements/AnnouncementsCard';
 import type { StaffProfileSummary } from '../staff/types';
 import type { OrgUnit, ChangeRequest } from '../organization/types';
 import type { UserSummary } from '../auth/types';
@@ -151,6 +152,7 @@ export function AdminDashboardHome({ top }: { top?: ReactNode } = {}) {
       />
 
       {top}
+      <AnnouncementsCard />
 
       {!hrGateOk && (
         <Card>

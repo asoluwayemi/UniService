@@ -61,6 +61,7 @@ public class PendingActionsService {
     private final com.uniservice.establishment.service.EstablishmentService establishment;
     private final com.uniservice.loans.service.LoanService loanService;
     private final com.uniservice.letters.service.LetterService letterService;
+    private final com.uniservice.announcements.service.AnnouncementService announcementService;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -75,6 +76,9 @@ public class PendingActionsService {
             collect("documents", out, list -> personalDocuments(p, today, list));
             collect("appraisal", out, list -> personalAppraisals(p, today, list));
         });
+        collect("announcements", out, list -> announcementService.awaitingAcknowledgement(user).forEach(title -> list.add(
+                PendingAction.item("Announcements", "Read and confirm: " + title,
+                        "This announcement asks you to confirm you have read it", "/announcements", null, today))));
         collect("leave", out, list -> leaveActions(user, today, list));
         collect("appraisal review", out, list -> appraisals.listPendingMyAction(user).forEach(a -> list.add(PendingAction.item(
                 "Appraisal", "Review " + a.staffFullName() + "'s " + a.cycleYear() + " appraisal",

@@ -71,6 +71,7 @@ import GroupWorkIcon from '@mui/icons-material/GroupWorkOutlined';
 import RequestQuoteIcon from '@mui/icons-material/RequestQuoteOutlined';
 import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
+import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 
 import { useAuth } from '../../app/AuthContext';
 import { useBranding } from '../../app/BrandingContext';
@@ -167,6 +168,7 @@ export function DashboardLayout() {
         hasPermission('STAFF_WRITE') && i('Profile changes', '/profile-changes', <ManageAccountsIcon fontSize="small" />),
         hasPermission('DOCUMENT_MANAGE') && i('Staff documents', '/staff-documents', <FolderIcon fontSize="small" />),
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
+        hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
       ]);
       add('Organisation', [
@@ -193,7 +195,10 @@ export function DashboardLayout() {
       return result;
     }
 
-    add('Overview', [i('Dashboard', '/dashboard', <DashboardIcon fontSize="small" />)]);
+    add('Overview', [
+      i('Dashboard', '/dashboard', <DashboardIcon fontSize="small" />),
+      i('Announcements', '/announcements', <CampaignIcon fontSize="small" />),
+    ]);
     add('My records', [
       i('My profile', '/staff/me', <PersonIcon fontSize="small" />),
       i('My documents', '/my-documents', <DescriptionIcon fontSize="small" />),
