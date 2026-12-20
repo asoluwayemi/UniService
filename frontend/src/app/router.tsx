@@ -42,6 +42,8 @@ import { ManageAnnouncementsPage } from '../features/announcements/ManageAnnounc
 import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
 import { IdCardsPage } from '../features/idcards/IdCardsPage';
 import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
+import { MyHealthPage } from '../features/medical/MyHealthPage';
+import { MedicalRecordsPage, RequireMedicalAccess } from '../features/medical/MedicalRecordsPage';
 import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
 import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -97,6 +99,7 @@ export function AppRouter() {
         <Route path="/my-loans" element={<MyLoansPage />} />
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
+        <Route path="/my-health" element={<MyHealthPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
@@ -225,6 +228,18 @@ export function AppRouter() {
               <RequireHrStepUp>
                 <ManageAnnouncementsPage />
               </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/medical"
+          element={
+            <ProtectedRoute>
+              <RequireMedicalAccess>
+                <RequireHrStepUp>
+                  <MedicalRecordsPage />
+                </RequireHrStepUp>
+              </RequireMedicalAccess>
             </ProtectedRoute>
           }
         />

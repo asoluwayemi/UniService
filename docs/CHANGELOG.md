@@ -145,6 +145,16 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Added staff medical records (`medical` package, migration V53), kept apart from the rest of the staff file. The staff
+  clinic records fitness-for-duty checks (pre-employment, periodic, return to work) with examiner, outcome (fit, fit with
+  restrictions, unfit, review on a date), clinical notes and the next due date; overdue and soon-due checks appear in
+  "Waiting for you". Sick notes record the days off, issuing doctor and reason, and can be recorded as approved sick
+  leave in the leave module (with a neutral reason; certified sick leave no longer counts against annual leave).
+  Health-insurance (NHIS/HMO) enrolment holds the scheme, HMO, membership number, plan, dates and dependants. HR sees
+  outcomes, restrictions, sick-leave dates and insurance but never clinical notes, sick-note reasons or the doctor. Every
+  time someone opens another person's medical file it is written to the audit log. Staff see their own records on My
+  health and ask to add or remove dependants for HR or clinic approval. New `MEDICAL_OFFICER` role and
+  `MEDICAL_MANAGE` permission (for MEDICAL_OFFICER and SYSTEM_ADMIN), behind HR verification.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

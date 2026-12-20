@@ -128,6 +128,25 @@ class LeaveRequestServiceTest {
         assertThat(balance.remainingDaysThisYear()).isEqualTo(27);
     }
 
+    @Test
+    void certifiedSickLeave_isApprovedWithANeutralReason_andDoesNotUseUpAnnualLeave() {
+        when(repository.save(any(LeaveRequest.class))).thenAnswer(inv -> inv.getArgument(0));
+        User officer = new User();
+        officer.setId(3L);
+        LocalDate start = LocalDate.now().withDayOfYear(1).plusDays(10);
+
+        LeaveRequest sick = service.recordCertifiedSickLeave(profile, start, start.plusDays(4), officer);
+
+        assertThat(sick.getLeaveType()).isEqualTo(LeaveType.SICK);
+        assertThat(sick.getStatus()).isEqualTo(LeaveStatus.APPROVED);
+        assertThat(sick.getNumberOfDays()).isEqualTo(5);
+        assertThat(sick.getReason()).isEqualTo(LeaveRequestService.CERTIFIED_SICK_LEAVE_REASON);
+        assertThat(sick.getReviewer()).isSameAs(officer);
+
+        when(repository.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of(sick));
+        assertThat(service.getLeaveBalance(staffUser).usedDaysThisYear()).isZero();
+    }
+
     // --- create ---
 
     @Test
