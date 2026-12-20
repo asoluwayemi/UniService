@@ -212,6 +212,43 @@ public class LeaveRequestService {
 
     public static final String CERTIFIED_SICK_LEAVE_REASON = "Sick leave (medical certificate on file)";
 
+    /** Who else in the requester's unit is away, or asking to be, on any of the requested days. */
+    @Transactional(readOnly = true)
+    public LeaveCalendarDtos.OverlapCheck overlaps(Long id, User reviewer) {
+        LeaveRequest request = find(id);
+        if (!canReview(request, reviewer)) throw new AccessDeniedException("You are not authorized to review this leave request");
+        StaffProfile profile = request.getStaffProfile();
+        var unit = profile.getOrgUnit();
+        if (unit == null) return new LeaveCalendarDtos.OverlapCheck(id, null, 0, 1, List.of());
+
+        List<LeaveRequest> others = repository.findByStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                        List.of(LeaveStatus.APPROVED, LeaveStatus.PENDING), request.getEndDate(), request.getStartDate()).stream()
+                .filter(r -> !r.getStaffProfile().getId().equals(profile.getId()))
+                .filter(r -> r.getStaffProfile().getOrgUnit() != null && r.getStaffProfile().getOrgUnit().getId().equals(unit.getId()))
+                .sorted(Comparator.comparing(LeaveRequest::getStartDate))
+                .toList();
+
+        int headcount = (int) staffProfiles.findByEmploymentStatusNot(EmploymentStatus.SEPARATED).stream()
+                .filter(p -> p.getOrgUnit() != null && p.getOrgUnit().getId().equals(unit.getId()))
+                .count();
+
+        int peak = 1;
+        for (LocalDate d = request.getStartDate(); !d.isAfter(request.getEndDate()); d = d.plusDays(1)) {
+            final LocalDate day = d;
+            long away = others.stream()
+                    .filter(r -> !day.isBefore(r.getStartDate()) && !day.isAfter(r.getEndDate()))
+                    .map(r -> r.getStaffProfile().getId()).distinct().count();
+            peak = Math.max(peak, (int) away + 1);
+        }
+
+        List<LeaveCalendarDtos.Overlap> overlaps = others.stream().map(r -> {
+            var u = r.getStaffProfile().getUser();
+            return new LeaveCalendarDtos.Overlap(r.getId(), u.getFirstName() + " " + u.getLastName(), r.getLeaveType(),
+                    r.getStartDate(), r.getEndDate(), r.getStatus());
+        }).toList();
+        return new LeaveCalendarDtos.OverlapCheck(id, unit.getName(), headcount, peak, overlaps);
+    }
+
     private LeaveRequestResponse review(Long id, ReviewLeaveRequest input, User reviewer, LeaveStatus outcome) {
         LeaveRequest request = find(id);
         if (request.getStatus() != LeaveStatus.PENDING) throw new IllegalArgumentException("This leave request has already been reviewed");

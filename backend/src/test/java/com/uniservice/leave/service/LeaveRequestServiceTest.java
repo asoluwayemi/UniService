@@ -458,4 +458,66 @@ class LeaveRequestServiceTest {
 
         assertThatThrownBy(() -> service.cancel(9L, staffUser)).isInstanceOf(IllegalArgumentException.class);
     }
+
+    // --- overlaps (clash check while reviewing) ---
+
+    @Test
+    void overlaps_listsOthersInTheSameUnitAndThePeakAwayCount() {
+        User head = new User();
+        head.setId(50L);
+        head.setRoles(Set.of());
+        OrgUnit physics = OrgUnit.builder().name("Physics").code("PHY").type(OrgUnitType.DEPARTMENT).head(head).build();
+        physics.setId(11L);
+        OrgUnit law = OrgUnit.builder().name("Law").code("LAW").type(OrgUnitType.DEPARTMENT).build();
+        law.setId(20L);
+        profile.setOrgUnit(physics);
+
+        LeaveRequest req = request(LeaveStatus.PENDING);
+        when(repository.findById(9L)).thenReturn(Optional.of(req));
+
+        StaffProfile colleague = colleague(6L, "Bola", physics);
+        StaffProfile colleague2 = colleague(7L, "Chidi", physics);
+        StaffProfile outsider = colleague(8L, "Eze", law);
+        LeaveRequest a = LeaveRequest.builder().staffProfile(colleague).leaveType(LeaveType.SICK)
+                .startDate(req.getStartDate()).endDate(req.getStartDate()).status(LeaveStatus.APPROVED).reason("x").build();
+        a.setId(20L);
+        LeaveRequest b = LeaveRequest.builder().staffProfile(colleague2).leaveType(LeaveType.ANNUAL)
+                .startDate(req.getStartDate()).endDate(req.getEndDate()).status(LeaveStatus.PENDING).reason("x").build();
+        b.setId(21L);
+        LeaveRequest c = LeaveRequest.builder().staffProfile(outsider).leaveType(LeaveType.ANNUAL)
+                .startDate(req.getStartDate()).endDate(req.getEndDate()).status(LeaveStatus.APPROVED).reason("x").build();
+        c.setId(22L);
+        when(repository.findByStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                List.of(LeaveStatus.APPROVED, LeaveStatus.PENDING), req.getEndDate(), req.getStartDate()))
+                .thenReturn(List.of(req, a, b, c));
+        when(staffProfiles.findByEmploymentStatusNot(com.uniservice.staff.entity.EmploymentStatus.SEPARATED))
+                .thenReturn(List.of(profile, colleague, colleague2, outsider));
+
+        var check = service.overlaps(9L, head);
+
+        assertThat(check.unitName()).isEqualTo("Physics");
+        assertThat(check.unitHeadcount()).isEqualTo(3);
+        assertThat(check.peakAway()).isEqualTo(3);
+        assertThat(check.overlaps()).extracting(LeaveCalendarDtos.Overlap::staffName).containsExactly("Bola Staff", "Chidi Staff");
+    }
+
+    @Test
+    void overlaps_byUnauthorizedUser_throws() {
+        when(repository.findById(9L)).thenReturn(Optional.of(request(LeaveStatus.PENDING)));
+        User stranger = new User();
+        stranger.setId(99L);
+        stranger.setRoles(Set.of());
+
+        assertThatThrownBy(() -> service.overlaps(9L, stranger)).isInstanceOf(AccessDeniedException.class);
+    }
+
+    private static StaffProfile colleague(Long id, String first, OrgUnit unit) {
+        User u = new User();
+        u.setId(id + 100);
+        u.setFirstName(first);
+        u.setLastName("Staff");
+        StaffProfile p = StaffProfile.builder().user(u).orgUnit(unit).staffNumber("S" + id).build();
+        p.setId(id);
+        return p;
+    }
 }
