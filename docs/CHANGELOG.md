@@ -145,7 +145,7 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
-- University property (`property` package, migration V46). HR keeps a register of university property (laptops,
+- University property (`property` package, migration V55). HR keeps a register of university property (laptops,
   phones, keys, vehicles, tools, furniture and other items) with tag and serial number, category, condition, unit and
   location, purchase date and value, and status (in store, issued, under repair, lost, disposed). HR issues an item in
   store to a staff member (date, condition out, optional expected return date; the staff member is notified) and records
