@@ -81,7 +81,10 @@ export function MyExitPage() {
                   <List dense>
                     {clearance[s.id].map((t) => (
                       <ListItem key={t.id} secondaryAction={<Chip size="small" label={t.status === 'CLEARED' ? 'Cleared' : 'Pending'} color={t.status === 'CLEARED' ? 'success' : 'default'} />}>
-                        <ListItemText primary={t.title} secondary={t.department} />
+                        <ListItemText primary={t.title}
+                          secondary={(t.outstandingProperty?.length ?? 0) > 0
+                            ? `${t.department} · Still with you: ${t.outstandingProperty!.join(", ")}`
+                            : t.department} />
                       </ListItem>
                     ))}
                   </List>

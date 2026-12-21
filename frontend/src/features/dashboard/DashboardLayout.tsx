@@ -74,7 +74,10 @@ import RequestQuoteIcon from '@mui/icons-material/RequestQuoteOutlined';
 import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
+import PollIcon from '@mui/icons-material/PollOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
+import GroupsIcon from '@mui/icons-material/GroupsOutlined';
+import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 
@@ -175,7 +178,10 @@ export function DashboardLayout() {
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
         hasPermission('AWARD_MANAGE') && i('Long-service awards', '/long-service', <EmojiEventsIcon fontSize="small" />),
+        hasPermission('PROPERTY_MANAGE') && i('University property', '/property', <InventoryIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
+        hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
+        hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
       ]);
@@ -207,6 +213,7 @@ export function DashboardLayout() {
     add('Overview', [
       i('Dashboard', '/dashboard', <DashboardIcon fontSize="small" />),
       i('Announcements', '/announcements', <CampaignIcon fontSize="small" />),
+      i('Surveys', '/surveys', <PollIcon fontSize="small" />),
     ]);
     add('My records', [
       i('My profile', '/staff/me', <PersonIcon fontSize="small" />),
@@ -214,6 +221,8 @@ export function DashboardLayout() {
       i('My letters', '/my-letters', <MailIcon fontSize="small" />),
       i('My ID card', '/my-id-card', <ContactsIcon fontSize="small" />),
       i('My service', '/my-service', <EmojiEventsIcon fontSize="small" />),
+      i('My committees', '/my-committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
+      i('My property', '/my-property', <InventoryIcon fontSize="small" />),
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
     ]);

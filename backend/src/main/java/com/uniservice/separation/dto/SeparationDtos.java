@@ -8,6 +8,7 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 public final class SeparationDtos {
     private SeparationDtos() {}
@@ -32,5 +33,5 @@ public final class SeparationDtos {
 
     public record ClearanceTaskResponse(
             Long id, Long separationRequestId, String title, String department, ClearanceStatus status,
-            String notes, String completedBy, Instant completedAt) {}
+            String notes, String completedBy, Instant completedAt, List<String> outstandingProperty) {}
 }
