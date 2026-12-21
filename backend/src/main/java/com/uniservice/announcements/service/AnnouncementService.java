@@ -115,13 +115,18 @@ public class AnnouncementService {
      * staff. A unit includes every unit below it.
      */
     static boolean reaches(Announcement a, Optional<StaffProfile> profile) {
+        return reaches(a.getAudienceCategory(), a.getUnits(), profile);
+    }
+
+    /** The same audience rule for anything else aimed at staff by category and units (surveys, for example). */
+    public static boolean reaches(StaffCategory audienceCategory, Collection<OrgUnit> units, Optional<StaffProfile> profile) {
         if (profile.isEmpty()) {
-            return a.getAudienceCategory() == null && a.getUnits().isEmpty();
+            return audienceCategory == null && units.isEmpty();
         }
         StaffProfile p = profile.get();
-        if (a.getAudienceCategory() != null && a.getAudienceCategory() != p.getCategory()) return false;
-        if (a.getUnits().isEmpty()) return true;
-        Set<Long> targets = a.getUnits().stream().map(OrgUnit::getId).collect(Collectors.toSet());
+        if (audienceCategory != null && audienceCategory != p.getCategory()) return false;
+        if (units.isEmpty()) return true;
+        Set<Long> targets = units.stream().map(OrgUnit::getId).collect(Collectors.toSet());
         Set<Long> seen = new HashSet<>();
         for (OrgUnit u = p.getOrgUnit(); u != null && seen.add(u.getId()); u = u.getParent()) {
             if (targets.contains(u.getId())) return true;

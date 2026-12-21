@@ -43,6 +43,8 @@ import { LettersPage } from '../features/letters/LettersPage';
 import { VerifyLetterPage } from '../features/letters/VerifyLetterPage';
 import { AnnouncementsPage } from '../features/announcements/AnnouncementsPage';
 import { ManageAnnouncementsPage } from '../features/announcements/ManageAnnouncementsPage';
+import { SurveysPage } from '../features/surveys/SurveysPage';
+import { ManageSurveysPage } from '../features/surveys/ManageSurveysPage';
 import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
 import { IdCardsPage } from '../features/idcards/IdCardsPage';
 import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
@@ -124,6 +126,7 @@ export function AppRouter() {
         <Route path="/my-travel" element={<MyTravelPage />} />
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
+        <Route path="/surveys" element={<SurveysPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
         <Route path="/my-exit" element={<MyExitPage />} />
@@ -250,6 +253,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="ANNOUNCEMENT_MANAGE">
               <RequireHrStepUp>
                 <ManageAnnouncementsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/surveys/manage"
+          element={
+            <ProtectedRoute requiredPermission="SURVEY_MANAGE">
+              <RequireHrStepUp>
+                <ManageSurveysPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

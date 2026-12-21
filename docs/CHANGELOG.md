@@ -145,6 +145,15 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Staff surveys (`surveys` package, migration V56). HR writes surveys and one-question quick polls with single-choice,
+  multiple-choice, rating (1–5), yes/no and free-text questions, each optional or required. A survey goes to all staff,
+  academic or non-academic staff, and/or chosen units with their sub-units (the announcement audience rules), and has an
+  open and a close date. Publishing notifies the audience; staff answer once on the new Surveys page, and unanswered open
+  surveys appear in "Waiting for you". A survey is named or anonymous: an anonymous response is stored with no person,
+  time or author, and only a separate record notes that someone has answered. HR sees the response rate and per-question
+  counts and percentages as bar charts, free-text answers, a CSV export and, for named surveys only, who has not answered.
+  Anonymous results are totals only, with a question's breakdown hidden until at least 5 people have answered it. New
+  `SURVEY_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
 - University property (`property` package, migration V55). HR keeps a register of university property (laptops,
   phones, keys, vehicles, tools, furniture and other items) with tag and serial number, category, condition, unit and
   location, purchase date and value, and status (in store, issued, under repair, lost, disposed). HR issues an item in
