@@ -145,7 +145,7 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
-- Added staff medical records (`medical` package, migration V53), kept apart from the rest of the staff file. The staff
+- Added staff medical records (`medical` package, migration V59), kept apart from the rest of the staff file. The staff
   clinic records fitness-for-duty checks (pre-employment, periodic, return to work) with examiner, outcome (fit, fit with
   restrictions, unfit, review on a date), clinical notes and the next due date; overdue and soon-due checks appear in
   "Waiting for you". Sick notes record the days off, issuing doctor and reason, and can be recorded as approved sick
