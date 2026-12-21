@@ -48,6 +48,8 @@ import { ManageSurveysPage } from '../features/surveys/ManageSurveysPage';
 import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
 import { IdCardsPage } from '../features/idcards/IdCardsPage';
 import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
+import { MyServicePage } from '../features/longservice/MyServicePage';
+import { LongServicePage } from '../features/longservice/LongServicePage';
 import { CommitteesPage } from '../features/committees/CommitteesPage';
 import { CommitteeDetailPage } from '../features/committees/CommitteeDetailPage';
 import { MyCommitteesPage } from '../features/committees/MyCommitteesPage';
@@ -125,6 +127,7 @@ export function AppRouter() {
         <Route path="/overtime/approvals" element={<OvertimeApprovalsPage />} />
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
+        <Route path="/my-service" element={<MyServicePage />} />
         <Route path="/my-committees" element={<MyCommitteesPage />} />
         <Route path="/committees/:id" element={<CommitteeDetailPage />} />
         <Route path="/my-property" element={<MyPropertyPage />} />
@@ -278,6 +281,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="ID_CARD_MANAGE">
               <RequireHrStepUp>
                 <IdCardsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/long-service"
+          element={
+            <ProtectedRoute requiredPermission="AWARD_MANAGE">
+              <RequireHrStepUp>
+                <LongServicePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
