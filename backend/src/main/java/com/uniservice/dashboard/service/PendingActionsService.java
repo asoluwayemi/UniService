@@ -64,6 +64,7 @@ public class PendingActionsService {
     private final com.uniservice.announcements.service.AnnouncementService announcementService;
     private final com.uniservice.idcards.service.IdCardService idCardService;
     private final com.uniservice.committees.service.CommitteeService committeeService;
+    private final com.uniservice.surveys.service.SurveyService surveyService;
     private final com.uniservice.overtime.service.OvertimeService overtimeService;
     private final com.uniservice.travel.service.TravelService travelService;
     private final Clock clock;
@@ -86,6 +87,9 @@ public class PendingActionsService {
         collect("committees", out, list -> committeeService.openActionsFor(user).forEach(a -> list.add(PendingAction.item(
                 "Committees", "Action: " + a.description(), "From " + a.committeeName() + ", " + a.meetingTitle(),
                 "/my-committees", a.dueOn(), today))));
+        collect("surveys", out, list -> surveyService.awaitingResponse(user).forEach(s -> list.add(
+                PendingAction.item("Surveys", "Answer the " + (s.kind() == com.uniservice.surveys.entity.SurveyKind.POLL ? "poll" : "survey") + ": " + s.title(),
+                        "Open until " + s.closesOn() + (s.anonymous() ? ". Your answers are anonymous." : ""), "/surveys", s.closesOn(), today))));
         collect("leave", out, list -> leaveActions(user, today, list));
         collect("overtime", out, list -> queue(list, "Overtime", "Overtime claims to decide", "/overtime/approvals", overtimeService.countAwaitingDecision(user)));
         collect("appraisal review", out, list -> appraisals.listPendingMyAction(user).forEach(a -> list.add(PendingAction.item(
