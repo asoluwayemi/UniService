@@ -4,6 +4,8 @@ import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.auth.service.RefreshTokenService;
 import com.uniservice.notification.service.NotificationService;
+import com.uniservice.property.repository.PropertyAssignmentRepository;
+import com.uniservice.property.service.PropertyService;
 import com.uniservice.separation.dto.SeparationDtos.*;
 import com.uniservice.separation.entity.*;
 import com.uniservice.separation.repository.ExitClearanceTaskRepository;
@@ -28,12 +30,15 @@ public class SeparationService {
     /** Department, task. Generated when a separation is approved. */
     static final List<String[]> DEFAULT_CLEARANCE = List.of(
             new String[]{"Line manager", "Handover of duties and work in progress"},
-            new String[]{"Facilities", "Return of university property and equipment"},
+            new String[]{"Facilities", SeparationService.PROPERTY_TASK},
             new String[]{"Security", "Return of staff ID card and keys"},
             new String[]{"Library", "Library clearance (no outstanding loans)"},
             new String[]{"Finance", "Finance clearance (loans, advances, imprests)"},
             new String[]{"ICT", "Revoke system access and archive institutional email"},
             new String[]{"HR", "Exit interview"});
+
+    /** The clearance item that lists, and waits for, university property the leaver still holds. */
+    static final String PROPERTY_TASK = "Return of university property and equipment";
 
     private static final List<SeparationStatus> OPEN = List.of(SeparationStatus.SUBMITTED, SeparationStatus.APPROVED);
 
@@ -44,6 +49,7 @@ public class SeparationService {
     private final RefreshTokenService refreshTokens;
     private final NotificationService notifications;
     private final Clock clock;
+    private final PropertyAssignmentRepository propertyAssignments;
 
     // ---- staff self service ----
 
@@ -147,6 +153,11 @@ public class SeparationService {
     @Transactional
     public ClearanceTaskResponse clear(Long taskId, ClearanceUpdateRequest update, User actor) {
         ExitClearanceTask t = findTask(taskId);
+        List<String> held = propertyHeld(t);
+        if (!held.isEmpty()) {
+            throw new IllegalArgumentException(held.size() + " item(s) of university property are still with this staff member: "
+                    + String.join(", ", held) + ". Record their return first.");
+        }
         t.setStatus(ClearanceStatus.CLEARED);
         t.setNotes(update.notes());
         t.setCompletedBy(actor.getUsername());
@@ -277,6 +288,13 @@ public class SeparationService {
 
     private ClearanceTaskResponse toResponse(ExitClearanceTask t) {
         return new ClearanceTaskResponse(t.getId(), t.getSeparationRequest().getId(), t.getTitle(), t.getDepartment(),
-                t.getStatus(), t.getNotes(), t.getCompletedBy(), t.getCompletedAt());
+                t.getStatus(), t.getNotes(), t.getCompletedBy(), t.getCompletedAt(), propertyHeld(t));
+    }
+
+    /** Items the leaver still holds, for the property clearance item only; empty for every other item. */
+    private List<String> propertyHeld(ExitClearanceTask t) {
+        if (!PROPERTY_TASK.equals(t.getTitle())) return List.of();
+        return propertyAssignments.findByStaffProfileAndReturnedOnIsNullOrderByIssuedOnAscIdAsc(t.getSeparationRequest().getStaffProfile())
+                .stream().map(a -> PropertyService.describe(a.getItem())).toList();
     }
 }

@@ -9,7 +9,19 @@
     <title>UniService</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app script has loaded; React replaces it on first render. -->
+      <style>
+        .boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
+        .boot-spin{width:36px;height:36px;border:4px solid #dbeafe;border-top-color:#1d4ed8;border-radius:50%;animation:boot-spin .8s linear infinite}
+        @keyframes boot-spin{to{transform:rotate(360deg)}}
+        @media (prefers-reduced-motion:reduce){.boot-spin{animation:none;border-color:#1d4ed8}}
+      </style>
+      <div class="boot" role="status" aria-live="polite">
+        <div class="boot-spin" aria-hidden="true"></div>
+        <span>Loading UniService…</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
