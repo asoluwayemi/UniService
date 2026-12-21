@@ -75,6 +75,7 @@ import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import PollIcon from '@mui/icons-material/PollOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
+import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
@@ -177,6 +178,7 @@ export function DashboardLayout() {
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
         hasPermission('PROPERTY_MANAGE') && i('University property', '/property', <InventoryIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
+        hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
         hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
@@ -216,6 +218,7 @@ export function DashboardLayout() {
       i('My documents', '/my-documents', <DescriptionIcon fontSize="small" />),
       i('My letters', '/my-letters', <MailIcon fontSize="small" />),
       i('My ID card', '/my-id-card', <ContactsIcon fontSize="small" />),
+      i('My committees', '/my-committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
       i('My property', '/my-property', <InventoryIcon fontSize="small" />),
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
