@@ -70,6 +70,9 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.announcements.service.AnnouncementService announcementService;
     @Mock private com.uniservice.idcards.service.IdCardService idCardService;
     @Mock private com.uniservice.medical.service.MedicalService medicalService;
+    @Mock private com.uniservice.awards.service.LongServiceService longService;
+    @Mock private com.uniservice.committees.service.CommitteeService committeeService;
+    @Mock private com.uniservice.surveys.service.SurveyService surveyService;
     @Mock private com.uniservice.overtime.service.OvertimeService overtimeService;
     @Mock private com.uniservice.travel.service.TravelService travelService;
 
@@ -81,7 +84,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, overtimeService, travelService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -235,6 +238,15 @@ class PendingActionsServiceTest {
     }
 
     @Test
+    void hrWithAwardManage_seesMilestonesWithoutAnAward() {
+        when(longService.countDueWithoutAward()).thenReturn(3L);
+        assertThat(service.actionsFor(user, Set.of("AWARD_MANAGE"))).singleElement().satisfies(a -> {
+            assertThat(a.title()).isEqualTo("Service milestones reached without an award");
+            assertThat(a.count()).isEqualTo(3);
+        });
+    }
+
+    @Test
     void aFailingSource_isSkipped_andTheRestStillShow() {
         when(cases.findByStaffProfileOrderByCreatedAtDesc(profile)).thenThrow(new IllegalStateException("boom"));
         when(leave.pending(user)).thenReturn(List.of(mock(LeaveRequestResponse.class)));
@@ -249,5 +261,23 @@ class PendingActionsServiceTest {
 
         assertThat(service.actionsFor(user, Set.of())).extracting(PendingAction::title).containsExactly("Leave requests to review");
         verifyNoInteractions(cases, documents);
+    }
+
+    @Test
+    void committeeActionItemsAreListedForTheirOwner_andTermsEndingForCommitteeManagers() {
+        var action = new com.uniservice.committees.dto.CommitteeDtos.ActionView(1L, 2L, 3L, "Senate", "Regular meeting",
+                null, "Draft the report", 10L, "Ada Obi", TODAY.minusDays(1),
+                com.uniservice.committees.entity.ActionItemStatus.OPEN, null, null, true);
+        when(committeeService.openActionsFor(user)).thenReturn(List.of(action));
+        when(committeeService.countTermsEnding()).thenReturn(2L);
+
+        List<PendingAction> staffView = service.actionsFor(user, Set.of());
+        assertThat(staffView).extracting(PendingAction::title).containsExactly("Action: Draft the report");
+        assertThat(staffView.get(0).overdue()).isTrue();
+        assertThat(staffView.get(0).link()).isEqualTo("/my-committees");
+
+        List<PendingAction> managerView = service.actionsFor(user, Set.of("COMMITTEE_MANAGE"));
+        assertThat(managerView).extracting(PendingAction::title)
+                .contains("Committee terms ending within 60 days");
     }
 }

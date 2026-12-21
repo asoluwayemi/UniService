@@ -4,6 +4,9 @@ import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.auth.service.RefreshTokenService;
 import com.uniservice.notification.service.NotificationService;
+import com.uniservice.property.entity.PropertyAssignment;
+import com.uniservice.property.entity.PropertyItem;
+import com.uniservice.property.repository.PropertyAssignmentRepository;
 import com.uniservice.separation.dto.SeparationDtos.*;
 import com.uniservice.separation.entity.*;
 import com.uniservice.separation.repository.ExitClearanceTaskRepository;
@@ -40,6 +43,7 @@ class SeparationServiceTest {
     @Mock private UserRepository users;
     @Mock private RefreshTokenService refreshTokens;
     @Mock private NotificationService notifications;
+    @Mock private PropertyAssignmentRepository propertyAssignments;
 
     private SeparationService service;
     private final LocalDate today = LocalDate.of(2027, 3, 1);
@@ -50,7 +54,7 @@ class SeparationServiceTest {
     @BeforeEach
     void setUp() {
         service = new SeparationService(requests, tasks, staffProfiles, users, refreshTokens, notifications,
-                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC));
+                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments);
         staffUser = new User();
         staffUser.setId(1L);
         staffUser.setUsername("staff");
@@ -208,5 +212,59 @@ class SeparationServiceTest {
         assertThatThrownBy(() -> service.initiate(10L,
                 new SubmitSeparationRequest(SeparationType.CONTRACT_END, null, today), hr))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("already separated");
+    }
+
+    private ExitClearanceTask propertyTask(SeparationRequest r) {
+        ExitClearanceTask t = ExitClearanceTask.builder().separationRequest(r).department("Facilities")
+                .title("Return of university property and equipment").build();
+        t.setId(9L);
+        when(tasks.findById(9L)).thenReturn(Optional.of(t));
+        return t;
+    }
+
+    private PropertyAssignment held(String name, String tag) {
+        PropertyItem item = PropertyItem.builder().name(name).tagNumber(tag).build();
+        return PropertyAssignment.builder().item(item).staffProfile(profile).issuedOn(today.minusDays(100)).build();
+    }
+
+    @Test
+    void propertyClearanceListsItemsStillHeldAndCannotBeClearedUntilReturned() {
+        SeparationRequest r = request(SeparationStatus.APPROVED);
+        ExitClearanceTask t = propertyTask(r);
+        ExitClearanceTask other = ExitClearanceTask.builder().separationRequest(r).department("HR").title("Exit interview").build();
+        when(tasks.findBySeparationRequestOrderByIdAsc(r)).thenReturn(List.of(t, other));
+        when(propertyAssignments.findByStaffProfileAndReturnedOnIsNullOrderByIssuedOnAscIdAsc(profile))
+                .thenReturn(List.of(held("Dell laptop", "LT-1"), held("Office key", "KY-7")));
+
+        List<ClearanceTaskResponse> items = service.clearance(50L);
+        assertThat(items.get(0).outstandingProperty()).containsExactly("Dell laptop (tag LT-1)", "Office key (tag KY-7)");
+        assertThat(items.get(1).outstandingProperty()).isEmpty();
+
+        assertThatThrownBy(() -> service.clear(9L, new ClearanceUpdateRequest(null), hr))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("2 item(s)").hasMessageContaining("LT-1");
+        assertThat(t.getStatus()).isEqualTo(ClearanceStatus.PENDING);
+        verify(tasks, never()).save(t);
+    }
+
+    @Test
+    void propertyClearanceCanBeClearedOnceEverythingIsReturned() {
+        SeparationRequest r = request(SeparationStatus.APPROVED);
+        ExitClearanceTask t = propertyTask(r);
+        when(propertyAssignments.findByStaffProfileAndReturnedOnIsNullOrderByIssuedOnAscIdAsc(profile)).thenReturn(List.of());
+
+        ClearanceTaskResponse res = service.clear(9L, new ClearanceUpdateRequest("All returned"), hr);
+
+        assertThat(res.status()).isEqualTo(ClearanceStatus.CLEARED);
+        assertThat(res.outstandingProperty()).isEmpty();
+    }
+
+    @Test
+    void otherClearanceItemsDoNotLookAtProperty() {
+        SeparationRequest r = request(SeparationStatus.APPROVED);
+        ExitClearanceTask t = ExitClearanceTask.builder().separationRequest(r).department("HR").title("Exit interview").build();
+        when(tasks.findById(9L)).thenReturn(Optional.of(t));
+
+        assertThat(service.clear(9L, new ClearanceUpdateRequest(null), hr).status()).isEqualTo(ClearanceStatus.CLEARED);
+        verifyNoInteractions(propertyAssignments);
     }
 }

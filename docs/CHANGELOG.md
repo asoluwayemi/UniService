@@ -155,6 +155,43 @@
   time someone opens another person's medical file it is written to the audit log. Staff see their own records on My
   health and ask to add or remove dependants for HR or clinic approval. New `MEDICAL_OFFICER` role and
   `MEDICAL_MANAGE` permission (for MEDICAL_OFFICER and SYSTEM_ADMIN), behind HR verification.
+- Long-service awards (`awards` package, migration V58). Years of service count from the date of first appointment, or the
+  date of hire when that is not recorded. HR sees everyone serving who completes a milestone in a chosen year (10, 15, 20,
+  25, 30 and 35 years by default; HR can change the list) and every service anniversary in the next 90 days. HR records
+  one award per person per milestone (date presented, certificate, plaque, cash gift with amount, gift or other, ceremony,
+  notes and signatory); recording the same milestone twice is refused. Each award prints as an A4 landscape certificate on
+  the university letterhead. The staff member is told when an award is recorded (HR can turn this off). Staff see their
+  length of service, next milestone and awards on My service and download their certificates. Milestones reached in the
+  past year without an award appear in HR's "Waiting for you" panel. New `AWARD_MANAGE` permission for HR_ADMIN and
+  SYSTEM_ADMIN, behind HR verification.
+- Committees and boards (`committees` package, migration V57): a register of Senate, Council committees, faculty
+  boards, appointments & promotions panels, standing committees and ad-hoc panels, with type, optional parent unit,
+  terms of reference, secretary and status (active or dissolved). Members are staff with a role (chair, secretary,
+  member, ex-officio), how they joined (elected, appointed, by office) and a term; seats ending within 60 days are listed
+  for HR and counted in "Waiting for you". Meetings have a date and time, venue, agenda, minutes (text and an optional
+  uploaded file), attendance (present, apologies, absent) and action items with an owner and due date. Members are
+  notified when a meeting is scheduled, moved or cancelled; owners see open action items in "Waiting for you" and on
+  the new My committees page, and mark them done. Meetings and minutes are only shown to current members, the
+  secretary and HR; the secretary runs the committee's meetings without needing HR rights. New `COMMITTEE_MANAGE`
+  permission for HR_ADMIN and SYSTEM_ADMIN.
+- Staff surveys (`surveys` package, migration V56). HR writes surveys and one-question quick polls with single-choice,
+  multiple-choice, rating (1–5), yes/no and free-text questions, each optional or required. A survey goes to all staff,
+  academic or non-academic staff, and/or chosen units with their sub-units (the announcement audience rules), and has an
+  open and a close date. Publishing notifies the audience; staff answer once on the new Surveys page, and unanswered open
+  surveys appear in "Waiting for you". A survey is named or anonymous: an anonymous response is stored with no person,
+  time or author, and only a separate record notes that someone has answered. HR sees the response rate and per-question
+  counts and percentages as bar charts, free-text answers, a CSV export and, for named surveys only, who has not answered.
+  Anonymous results are totals only, with a question's breakdown hidden until at least 5 people have answered it. New
+  `SURVEY_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- University property (`property` package, migration V55). HR keeps a register of university property (laptops,
+  phones, keys, vehicles, tools, furniture and other items) with tag and serial number, category, condition, unit and
+  location, purchase date and value, and status (in store, issued, under repair, lost, disposed). HR issues an item in
+  store to a staff member (date, condition out, optional expected return date; the staff member is notified) and records
+  its return (date, condition in, notes), sending it back to store or for repair, or recording it lost. Every loan is kept,
+  so HR sees the full history of each item and of each staff member; items past their return date show as overdue. Staff
+  see what they hold, and what they returned, on My property. On exit clearance the "Return of university property and
+  equipment" item lists what the leaver still holds and cannot be cleared until every item is returned. New
+  `PROPERTY_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
 - Overtime claims (`overtime` package, migration V52). Non-academic staff claim extra hours already worked (within 90
   days) by start and end time (overnight shifts allowed) or hours, with the work done; Saturdays and Sundays count as
   weekend work and staff can mark a public holiday. Claims for one month may not go over the monthly limit HR sets.

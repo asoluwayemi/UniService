@@ -155,12 +155,19 @@ export function OffboardingPage() {
                 {tasks.map((t) => (
                   <TableRow key={t.id}>
                     <TableCell>{t.department}</TableCell>
-                    <TableCell>{t.title}{t.notes && <Typography variant="caption" display="block">{t.notes}</Typography>}</TableCell>
+                    <TableCell>
+                      {t.title}{t.notes && <Typography variant="caption" display="block">{t.notes}</Typography>}
+                      {(t.outstandingProperty?.length ?? 0) > 0 && (
+                        <Typography variant="caption" display="block" color="warning.main">
+                          Still held: {t.outstandingProperty!.join(", ")}. Record their return under University property before clearing.
+                        </Typography>
+                      )}
+                    </TableCell>
                     <TableCell><Chip size="small" label={t.status === 'CLEARED' ? 'Cleared' : 'Pending'} color={t.status === 'CLEARED' ? 'success' : 'default'} /></TableCell>
                     <TableCell>{t.completedBy ?? '—'}</TableCell>
                     <TableCell align="right">
                       {selected.status === 'APPROVED' && (t.status === 'PENDING'
-                        ? <Button size="small" onClick={() => {
+                        ? <Button size="small" disabled={(t.outstandingProperty?.length ?? 0) > 0} onClick={() => {
                             const notes = window.prompt('Notes (optional)') ?? '';
                             run(() => httpClient.post(`/api/separations/clearance/${t.id}/clear`, { notes: notes || null }), `${t.department} cleared.`);
                           }}>Clear</Button>
