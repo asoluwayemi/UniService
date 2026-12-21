@@ -46,6 +46,8 @@ import { ManageAnnouncementsPage } from '../features/announcements/ManageAnnounc
 import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
 import { IdCardsPage } from '../features/idcards/IdCardsPage';
 import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
+import { MyPropertyPage } from '../features/property/MyPropertyPage';
+import { PropertyPage } from '../features/property/PropertyPage';
 import { MyTravelPage } from '../features/travel/MyTravelPage';
 import { TravelApprovalsPage } from '../features/travel/TravelApprovalsPage';
 import { TravelManagePage } from '../features/travel/TravelManagePage';
@@ -118,6 +120,7 @@ export function AppRouter() {
         <Route path="/overtime/approvals" element={<OvertimeApprovalsPage />} />
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
+        <Route path="/my-property" element={<MyPropertyPage />} />
         <Route path="/my-travel" element={<MyTravelPage />} />
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
@@ -257,6 +260,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="ID_CARD_MANAGE">
               <RequireHrStepUp>
                 <IdCardsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/property"
+          element={
+            <ProtectedRoute requiredPermission="PROPERTY_MANAGE">
+              <RequireHrStepUp>
+                <PropertyPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

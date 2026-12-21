@@ -145,6 +145,15 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- University property (`property` package, migration V55). HR keeps a register of university property (laptops,
+  phones, keys, vehicles, tools, furniture and other items) with tag and serial number, category, condition, unit and
+  location, purchase date and value, and status (in store, issued, under repair, lost, disposed). HR issues an item in
+  store to a staff member (date, condition out, optional expected return date; the staff member is notified) and records
+  its return (date, condition in, notes), sending it back to store or for repair, or recording it lost. Every loan is kept,
+  so HR sees the full history of each item and of each staff member; items past their return date show as overdue. Staff
+  see what they hold, and what they returned, on My property. On exit clearance the "Return of university property and
+  equipment" item lists what the leaver still holds and cannot be cleared until every item is returned. New
+  `PROPERTY_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
 - Overtime claims (`overtime` package, migration V52). Non-academic staff claim extra hours already worked (within 90
   days) by start and end time (overnight shifts allowed) or hours, with the work done; Saturdays and Sundays count as
   weekend work and staff can mark a public holiday. Claims for one month may not go over the monthly limit HR sets.

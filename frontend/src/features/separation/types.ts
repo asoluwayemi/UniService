@@ -37,6 +37,8 @@ export interface ClearanceTask {
   notes: string | null;
   completedBy: string | null;
   completedAt: string | null;
+  /** University property the leaver still holds; only on the property clearance item. */
+  outstandingProperty?: string[];
 }
 
 export const STATUS_COLOR: Record<SeparationStatus, 'default' | 'info' | 'success' | 'error' | 'warning'> = {
