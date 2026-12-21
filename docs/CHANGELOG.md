@@ -145,7 +145,7 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
-- Staff surveys (`surveys` package, migration V48). HR writes surveys and one-question quick polls with single-choice,
+- Staff surveys (`surveys` package, migration V56). HR writes surveys and one-question quick polls with single-choice,
   multiple-choice, rating (1–5), yes/no and free-text questions, each optional or required. A survey goes to all staff,
   academic or non-academic staff, and/or chosen units with their sub-units (the announcement audience rules), and has an
   open and a close date. Publishing notifies the audience; staff answer once on the new Surveys page, and unanswered open
