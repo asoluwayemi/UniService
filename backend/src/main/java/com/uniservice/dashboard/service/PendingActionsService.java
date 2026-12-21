@@ -63,6 +63,7 @@ public class PendingActionsService {
     private final com.uniservice.letters.service.LetterService letterService;
     private final com.uniservice.announcements.service.AnnouncementService announcementService;
     private final com.uniservice.idcards.service.IdCardService idCardService;
+    private final com.uniservice.medical.service.MedicalService medicalService;
     private final com.uniservice.awards.service.LongServiceService longService;
     private final com.uniservice.committees.service.CommitteeService committeeService;
     private final com.uniservice.surveys.service.SurveyService surveyService;
@@ -191,6 +192,13 @@ public class PendingActionsService {
         }
         if (authorities.contains("ID_CARD_MANAGE")) {
             queue(list, "ID cards", "ID card requests to issue", "/id-cards", idCardService.countRequested());
+        }
+        if (authorities.contains("MEDICAL_MANAGE")) {
+            queue(list, "Medical", "Fitness-for-duty checks overdue", "/medical", medicalService.countOverdueChecks());
+            queue(list, "Medical", "Fitness-for-duty checks due in the next 30 days", "/medical", medicalService.countChecksDueSoon());
+        }
+        if (authorities.contains("MEDICAL_MANAGE") || authorities.contains("ROLE_HR_ADMIN")) {
+            queue(list, "Medical", "Health-insurance dependant changes to approve", "/medical", medicalService.countDependantRequests());
         }
         if (authorities.contains("AWARD_MANAGE")) {
             queue(list, "Long service", "Service milestones reached without an award", "/long-service", longService.countDueWithoutAward());

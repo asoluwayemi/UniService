@@ -37,6 +37,8 @@ public class LeaveRequestService {
         int currentYear = LocalDate.now().getYear();
         List<LeaveRequest> approvedThisYear = repository.findByStaffProfileOrderByCreatedAtDesc(profile).stream()
                 .filter(r -> r.getStatus() == LeaveStatus.APPROVED && r.getStartDate().getYear() == currentYear)
+                // Sick leave backed by a medical certificate does not use up annual leave.
+                .filter(r -> r.getLeaveType() != LeaveType.SICK)
                 .toList();
 
         int usedDays = approvedThisYear.stream().mapToInt(LeaveRequest::getNumberOfDays).sum();
@@ -185,6 +187,30 @@ public class LeaveRequestService {
         request.setStatus(LeaveStatus.CANCELLED);
         return LeaveRequestResponse.from(repository.save(request));
     }
+
+    /**
+     * Records sick leave certified by the staff clinic: already approved, outside the annual balance, and with a
+     * neutral reason so the diagnosis never reaches the leave module (or anyone who can read it).
+     */
+    @Transactional
+    public LeaveRequest recordCertifiedSickLeave(StaffProfile profile, LocalDate startDate, LocalDate endDate, User recordedBy) {
+        if (endDate.isBefore(startDate)) throw new IllegalArgumentException("End date must not be before start date");
+        int days = Math.toIntExact(ChronoUnit.DAYS.between(startDate, endDate) + 1);
+        return repository.save(LeaveRequest.builder()
+                .staffProfile(profile)
+                .leaveType(LeaveType.SICK)
+                .startDate(startDate)
+                .endDate(endDate)
+                .numberOfDays(days)
+                .reason(CERTIFIED_SICK_LEAVE_REASON)
+                .status(LeaveStatus.APPROVED)
+                .reviewer(recordedBy)
+                .reviewerComment("Recorded from a staff clinic sick note")
+                .reviewedAt(Instant.now())
+                .build());
+    }
+
+    public static final String CERTIFIED_SICK_LEAVE_REASON = "Sick leave (medical certificate on file)";
 
     /** Who else in the requester's unit is away, or asking to be, on any of the requested days. */
     @Transactional(readOnly = true)

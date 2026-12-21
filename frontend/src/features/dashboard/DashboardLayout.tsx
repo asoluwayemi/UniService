@@ -76,6 +76,7 @@ import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import PollIcon from '@mui/icons-material/PollOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
+import MedicalServicesIcon from '@mui/icons-material/MedicalServicesOutlined';
 import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
@@ -177,6 +178,7 @@ export function DashboardLayout() {
         hasPermission('DOCUMENT_MANAGE') && i('Staff documents', '/staff-documents', <FolderIcon fontSize="small" />),
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
+        (hasPermission('MEDICAL_MANAGE') || hasRole('HR_ADMIN')) && i('Medical records', '/medical', <MedicalServicesIcon fontSize="small" />),
         hasPermission('AWARD_MANAGE') && i('Long-service awards', '/long-service', <EmojiEventsIcon fontSize="small" />),
         hasPermission('PROPERTY_MANAGE') && i('University property', '/property', <InventoryIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
@@ -220,6 +222,7 @@ export function DashboardLayout() {
       i('My documents', '/my-documents', <DescriptionIcon fontSize="small" />),
       i('My letters', '/my-letters', <MailIcon fontSize="small" />),
       i('My ID card', '/my-id-card', <ContactsIcon fontSize="small" />),
+      i('My health', '/my-health', <MedicalServicesIcon fontSize="small" />),
       i('My service', '/my-service', <EmojiEventsIcon fontSize="small" />),
       i('My committees', '/my-committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
       i('My property', '/my-property', <InventoryIcon fontSize="small" />),

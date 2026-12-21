@@ -48,6 +48,8 @@ import { ManageSurveysPage } from '../features/surveys/ManageSurveysPage';
 import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
 import { IdCardsPage } from '../features/idcards/IdCardsPage';
 import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
+import { MyHealthPage } from '../features/medical/MyHealthPage';
+import { MedicalRecordsPage, RequireMedicalAccess } from '../features/medical/MedicalRecordsPage';
 import { MyServicePage } from '../features/longservice/MyServicePage';
 import { LongServicePage } from '../features/longservice/LongServicePage';
 import { CommitteesPage } from '../features/committees/CommitteesPage';
@@ -127,6 +129,7 @@ export function AppRouter() {
         <Route path="/overtime/approvals" element={<OvertimeApprovalsPage />} />
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
+        <Route path="/my-health" element={<MyHealthPage />} />
         <Route path="/my-service" element={<MyServicePage />} />
         <Route path="/my-committees" element={<MyCommitteesPage />} />
         <Route path="/committees/:id" element={<CommitteeDetailPage />} />
@@ -262,6 +265,18 @@ export function AppRouter() {
               <RequireHrStepUp>
                 <ManageAnnouncementsPage />
               </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/medical"
+          element={
+            <ProtectedRoute>
+              <RequireMedicalAccess>
+                <RequireHrStepUp>
+                  <MedicalRecordsPage />
+                </RequireHrStepUp>
+              </RequireMedicalAccess>
             </ProtectedRoute>
           }
         />

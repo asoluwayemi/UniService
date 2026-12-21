@@ -69,6 +69,7 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.letters.service.LetterService letterService;
     @Mock private com.uniservice.announcements.service.AnnouncementService announcementService;
     @Mock private com.uniservice.idcards.service.IdCardService idCardService;
+    @Mock private com.uniservice.medical.service.MedicalService medicalService;
     @Mock private com.uniservice.awards.service.LongServiceService longService;
     @Mock private com.uniservice.committees.service.CommitteeService committeeService;
     @Mock private com.uniservice.surveys.service.SurveyService surveyService;
@@ -83,7 +84,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, longService, committeeService, surveyService, overtimeService, travelService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -221,6 +222,19 @@ class PendingActionsServiceTest {
         assertThat(service.actionsFor(user, Set.of("STAFF_WRITE"))).extracting(PendingAction::title)
                 .containsExactlyInAnyOrder("Profile change requests to review", "Probations ending: confirm or extend",
                         "Retirements due with no exit case yet", "Posts with more staff than approved");
+    }
+
+    @Test
+    void medicalQueues_showDueChecksToMedicalStaff_andDependantChangesToHrToo() {
+        when(medicalService.countOverdueChecks()).thenReturn(2L);
+        when(medicalService.countChecksDueSoon()).thenReturn(0L);
+        when(medicalService.countDependantRequests()).thenReturn(1L);
+
+        assertThat(service.actionsFor(user, Set.of("MEDICAL_MANAGE"))).extracting(PendingAction::title)
+                .containsExactlyInAnyOrder("Fitness-for-duty checks overdue", "Health-insurance dependant changes to approve");
+        assertThat(service.actionsFor(user, Set.of("ROLE_HR_ADMIN"))).extracting(PendingAction::title)
+                .containsExactly("Health-insurance dependant changes to approve");
+        assertThat(service.actionsFor(user, Set.of("STAFF_READ"))).isEmpty();
     }
 
     @Test
