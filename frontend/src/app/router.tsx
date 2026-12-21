@@ -1,92 +1,98 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { lazyPage } from './lazyPage';
+import { PageLoadBoundary } from '../components/PageLoadBoundary';
 import { LoginPage } from '../features/auth/pages/LoginPage';
-import { ProfileChangesPage } from '../features/profilechange/ProfileChangesPage';
-import { TenurePage } from '../features/tenure/TenurePage';
-import { EstablishmentPage } from '../features/establishment/EstablishmentPage';
-import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
-import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { DashboardLayout } from '../features/dashboard/DashboardLayout';
-import { DashboardHome } from '../features/dashboard/DashboardHome';
-import { ChangePasswordPage } from '../features/account/ChangePasswordPage';
-import { UsersPage } from '../features/admin/UsersPage';
-import { OrgUnitsPage } from '../features/organization/OrgUnitsPage';
-import { MyRequestsPage } from '../features/organization/MyRequestsPage';
-import { ApprovalsPage } from '../features/organization/ApprovalsPage';
-import { StaffDirectoryPage } from '../features/staff/StaffDirectoryPage';
-import { StaffProfileDetailPage } from '../features/staff/StaffProfileDetailPage';
-import { MyProfilePage } from '../features/staff/MyProfilePage';
-import { AppraisalCyclesPage } from '../features/appraisal/AppraisalCyclesPage';
-import { MyAppraisalPage } from '../features/appraisal/MyAppraisalPage';
-import { PendingAppraisalActionsPage } from '../features/appraisal/PendingAppraisalActionsPage';
-import { AppraisalDetailPage } from '../features/appraisal/AppraisalDetailPage';
-import { TotpEnrollPage } from '../features/hr/TotpEnrollPage';
-import { HrStepUpPage } from '../features/hr/HrStepUpPage';
-import { HrPortalHome } from '../features/hr/HrPortalHome';
-import { LeaveRequestsPage } from '../features/leave/LeaveRequestsPage';
-import { LeaveCalendarPage } from '../features/leave/LeaveCalendarPage';
-import { CareerProgressionPage } from '../features/promotion/CareerProgressionPage';
-import { PromotionReviewPage } from '../features/promotion/PromotionReviewPage';
-import { PromotionApplicationDetailPage } from '../features/promotion/PromotionApplicationDetailPage';
-import { DeveloperPage } from '../features/devops/DeveloperPage';
-import { RecruitmentPage } from '../features/recruitment/RecruitmentPage';
-import { CareersPage } from '../features/recruitment/CareersPage';
-import { MyOnboardingPage } from '../features/recruitment/MyOnboardingPage';
-import { PayrollPage } from '../features/payroll/PayrollPage';
-import { MyPayslipsPage } from '../features/payroll/MyPayslipsPage';
-import { MyLoansPage } from '../features/loans/MyLoansPage';
-import { LoansPage } from '../features/loans/LoansPage';
-import { MyOvertimePage } from '../features/overtime/MyOvertimePage';
-import { OvertimeApprovalsPage } from '../features/overtime/OvertimeApprovalsPage';
-import { OvertimePage } from '../features/overtime/OvertimePage';
-import { MyLettersPage } from '../features/letters/MyLettersPage';
-import { LettersPage } from '../features/letters/LettersPage';
-import { VerifyLetterPage } from '../features/letters/VerifyLetterPage';
-import { AnnouncementsPage } from '../features/announcements/AnnouncementsPage';
-import { ManageAnnouncementsPage } from '../features/announcements/ManageAnnouncementsPage';
-import { SurveysPage } from '../features/surveys/SurveysPage';
-import { ManageSurveysPage } from '../features/surveys/ManageSurveysPage';
-import { MyIdCardPage } from '../features/idcards/MyIdCardPage';
-import { IdCardsPage } from '../features/idcards/IdCardsPage';
-import { VerifyCardPage } from '../features/idcards/VerifyCardPage';
-import { MyHealthPage } from '../features/medical/MyHealthPage';
-import { MedicalRecordsPage, RequireMedicalAccess } from '../features/medical/MedicalRecordsPage';
-import { MyServicePage } from '../features/longservice/MyServicePage';
-import { LongServicePage } from '../features/longservice/LongServicePage';
-import { CommitteesPage } from '../features/committees/CommitteesPage';
-import { CommitteeDetailPage } from '../features/committees/CommitteeDetailPage';
-import { MyCommitteesPage } from '../features/committees/MyCommitteesPage';
-import { MyPropertyPage } from '../features/property/MyPropertyPage';
-import { PropertyPage } from '../features/property/PropertyPage';
-import { MyTravelPage } from '../features/travel/MyTravelPage';
-import { TravelApprovalsPage } from '../features/travel/TravelApprovalsPage';
-import { TravelManagePage } from '../features/travel/TravelManagePage';
-import { MyAttendancePage } from '../features/attendance/MyAttendancePage';
-import { AttendanceReportPage } from '../features/attendance/AttendanceReportPage';
-import { ReportsPage } from '../features/reports/ReportsPage';
-import { AuditLogPage } from '../features/audit/AuditLogPage';
-import { MyDocumentsPage } from '../features/documents/MyDocumentsPage';
-import { StaffDocumentsPage } from '../features/documents/StaffDocumentsPage';
-import { MyExitPage } from '../features/separation/MyExitPage';
-import { OffboardingPage } from '../features/separation/OffboardingPage';
-import { MyTrainingPage } from '../features/training/MyTrainingPage';
-import { TrainingPage } from '../features/training/TrainingPage';
-import { MyCasesPage } from '../features/discipline/MyCasesPage';
-import { DisciplinePage } from '../features/discipline/DisciplinePage';
-import { MyBenefitsPage } from '../features/benefits/MyBenefitsPage';
-import { BenefitsPage } from '../features/benefits/BenefitsPage';
-
-import { DeanPortalPage } from '../features/leadership/DeanPortalPage';
-import { HodPortalPage } from '../features/leadership/HodPortalPage';
-import { HouPortalPage } from '../features/leadership/HouPortalPage';
-import { AcademicPortalPage } from '../features/academic/AcademicPortalPage';
-
-import { BrandingSettingsPage } from '../features/settings/BrandingSettingsPage';
-import { NotFoundPage } from '../features/dashboard/NotFoundPage';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { RequireHrStepUp } from '../components/RequireHrStepUp';
 
+const ProfileChangesPage = lazyPage(() => import('../features/profilechange/ProfileChangesPage'), 'ProfileChangesPage');
+const TenurePage = lazyPage(() => import('../features/tenure/TenurePage'), 'TenurePage');
+const EstablishmentPage = lazyPage(() => import('../features/establishment/EstablishmentPage'), 'EstablishmentPage');
+const ForgotPasswordPage = lazyPage(() => import('../features/auth/pages/ForgotPasswordPage'), 'ForgotPasswordPage');
+const ResetPasswordPage = lazyPage(() => import('../features/auth/pages/ResetPasswordPage'), 'ResetPasswordPage');
+const DashboardHome = lazyPage(() => import('../features/dashboard/DashboardHome'), 'DashboardHome');
+const ChangePasswordPage = lazyPage(() => import('../features/account/ChangePasswordPage'), 'ChangePasswordPage');
+const UsersPage = lazyPage(() => import('../features/admin/UsersPage'), 'UsersPage');
+const OrgUnitsPage = lazyPage(() => import('../features/organization/OrgUnitsPage'), 'OrgUnitsPage');
+const MyRequestsPage = lazyPage(() => import('../features/organization/MyRequestsPage'), 'MyRequestsPage');
+const ApprovalsPage = lazyPage(() => import('../features/organization/ApprovalsPage'), 'ApprovalsPage');
+const StaffDirectoryPage = lazyPage(() => import('../features/staff/StaffDirectoryPage'), 'StaffDirectoryPage');
+const StaffProfileDetailPage = lazyPage(() => import('../features/staff/StaffProfileDetailPage'), 'StaffProfileDetailPage');
+const MyProfilePage = lazyPage(() => import('../features/staff/MyProfilePage'), 'MyProfilePage');
+const AppraisalCyclesPage = lazyPage(() => import('../features/appraisal/AppraisalCyclesPage'), 'AppraisalCyclesPage');
+const MyAppraisalPage = lazyPage(() => import('../features/appraisal/MyAppraisalPage'), 'MyAppraisalPage');
+const PendingAppraisalActionsPage = lazyPage(() => import('../features/appraisal/PendingAppraisalActionsPage'), 'PendingAppraisalActionsPage');
+const AppraisalDetailPage = lazyPage(() => import('../features/appraisal/AppraisalDetailPage'), 'AppraisalDetailPage');
+const TotpEnrollPage = lazyPage(() => import('../features/hr/TotpEnrollPage'), 'TotpEnrollPage');
+const HrStepUpPage = lazyPage(() => import('../features/hr/HrStepUpPage'), 'HrStepUpPage');
+const HrPortalHome = lazyPage(() => import('../features/hr/HrPortalHome'), 'HrPortalHome');
+const LeaveRequestsPage = lazyPage(() => import('../features/leave/LeaveRequestsPage'), 'LeaveRequestsPage');
+const LeaveCalendarPage = lazyPage(() => import('../features/leave/LeaveCalendarPage'), 'LeaveCalendarPage');
+const CareerProgressionPage = lazyPage(() => import('../features/promotion/CareerProgressionPage'), 'CareerProgressionPage');
+const PromotionReviewPage = lazyPage(() => import('../features/promotion/PromotionReviewPage'), 'PromotionReviewPage');
+const PromotionApplicationDetailPage = lazyPage(() => import('../features/promotion/PromotionApplicationDetailPage'), 'PromotionApplicationDetailPage');
+const DeveloperPage = lazyPage(() => import('../features/devops/DeveloperPage'), 'DeveloperPage');
+const RecruitmentPage = lazyPage(() => import('../features/recruitment/RecruitmentPage'), 'RecruitmentPage');
+const CareersPage = lazyPage(() => import('../features/recruitment/CareersPage'), 'CareersPage');
+const MyOnboardingPage = lazyPage(() => import('../features/recruitment/MyOnboardingPage'), 'MyOnboardingPage');
+const PayrollPage = lazyPage(() => import('../features/payroll/PayrollPage'), 'PayrollPage');
+const MyPayslipsPage = lazyPage(() => import('../features/payroll/MyPayslipsPage'), 'MyPayslipsPage');
+const MyLoansPage = lazyPage(() => import('../features/loans/MyLoansPage'), 'MyLoansPage');
+const LoansPage = lazyPage(() => import('../features/loans/LoansPage'), 'LoansPage');
+const MyOvertimePage = lazyPage(() => import('../features/overtime/MyOvertimePage'), 'MyOvertimePage');
+const OvertimeApprovalsPage = lazyPage(() => import('../features/overtime/OvertimeApprovalsPage'), 'OvertimeApprovalsPage');
+const OvertimePage = lazyPage(() => import('../features/overtime/OvertimePage'), 'OvertimePage');
+const MyLettersPage = lazyPage(() => import('../features/letters/MyLettersPage'), 'MyLettersPage');
+const LettersPage = lazyPage(() => import('../features/letters/LettersPage'), 'LettersPage');
+const VerifyLetterPage = lazyPage(() => import('../features/letters/VerifyLetterPage'), 'VerifyLetterPage');
+const AnnouncementsPage = lazyPage(() => import('../features/announcements/AnnouncementsPage'), 'AnnouncementsPage');
+const ManageAnnouncementsPage = lazyPage(() => import('../features/announcements/ManageAnnouncementsPage'), 'ManageAnnouncementsPage');
+const SurveysPage = lazyPage(() => import('../features/surveys/SurveysPage'), 'SurveysPage');
+const ManageSurveysPage = lazyPage(() => import('../features/surveys/ManageSurveysPage'), 'ManageSurveysPage');
+const MyIdCardPage = lazyPage(() => import('../features/idcards/MyIdCardPage'), 'MyIdCardPage');
+const IdCardsPage = lazyPage(() => import('../features/idcards/IdCardsPage'), 'IdCardsPage');
+const VerifyCardPage = lazyPage(() => import('../features/idcards/VerifyCardPage'), 'VerifyCardPage');
+const MyHealthPage = lazyPage(() => import('../features/medical/MyHealthPage'), 'MyHealthPage');
+const MedicalRecordsPage = lazyPage(() => import('../features/medical/MedicalRecordsPage'), 'MedicalRecordsPage');
+const RequireMedicalAccess = lazyPage(() => import('../features/medical/MedicalRecordsPage'), 'RequireMedicalAccess');
+const MyServicePage = lazyPage(() => import('../features/longservice/MyServicePage'), 'MyServicePage');
+const LongServicePage = lazyPage(() => import('../features/longservice/LongServicePage'), 'LongServicePage');
+const CommitteesPage = lazyPage(() => import('../features/committees/CommitteesPage'), 'CommitteesPage');
+const CommitteeDetailPage = lazyPage(() => import('../features/committees/CommitteeDetailPage'), 'CommitteeDetailPage');
+const MyCommitteesPage = lazyPage(() => import('../features/committees/MyCommitteesPage'), 'MyCommitteesPage');
+const MyPropertyPage = lazyPage(() => import('../features/property/MyPropertyPage'), 'MyPropertyPage');
+const PropertyPage = lazyPage(() => import('../features/property/PropertyPage'), 'PropertyPage');
+const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
+const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelApprovalsPage'), 'TravelApprovalsPage');
+const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
+const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
+const AttendanceReportPage = lazyPage(() => import('../features/attendance/AttendanceReportPage'), 'AttendanceReportPage');
+const ReportsPage = lazyPage(() => import('../features/reports/ReportsPage'), 'ReportsPage');
+const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage'), 'AuditLogPage');
+const MyDocumentsPage = lazyPage(() => import('../features/documents/MyDocumentsPage'), 'MyDocumentsPage');
+const StaffDocumentsPage = lazyPage(() => import('../features/documents/StaffDocumentsPage'), 'StaffDocumentsPage');
+const MyExitPage = lazyPage(() => import('../features/separation/MyExitPage'), 'MyExitPage');
+const OffboardingPage = lazyPage(() => import('../features/separation/OffboardingPage'), 'OffboardingPage');
+const MyTrainingPage = lazyPage(() => import('../features/training/MyTrainingPage'), 'MyTrainingPage');
+const TrainingPage = lazyPage(() => import('../features/training/TrainingPage'), 'TrainingPage');
+const MyCasesPage = lazyPage(() => import('../features/discipline/MyCasesPage'), 'MyCasesPage');
+const DisciplinePage = lazyPage(() => import('../features/discipline/DisciplinePage'), 'DisciplinePage');
+const MyBenefitsPage = lazyPage(() => import('../features/benefits/MyBenefitsPage'), 'MyBenefitsPage');
+const BenefitsPage = lazyPage(() => import('../features/benefits/BenefitsPage'), 'BenefitsPage');
+
+const DeanPortalPage = lazyPage(() => import('../features/leadership/DeanPortalPage'), 'DeanPortalPage');
+const HodPortalPage = lazyPage(() => import('../features/leadership/HodPortalPage'), 'HodPortalPage');
+const HouPortalPage = lazyPage(() => import('../features/leadership/HouPortalPage'), 'HouPortalPage');
+const AcademicPortalPage = lazyPage(() => import('../features/academic/AcademicPortalPage'), 'AcademicPortalPage');
+
+const BrandingSettingsPage = lazyPage(() => import('../features/settings/BrandingSettingsPage'), 'BrandingSettingsPage');
+const NotFoundPage = lazyPage(() => import('../features/dashboard/NotFoundPage'), 'NotFoundPage');
+
 export function AppRouter() {
+  const { pathname } = useLocation();
   return (
+    <PageLoadBoundary fullPage resetKey={pathname}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/careers" element={<CareersPage />} />
@@ -506,5 +512,6 @@ export function AppRouter() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+    </PageLoadBoundary>
   );
 }

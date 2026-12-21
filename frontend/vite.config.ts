@@ -4,6 +4,20 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change far less often than our own code: in their own files they stay
+        // cached across most deploys. Pages are split off separately (see app/lazyPage.ts).
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'react';
+          if (/[\\/]node_modules[\\/](@mui|@emotion)[\\/]/.test(id)) return 'mui';
+          return 'vendor';
+        },
+      },
+    },
+  },
   server: {
     port: 9001,
     proxy: {
