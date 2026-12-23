@@ -82,6 +82,7 @@ import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 
+import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
 import { useBranding } from '../../app/BrandingContext';
 import { httpClient } from '../../app/httpClient';
@@ -622,7 +623,9 @@ export function DashboardLayout() {
       >
         <Toolbar sx={{ minHeight: { xs: 56, sm: 60 } }} />
         <Box sx={{ pt: { xs: 2, sm: 3 }, maxWidth: 1440, mx: 'auto' }}>
-          <Outlet />
+          <PageLoadBoundary resetKey={location.pathname}>
+            <Outlet />
+          </PageLoadBoundary>
         </Box>
       </Box>
     </Box>

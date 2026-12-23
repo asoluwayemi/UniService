@@ -7,6 +7,40 @@
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>UniService</title>
+    <script>
+      // If the app cannot start (its file failed to download, or it crashed before showing anything),
+      // replace the spinner with a message and a reload button instead of spinning forever.
+      (function () {
+        var shown = false;
+        function fail() {
+          var boot = document.querySelector('.boot');
+          if (shown || !boot) return;
+          shown = true;
+          boot.setAttribute('role', 'alert');
+          boot.innerHTML =
+            '<strong style="font-size:18px">UniService couldn\u2019t load</strong>' +
+            '<span style="max-width:420px;text-align:center;color:#475569">Check your internet connection and try again. ' +
+            'If the site was just updated, reloading gets the new version.</span>' +
+            '<button type="button" class="boot-retry">Reload</button>';
+          boot.querySelector('button').onclick = function () { location.reload(); };
+        }
+        function ours(url) {
+          return typeof url === 'string' && url.indexOf(location.origin + '/') === 0;
+        }
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          // One of the app's own files failed to download (capture: these errors do not bubble).
+          // Other sites' scripts, such as analytics an ad blocker stops, are ignored.
+          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) {
+            if (ours(t.src || t.href)) fail();
+          } else if (ours(e.filename)) {
+            fail(); // the app crashed before its first screen (does nothing once the app is showing)
+          }
+        }, true);
+        // Still nothing after 30 seconds: a very slow or stalled connection.
+        setTimeout(fail, 30000);
+      })();
+    </script>
   </head>
   <body>
     <div id="root">
@@ -15,6 +49,7 @@
         .boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
         .boot-spin{width:36px;height:36px;border:4px solid #dbeafe;border-top-color:#1d4ed8;border-radius:50%;animation:boot-spin .8s linear infinite}
         @keyframes boot-spin{to{transform:rotate(360deg)}}
+        .boot-retry{font:inherit;font-weight:600;color:#fff;background:#1d4ed8;border:0;border-radius:8px;padding:10px 22px;cursor:pointer}
         @media (prefers-reduced-motion:reduce){.boot-spin{animation:none;border-color:#1d4ed8}}
       </style>
       <div class="boot" role="status" aria-live="polite">
