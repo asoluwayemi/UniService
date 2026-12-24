@@ -30,7 +30,8 @@ public final class PayrollDtos {
     public record PayrollRunResponse(
             Long id, String period, RunStatus status, int staffCount, int skippedCount,
             BigDecimal totalGross, BigDecimal totalDeductions, BigDecimal totalNet,
-            String finalizedBy, Instant finalizedAt) {}
+            String finalizedBy, Instant finalizedAt,
+            int heldCount, List<String> held) {}
 
     public record PayslipLineResponse(String name, ComponentType componentType, BigDecimal amount) {}
 

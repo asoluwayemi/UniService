@@ -20,6 +20,10 @@ export interface PayrollRun {
   totalNet: number;
   finalizedBy: string | null;
   finalizedAt: string | null;
+  /** Staff left out because their salary is held, e.g. pending verification. */
+  heldCount?: number;
+  /** One line per held staff member: name, staff number and the reason. */
+  held?: string[];
 }
 
 export interface PayslipLine { name: string; componentType: 'ALLOWANCE' | 'DEDUCTION'; amount: number }

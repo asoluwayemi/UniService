@@ -35,6 +35,13 @@ public class PayrollService {
     /** Per-staff extras such as pension and benefit premiums; empty when no module provides any. */
     private final List<PayslipContributor> contributors;
     private final ApplicationEventPublisher events;
+    /** Reasons to leave someone out of a run, such as a salary hold pending verification; empty when none apply. */
+    private List<PayrollHold> holds = List.of();
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHolds(List<PayrollHold> holds) {
+        this.holds = holds == null ? List.of() : holds;
+    }
 
     // ---- salary scales ----
 
@@ -129,10 +136,16 @@ public class PayrollService {
         List<PayComponent> active = components.findByActiveTrueOrderByIdAsc();
         BigDecimal totalGross = BigDecimal.ZERO, totalDeductions = BigDecimal.ZERO, totalNet = BigDecimal.ZERO;
         int count = 0, skipped = 0;
+        List<String> held = new ArrayList<>();
 
         for (StaffProfile staff : staffProfiles.findAll()) {
             if (staff.getEmploymentStatus() != EmploymentStatus.ACTIVE
                     && staff.getEmploymentStatus() != EmploymentStatus.ON_LEAVE) {
+                continue;
+            }
+            String holdReason = holdReason(staff);
+            if (holdReason != null) {
+                held.add(staffLabel(staff) + ": " + holdReason);
                 continue;
             }
             SalaryScale scale = (staff.getGradeLevel() == null || staff.getGradeStep() == null) ? null
@@ -151,6 +164,8 @@ public class PayrollService {
 
         run.setStaffCount(count);
         run.setSkippedCount(skipped);
+        run.setHeldCount(held.size());
+        run.setHeldStaff(held.isEmpty() ? null : String.join("\n", held));
         run.setTotalGross(totalGross);
         run.setTotalDeductions(totalDeductions);
         run.setTotalNet(totalNet);
@@ -257,7 +272,25 @@ public class PayrollService {
 
     private PayrollRunResponse toResponse(PayrollRun r) {
         return new PayrollRunResponse(r.getId(), r.getPeriod(), r.getStatus(), r.getStaffCount(), r.getSkippedCount(),
-                r.getTotalGross(), r.getTotalDeductions(), r.getTotalNet(), r.getFinalizedBy(), r.getFinalizedAt());
+                r.getTotalGross(), r.getTotalDeductions(), r.getTotalNet(), r.getFinalizedBy(), r.getFinalizedAt(),
+                r.getHeldCount(), r.getHeldStaff() == null || r.getHeldStaff().isBlank() ? List.of()
+                        : List.of(r.getHeldStaff().split("\n")));
+    }
+
+    /** The first reason any hold gives for leaving this person out of the run, or null to pay them. */
+    private String holdReason(StaffProfile staff) {
+        for (PayrollHold hold : holds) {
+            var reason = hold.holdReason(staff);
+            if (reason.isPresent()) return reason.get();
+        }
+        return null;
+    }
+
+    private static String staffLabel(StaffProfile staff) {
+        User u = staff.getUser();
+        String name = u == null ? "" : ((u.getFirstName() == null ? "" : u.getFirstName()) + " "
+                + (u.getLastName() == null ? "" : u.getLastName())).trim();
+        return name.isEmpty() ? staff.getStaffNumber() : name + " (" + staff.getStaffNumber() + ")";
     }
 
     private PayslipResponse toResponse(Payslip p) {

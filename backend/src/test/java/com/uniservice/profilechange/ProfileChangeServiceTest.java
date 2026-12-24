@@ -47,6 +47,7 @@ class ProfileChangeServiceTest {
     @Mock private StaffProfileRepository staffProfiles;
     @Mock private UserRepository users;
     @Mock private NotificationService notifications;
+    @Mock private com.uniservice.org.repository.OrgUnitRepository orgUnits;
 
     private ProfileChangeService service;
     private User staffUser;
@@ -56,7 +57,7 @@ class ProfileChangeServiceTest {
     @BeforeEach
     void setUp() {
         service = new ProfileChangeService(requests, staffProfiles, users, notifications, new ObjectMapper(),
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                Clock.fixed(NOW, ZoneOffset.UTC), orgUnits);
         staffUser = user(1L, "jdoe", "Jane", "Doe");
         hrUser = user(2L, "hr.officer", "Hana", "Reviewer");
         profile = StaffProfile.builder().user(staffUser).staffNumber("CM/PF.1001").bankName("First Bank")
