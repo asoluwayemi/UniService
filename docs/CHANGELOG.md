@@ -324,6 +324,30 @@
   nobody is marked absent on them (a closure only for staff in its units). New `CALENDAR_MANAGE` permission for HR_ADMIN
   and SYSTEM_ADMIN.
 
+- Added Pension & retirement planning (`retirement` package, migration V74, new permission RETIREMENT_MANAGE for HR_ADMIN
+  and SYSTEM_ADMIN). The statutory retirement rule now lives in one place, `RetirementRule`, with its settings under
+  `app.retirement.*`: age 65 or 35 years of pensionable service (from the date of first appointment), whichever is
+  earlier, and age 70 for academic staff on the professorial cadre (designation or cadre containing Professor or Reader,
+  not Assistant Professor), by age alone unless `app.retirement.professorial-service-limit=true`. Someone born on
+  29 February reaches the age on 28 February in a common year (or 1 March with
+  `app.retirement.leap-day-birthday-on-march-first=true`). Probation & retirement (`tenure`) now uses this rule, so
+  readers and associate professors on the professorial cadre now show age 70 there too; the old
+  `app.tenure.retirement-age`, `professor-retirement-age` and `max-service-years` settings are gone. Staff get My
+  retirement & pension: their retirement date, the rule that applies and the time left; their PFA and RSA PIN (still
+  kept on the Pension & Benefits record); employee and employer contributions to date from finalised payslips, by year;
+  a projection to retirement clearly labelled as an estimate, with an assumed yearly return they can change (default
+  `app.retirement.default-annual-return=10`) and the balance on their latest RSA statement if they have it; and a
+  pre-retirement checklist (birth certificate, first appointment letter, promotion letters, RSA statement, passport
+  photographs, clearance) they tick off or upload to, with uploads saved to their staff documents. HR gets Retirements
+  ahead: the next 3, 6, 12 or 24 months, filtered by unit (including sub-units) and category, with CSV export; staff
+  past their retirement date who are still serving are flagged there and on the dashboard; one click opens the
+  retirement exit case in Offboarding when retirement is within `app.retirement.case-window-months` (12). On the staff
+  record, the Appointment & Retirement tab shows HR the date, countdown, pension position and checklist progress, and
+  lets them edit the PFA and RSA PIN. A daily job (`app.retirement.notice-cron`, default 07:20) tells the staff member
+  and the head of their unit 12, 6 and 3 months before (`app.retirement.notice-months`), each milestone once per
+  retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
+  retirement notice, and notices it already sent count as the 12-month milestone.
+
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
   contracts ending soon) behind `REPORT_READ`; an audit log of every state-changing API call (actor, path, result, no request

@@ -72,6 +72,7 @@ public class PendingActionsService {
     private final com.uniservice.verification.service.VerificationService verificationService;
     private final com.uniservice.housing.service.HousingService housingService;
     private final com.uniservice.sabbatical.service.SabbaticalService sabbaticalService;
+    private final com.uniservice.retirement.service.RetirementService retirementService;
     private final com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
     private final com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
     private final Clock clock;
@@ -107,6 +108,7 @@ public class PendingActionsService {
         collect("verification", out, list -> list.addAll(verificationService.pendingActions(user, authorities)));
         collect("housing", out, list -> list.addAll(housingService.pendingActions(user, authorities)));
         collect("sabbatical", out, list -> list.addAll(sabbaticalService.pendingActions(user, authorities)));
+        collect("retirement", out, list -> list.addAll(retirementService.pendingActions(user, authorities)));
         collect("helpdesk", out, list -> list.addAll(helpdeskService.pendingActions(user, authorities)));
         collect("exit interview", out, list -> exitInterviewService.awaitingResponse(user).forEach(i -> list.add(PendingAction.item(
                 "Exit", "Answer your exit questionnaire", "Optional and confidential. Please answer before your last day.",
