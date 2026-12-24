@@ -50,6 +50,7 @@ class SeparationServiceTest {
     @Mock private NotificationService notifications;
     @Mock private PropertyAssignmentRepository propertyAssignments;
     @Mock private HousingAllocationRepository housingAllocations;
+    @Mock private com.uniservice.sabbatical.service.SabbaticalService sabbatical;
     @Mock private org.springframework.context.ApplicationEventPublisher events;
 
     private SeparationService service;
@@ -61,7 +62,7 @@ class SeparationServiceTest {
     @BeforeEach
     void setUp() {
         service = new SeparationService(requests, tasks, staffProfiles, users, refreshTokens, notifications,
-                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments, housingAllocations, events);
+                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments, housingAllocations, sabbatical, events);
         staffUser = new User();
         staffUser.setId(1L);
         staffUser.setUsername("staff");
@@ -321,5 +322,27 @@ class SeparationServiceTest {
         var saved = org.mockito.ArgumentCaptor.forClass(ExitClearanceTask.class);
         verify(tasks, atLeastOnce()).save(saved.capture());
         assertThat(saved.getAllValues()).extracting(ExitClearanceTask::getTitle).contains("Return of university quarters");
+    }
+
+    @Test
+    void leaverWhoOwesStudyBondIsFlaggedOnClearance() {
+        request(SeparationStatus.SUBMITTED);
+        when(sabbatical.bondOwedNote(profile)).thenReturn(Optional.of("Owes bond: 20 month(s) of service"));
+
+        service.approve(50L, new ReviewRequest("ok"), hr);
+
+        verify(tasks, times(9)).save(any(ExitClearanceTask.class));
+        verify(tasks).save(argThat(t -> t.getTitle().startsWith("Owes bond") && "HR".equals(t.getDepartment())
+                && t.getNotes().contains("20 month")));
+    }
+
+    @Test
+    void leaverWithNoBondGetsNoBondItem() {
+        request(SeparationStatus.SUBMITTED);
+        when(sabbatical.bondOwedNote(profile)).thenReturn(Optional.empty());
+
+        service.approve(50L, new ReviewRequest("ok"), hr);
+
+        verify(tasks, never()).save(argThat(t -> t.getTitle().startsWith("Owes bond")));
     }
 }

@@ -48,6 +48,7 @@ const LettersPage = lazyPage(() => import('../features/letters/LettersPage'), 'L
 const VerifyLetterPage = lazyPage(() => import('../features/letters/VerifyLetterPage'), 'VerifyLetterPage');
 const AnnouncementsPage = lazyPage(() => import('../features/announcements/AnnouncementsPage'), 'AnnouncementsPage');
 const ManageAnnouncementsPage = lazyPage(() => import('../features/announcements/ManageAnnouncementsPage'), 'ManageAnnouncementsPage');
+const BulkMessagesPage = lazyPage(() => import('../features/bulkmessages/BulkMessagesPage'), 'BulkMessagesPage');
 const SurveysPage = lazyPage(() => import('../features/surveys/SurveysPage'), 'SurveysPage');
 const ManageSurveysPage = lazyPage(() => import('../features/surveys/ManageSurveysPage'), 'ManageSurveysPage');
 const MyIdCardPage = lazyPage(() => import('../features/idcards/MyIdCardPage'), 'MyIdCardPage');
@@ -68,6 +69,9 @@ const HousingPage = lazyPage(() => import('../features/housing/HousingPage'), 'H
 const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
 const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelApprovalsPage'), 'TravelApprovalsPage');
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
+const MySabbaticalPage = lazyPage(() => import('../features/sabbatical/MySabbaticalPage'), 'MySabbaticalPage');
+const SabbaticalApprovalsPage = lazyPage(() => import('../features/sabbatical/SabbaticalApprovalsPage'), 'SabbaticalApprovalsPage');
+const SabbaticalManagePage = lazyPage(() => import('../features/sabbatical/SabbaticalManagePage'), 'SabbaticalManagePage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
@@ -151,6 +155,8 @@ export function AppRouter() {
         <Route path="/my-housing" element={<MyHousingPage />} />
         <Route path="/my-travel" element={<MyTravelPage />} />
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
+        <Route path="/my-sabbatical" element={<MySabbaticalPage />} />
+        <Route path="/sabbatical/approvals" element={<SabbaticalApprovalsPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
@@ -306,6 +312,16 @@ export function AppRouter() {
           }
         />
         <Route
+          path="/bulk-messages"
+          element={
+            <ProtectedRoute requiredPermission="BULK_MESSAGE_SEND">
+              <RequireHrStepUp>
+                <BulkMessagesPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/medical"
           element={
             <ProtectedRoute>
@@ -383,6 +399,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TRAVEL_MANAGE">
               <RequireHrStepUp>
                 <TravelManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/sabbatical/manage"
+          element={
+            <ProtectedRoute requiredPermission="SABBATICAL_MANAGE">
+              <RequireHrStepUp>
+                <SabbaticalManagePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

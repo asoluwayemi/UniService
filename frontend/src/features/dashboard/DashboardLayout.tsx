@@ -74,6 +74,7 @@ import RequestQuoteIcon from '@mui/icons-material/RequestQuoteOutlined';
 import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
+import ForwardToInboxIcon from '@mui/icons-material/ForwardToInboxOutlined';
 import PollIcon from '@mui/icons-material/PollOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
 import MedicalServicesIcon from '@mui/icons-material/MedicalServicesOutlined';
@@ -81,6 +82,7 @@ import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import HomeWorkIcon from '@mui/icons-material/HomeWorkOutlined';
+import HistoryEduIcon from '@mui/icons-material/HistoryEduOutlined';
 import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
@@ -187,6 +189,7 @@ export function DashboardLayout() {
         hasPermission('AWARD_MANAGE') && i('Long-service awards', '/long-service', <EmojiEventsIcon fontSize="small" />),
         hasPermission('PROPERTY_MANAGE') && i('University property', '/property', <InventoryIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
+        hasPermission('BULK_MESSAGE_SEND') && i('Bulk messages', '/bulk-messages', <ForwardToInboxIcon fontSize="small" />),
         hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
         hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
@@ -212,6 +215,7 @@ export function DashboardLayout() {
         hasPermission('EXIT_INTERVIEW_VIEW') && i('Exit interviews', '/exit-interviews', <PersonOffIcon fontSize="small" />, ['/exit-interviews/trends']),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
         hasPermission('HOUSING_MANAGE') && i('Housing', '/housing', <HomeWorkIcon fontSize="small" />),
+        hasPermission('SABBATICAL_MANAGE') && i('Sabbaticals & study fellowships', '/sabbatical/manage', <HistoryEduIcon fontSize="small" />),
         hasPermission('HELPDESK_MANAGE') && i('Helpdesk', '/helpdesk', <SupportAgentIcon fontSize="small" />),
       ]);
       add('Administration', [
@@ -256,6 +260,8 @@ export function DashboardLayout() {
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
+      i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
     ]);
     add('Performance', [
       i('My appraisal', '/my-appraisal', <AssignmentIcon fontSize="small" />, ['/appraisals/:id']),

@@ -39,6 +39,8 @@ public class LeaveRequestService {
                 .filter(r -> r.getStatus() == LeaveStatus.APPROVED && r.getStartDate().getYear() == currentYear)
                 // Sick leave backed by a medical certificate does not use up annual leave.
                 .filter(r -> r.getLeaveType() != LeaveType.SICK)
+                // Study leave (sabbaticals and study fellowships) is granted on top of annual leave.
+                .filter(r -> r.getLeaveType() != LeaveType.STUDY)
                 .toList();
 
         int usedDays = approvedThisYear.stream().mapToInt(LeaveRequest::getNumberOfDays).sum();

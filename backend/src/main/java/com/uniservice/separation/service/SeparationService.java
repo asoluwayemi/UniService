@@ -46,6 +46,9 @@ public class SeparationService {
     /** The clearance item that waits until the leaver has vacated any university quarters they occupy. */
     static final String HOUSING_TASK = "Return of university quarters";
 
+    /** Added to the clearance of a leaver who still owes return of service under a study fellowship bond. */
+    static final String BOND_TASK = "Owes bond: study fellowship return of service not yet served";
+
     private static final List<SeparationStatus> OPEN = List.of(SeparationStatus.SUBMITTED, SeparationStatus.APPROVED);
 
     private final SeparationRequestRepository requests;
@@ -57,6 +60,7 @@ public class SeparationService {
     private final Clock clock;
     private final PropertyAssignmentRepository propertyAssignments;
     private final HousingAllocationRepository housingAllocations;
+    private final com.uniservice.sabbatical.service.SabbaticalService sabbatical;
     private final ApplicationEventPublisher events;
 
     // ---- staff self service ----
@@ -260,6 +264,13 @@ public class SeparationService {
             t.setUpdatedBy(actor.getUsername());
             tasks.save(t);
         }
+        // A leaver who has not yet served a study fellowship bond is flagged as owing bond.
+        sabbatical.bondOwedNote(r.getStaffProfile()).ifPresent(note -> {
+            ExitClearanceTask t = ExitClearanceTask.builder().separationRequest(r).department("HR").title(BOND_TASK).notes(note).build();
+            t.setCreatedBy(actor.getUsername());
+            t.setUpdatedBy(actor.getUsername());
+            tasks.save(t);
+        });
         events.publishEvent(new SeparationApprovedEvent(r.getId(), r.getSeparationType()));
     }
 
