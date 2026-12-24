@@ -145,6 +145,20 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Added bulk staff import (`staffimport` package, migration V68). HR downloads a CSV template (staff number, names,
+  email, phone, gender, date of birth, staff category, employment type, unit code or name, designation, grade level and
+  step, dates of first appointment and hire, employment status, bank details), fills it in and uploads it (up to 5,000
+  rows and 5 MB, read one row at a time; comma or semicolon separated, UTF-8 or Windows-1252). Excel workbooks are not
+  read: save as CSV first. The preview saves nothing and marks each row new, update, no change or problem, with every
+  problem listed against its cell (missing details for a new staff member, unknown unit, duplicate staff number or email
+  in the file or in the records, bad or implausible date, grade not on the salary scale, bad choice values). HR then
+  imports all-or-nothing or only the valid rows; rows are checked again at that moment. New rows create the staff profile
+  and a sign-in account with the STAFF role (user name = staff number) or join an existing account with that email that
+  has no profile yet; the password is random and never shown or kept, and once the import is committed each new account
+  is emailed the usual set-a-new-password link (when email is set up). Update rows change only the cells filled in.
+  Each import is kept as history (who, when, file name, counts) with a downloadable problem report; the uploaded file
+  itself is dropped once imported or discarded. New `STAFF_IMPORT` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR
+  verification; the page is under HR portal › People.
 - Added staff medical records (`medical` package, migration V59), kept apart from the rest of the staff file. The staff
   clinic records fitness-for-duty checks (pre-employment, periodic, return to work) with examiner, outcome (fit, fit with
   restrictions, unfit, review on a date), clinical notes and the next due date; overdue and soon-due checks appear in
@@ -222,7 +236,7 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
-- Added Staff housing (`housing` package, migration V64). The housing officer keeps a register of university quarters
+- Added Staff housing (`housing` package, migration V69). The housing officer keeps a register of university quarters
   (estate/area, block, unit number, type from 1- to 4-bedroom flat, duplex or boys' quarters, eligible grade levels,
   monthly rent in naira, status: vacant, allocated, under repair or condemned). Staff apply on My housing (preferred
   type and area) and join a waiting list ordered by a published points rule: 10 per grade level, 2 per completed year of
@@ -238,6 +252,26 @@
   leaver still occupies and cannot be cleared until they vacate. Housing officers get a Housing page (units, waiting
   list, allocations, maintenance queue, occupancy summary) and see repairs to schedule in "Waiting for you". New
   `HOUSING_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Added Exit interviews (`exitinterviews` package, migration V66). When a resignation, retirement or end of contract is
+  approved, the leaver is invited (in the app, by email and in "Waiting for you") to fill in an optional, confidential
+  exit questionnaire before their last day: main and other reasons for leaving, ratings from 1 to 5 (job satisfaction,
+  relationship with supervisor, pay and benefits, training, facilities), whether they would return or recommend the
+  university, and comments. Only the leaver can answer, and it never holds up exit clearance. HR can also record an
+  interview held in person (interviewer, date, notes) and sees who has not answered. Individual answers need the new
+  `EXIT_INTERVIEW_VIEW` permission (HR_ADMIN and SYSTEM_ADMIN, behind HR verification) and are never shown to the head of
+  the leaver's unit or of a unit above it. The trends page shows reasons for leaving by unit, staff category and year,
+  average ratings and the response rate, with a CSV export of totals; any group with fewer than 5 responses is hidden.
+- Added an HR helpdesk (`helpdesk` package, migration V67). Staff raise a request on My HR requests (payslip/salary,
+  records correction, leave, letters & documents, pension/benefits, ID card, other) with a subject, message and optional
+  attachment; each gets a reference such as HD-2026-00012. HR (new `HELPDESK_MANAGE` permission for HR_ADMIN and
+  SYSTEM_ADMIN, behind HR verification) works a queue on Helpdesk filtered by status, category, assignee and overdue,
+  assigns tickets to an HR officer, sets a priority, replies (optionally waiting on the staff member, who is told in-app
+  and by email), adds internal notes staff never see, and resolves. Staff reply, and confirm or reopen within 7 days of
+  resolution; after that the ticket closes on its own (nightly job). HR cannot handle their own requests. Each category
+  has editable service targets in working days (first reply, resolution); overdue tickets are highlighted and counted in
+  HR's "Waiting for you" with unassigned and assigned-to-me tickets, while staff see requests waiting on them or awaiting
+  confirmation. A report shows tickets by category and month, average first-reply and resolution times, and how often
+  the first-reply target was met.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
