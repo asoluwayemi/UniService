@@ -205,6 +205,7 @@ export function DashboardLayout() {
         hasPermission('DISCIPLINE_MANAGE') && i('Discipline & grievances', '/discipline', <GavelIcon fontSize="small" />),
         hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
+        hasPermission('EXIT_INTERVIEW_VIEW') && i('Exit interviews', '/exit-interviews', <PersonOffIcon fontSize="small" />, ['/exit-interviews/trends']),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
       ]);
       add('Administration', [
@@ -244,7 +245,7 @@ export function DashboardLayout() {
         i('Team leave calendar', '/leave/calendar/team', <CalendarMonthIcon fontSize="small" />),
       i('Training', '/my-training', <SchoolIcon fontSize="small" />),
       i('Conduct & grievances', '/my-cases', <GavelIcon fontSize="small" />),
-      i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />),
+      i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />, ['/my-exit-interview']),
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
     ]);

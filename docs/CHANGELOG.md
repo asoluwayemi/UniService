@@ -222,6 +222,15 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
+- Added Exit interviews (`exitinterviews` package, migration V66). When a resignation, retirement or end of contract is
+  approved, the leaver is invited (in the app, by email and in "Waiting for you") to fill in an optional, confidential
+  exit questionnaire before their last day: main and other reasons for leaving, ratings from 1 to 5 (job satisfaction,
+  relationship with supervisor, pay and benefits, training, facilities), whether they would return or recommend the
+  university, and comments. Only the leaver can answer, and it never holds up exit clearance. HR can also record an
+  interview held in person (interviewer, date, notes) and sees who has not answered. Individual answers need the new
+  `EXIT_INTERVIEW_VIEW` permission (HR_ADMIN and SYSTEM_ADMIN, behind HR verification) and are never shown to the head of
+  the leaver's unit or of a unit above it. The trends page shows reasons for leaving by unit, staff category and year,
+  average ratings and the response rate, with a CSV export of totals; any group with fewer than 5 responses is hidden.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
