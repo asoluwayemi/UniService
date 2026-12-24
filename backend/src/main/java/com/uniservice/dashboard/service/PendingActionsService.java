@@ -70,6 +70,8 @@ public class PendingActionsService {
     private final com.uniservice.overtime.service.OvertimeService overtimeService;
     private final com.uniservice.travel.service.TravelService travelService;
     private final com.uniservice.verification.service.VerificationService verificationService;
+    private final com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
+    private final com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -101,6 +103,13 @@ public class PendingActionsService {
         collect("hr queues", out, list -> hrQueues(authorities, list));
         collect("travel", out, list -> list.addAll(travelService.pendingActions(user, authorities)));
         collect("verification", out, list -> list.addAll(verificationService.pendingActions(user, authorities)));
+        collect("helpdesk", out, list -> list.addAll(helpdeskService.pendingActions(user, authorities)));
+        collect("exit interview", out, list -> exitInterviewService.awaitingResponse(user).forEach(i -> list.add(PendingAction.item(
+                "Exit", "Answer your exit questionnaire", "Optional and confidential. Please answer before your last day.",
+                "/my-exit-interview", i.lastWorkingDay(), today))));
+        if (authorities.contains("EXIT_INTERVIEW_VIEW")) {
+            collect("exit interviews", out, list -> queue(list, "Exits", "Leavers who have not answered the exit questionnaire", "/exit-interviews", exitInterviewService.countAwaitingResponse()));
+        }
         if (authorities.contains("STAFF_WRITE")) {
             collect("tenure", out, list -> tenureQueues(list));
         }

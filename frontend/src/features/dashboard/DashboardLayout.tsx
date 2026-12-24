@@ -80,7 +80,9 @@ import MedicalServicesIcon from '@mui/icons-material/MedicalServicesOutlined';
 import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
+import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
+import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -175,6 +177,7 @@ export function DashboardLayout() {
       add('People', [
         hasPermission('STAFF_READ') && i('Staff directory', '/staff', <BadgeIcon fontSize="small" />, ['/staff/:id']),
         hasPermission('HR_USER_MANAGE') && i('Staff registration', '/admin/users', <GroupIcon fontSize="small" />),
+        hasPermission('STAFF_IMPORT') && i('Bulk staff import', '/staff-import', <UploadFileIcon fontSize="small" />),
         hasPermission('STAFF_WRITE') && i('Profile changes', '/profile-changes', <ManageAccountsIcon fontSize="small" />),
         hasPermission('DOCUMENT_MANAGE') && i('Staff documents', '/staff-documents', <FolderIcon fontSize="small" />),
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
@@ -206,7 +209,9 @@ export function DashboardLayout() {
         hasPermission('DISCIPLINE_MANAGE') && i('Discipline & grievances', '/discipline', <GavelIcon fontSize="small" />),
         hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
+        hasPermission('EXIT_INTERVIEW_VIEW') && i('Exit interviews', '/exit-interviews', <PersonOffIcon fontSize="small" />, ['/exit-interviews/trends']),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
+        hasPermission('HELPDESK_MANAGE') && i('Helpdesk', '/helpdesk', <SupportAgentIcon fontSize="small" />),
       ]);
       add('Administration', [
         hasPermission('DEPLOYMENT_TRIGGER') && i('Developer tools', '/developer', <RocketLaunchIcon fontSize="small" />),
@@ -246,8 +251,9 @@ export function DashboardLayout() {
         i('Team leave calendar', '/leave/calendar/team', <CalendarMonthIcon fontSize="small" />),
       i('Training', '/my-training', <SchoolIcon fontSize="small" />),
       i('Conduct & grievances', '/my-cases', <GavelIcon fontSize="small" />),
-      i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />),
+      i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />, ['/my-exit-interview']),
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
+      i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
     ]);
     add('Performance', [
