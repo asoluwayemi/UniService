@@ -252,7 +252,7 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
-- Added Staff housing (`housing` package, migration V70). The housing officer keeps a register of university quarters
+- Added Staff housing (`housing` package, migration V71). The housing officer keeps a register of university quarters
   (estate/area, block, unit number, type from 1- to 4-bedroom flat, duplex or boys' quarters, eligible grade levels,
   monthly rent in naira, status: vacant, allocated, under repair or condemned). Staff apply on My housing (preferred
   type and area) and join a waiting list ordered by a published points rule: 10 per grade level, 2 per completed year of
