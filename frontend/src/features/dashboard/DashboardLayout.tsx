@@ -83,6 +83,7 @@ import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
+import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -177,6 +178,7 @@ export function DashboardLayout() {
       add('People', [
         hasPermission('STAFF_READ') && i('Staff directory', '/staff', <BadgeIcon fontSize="small" />, ['/staff/:id']),
         hasPermission('HR_USER_MANAGE') && i('Staff registration', '/admin/users', <GroupIcon fontSize="small" />),
+        hasPermission('STAFF_IMPORT') && i('Bulk staff import', '/staff-import', <UploadFileIcon fontSize="small" />),
         hasPermission('STAFF_WRITE') && i('Profile changes', '/profile-changes', <ManageAccountsIcon fontSize="small" />),
         hasPermission('DOCUMENT_MANAGE') && i('Staff documents', '/staff-documents', <FolderIcon fontSize="small" />),
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),

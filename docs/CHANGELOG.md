@@ -145,6 +145,20 @@
   replaced; HR can mark a card lost or cancelled. Staff see their card on My ID card, ask for a first or replacement card
   (with a new photo if they like), and can report a card lost, which stops it at once. New requests appear in HR's
   "Waiting for you" panel. New `ID_CARD_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
+- Added bulk staff import (`staffimport` package, migration V68). HR downloads a CSV template (staff number, names,
+  email, phone, gender, date of birth, staff category, employment type, unit code or name, designation, grade level and
+  step, dates of first appointment and hire, employment status, bank details), fills it in and uploads it (up to 5,000
+  rows and 5 MB, read one row at a time; comma or semicolon separated, UTF-8 or Windows-1252). Excel workbooks are not
+  read: save as CSV first. The preview saves nothing and marks each row new, update, no change or problem, with every
+  problem listed against its cell (missing details for a new staff member, unknown unit, duplicate staff number or email
+  in the file or in the records, bad or implausible date, grade not on the salary scale, bad choice values). HR then
+  imports all-or-nothing or only the valid rows; rows are checked again at that moment. New rows create the staff profile
+  and a sign-in account with the STAFF role (user name = staff number) or join an existing account with that email that
+  has no profile yet; the password is random and never shown or kept, and once the import is committed each new account
+  is emailed the usual set-a-new-password link (when email is set up). Update rows change only the cells filled in.
+  Each import is kept as history (who, when, file name, counts) with a downloadable problem report; the uploaded file
+  itself is dropped once imported or discarded. New `STAFF_IMPORT` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR
+  verification; the page is under HR portal › People.
 - Added staff medical records (`medical` package, migration V59), kept apart from the rest of the staff file. The staff
   clinic records fitness-for-duty checks (pre-employment, periodic, return to work) with examiner, outcome (fit, fit with
   restrictions, unfit, review on a date), clinical notes and the next due date; overdue and soon-due checks appear in
@@ -242,7 +256,7 @@
   HR's "Waiting for you" with unassigned and assigned-to-me tickets, while staff see requests waiting on them or awaiting
   confirmation. A report shows tickets by category and month, average first-reply and resolution times, and how often
   the first-reply target was met.
-- Added Public holidays & work calendar (`calendar` package, migration V68): HR keeps the year's public holidays,
+- Added Public holidays & work calendar (`calendar` package, migration V69): HR keeps the year's public holidays,
   university closures and other non-working days, each for the whole university or for chosen units (sub-units
   included), on Public holidays (behind HR verification). One click adds Nigeria's fixed holidays (New Year, Workers' Day,
   Democracy Day, Independence Day, Christmas, Boxing Day) or copies last year's same-date-every-year days; moveable ones
@@ -250,7 +264,7 @@
   calendar and in an "Upcoming holidays" card on their dashboard. The rest of the app now uses the list: leave requests
   record working days (weekdays that are not listed days for the requester's unit) and the annual balance counts those,
   so a week's leave over a public holiday uses 4 days, not 7. Leave used to count calendar days; existing requests keep
-  their calendar-day count (copied into the new column by V68) so nobody's balance changes, and only new requests use
+  their calendar-day count (copied into the new column by V69) so nobody's balance changes, and only new requests use
   working days. Overtime on a listed public holiday is paid at the holiday rate automatically; the "public holiday"
   tick stays only for a holiday not yet listed. The attendance report no longer counts listed days as working days, so
   nobody is marked absent on them (a closure only for staff in its units). New `CALENDAR_MANAGE` permission for HR_ADMIN
