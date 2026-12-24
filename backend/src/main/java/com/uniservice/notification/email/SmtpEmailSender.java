@@ -6,7 +6,12 @@ import jakarta.mail.PasswordAuthentication;
 import jakarta.mail.Session;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
+import jakarta.activation.DataHandler;
+import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
+import jakarta.mail.internet.MimeUtility;
+import jakarta.mail.util.ByteArrayDataSource;
 import lombok.extern.slf4j.Slf4j;
 
 import java.nio.charset.StandardCharsets;
@@ -53,17 +58,43 @@ public class SmtpEmailSender implements EmailSender, AutoCloseable {
     public void send(String to, String subject, String body) {
         executor.submit(() -> {
             try {
-                MimeMessage message = new MimeMessage(session);
-                message.setFrom(new InternetAddress(props.getFrom(), props.getFromName(), StandardCharsets.UTF_8.name()));
-                message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
-                message.setSubject(subject, StandardCharsets.UTF_8.name());
-                message.setText(body, StandardCharsets.UTF_8.name());
-                message.setSentDate(new Date());
-                Transport.send(message);
+                Transport.send(build(to, subject, body, null));
             } catch (Exception e) {
                 log.warn("Could not send notification email to {}: {}", to, e.getMessage());
             }
         });
+    }
+
+    @Override
+    public void deliver(String to, String subject, String body, EmailAttachment attachment) {
+        try {
+            Transport.send(build(to, subject, body, attachment));
+        } catch (Exception e) {
+            throw new IllegalStateException("The mail server did not accept it: " + e.getMessage(), e);
+        }
+    }
+
+    private MimeMessage build(String to, String subject, String body, EmailAttachment attachment) throws Exception {
+        MimeMessage message = new MimeMessage(session);
+        message.setFrom(new InternetAddress(props.getFrom(), props.getFromName(), StandardCharsets.UTF_8.name()));
+        message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
+        message.setSubject(subject, StandardCharsets.UTF_8.name());
+        if (attachment == null) {
+            message.setText(body, StandardCharsets.UTF_8.name());
+        } else {
+            MimeBodyPart text = new MimeBodyPart();
+            text.setText(body, StandardCharsets.UTF_8.name());
+            MimeBodyPart file = new MimeBodyPart();
+            String type = attachment.contentType() == null ? "application/octet-stream" : attachment.contentType();
+            file.setDataHandler(new DataHandler(new ByteArrayDataSource(attachment.content(), type)));
+            file.setFileName(MimeUtility.encodeText(attachment.filename(), StandardCharsets.UTF_8.name(), null));
+            MimeMultipart parts = new MimeMultipart();
+            parts.addBodyPart(text);
+            parts.addBodyPart(file);
+            message.setContent(parts);
+        }
+        message.setSentDate(new Date());
+        return message;
     }
 
     @Override
