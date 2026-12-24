@@ -1,6 +1,7 @@
 package com.uniservice.overtime.service;
 
 import com.uniservice.auth.entity.User;
+import com.uniservice.calendar.service.WorkCalendar;
 import com.uniservice.notification.service.NotificationService;
 import com.uniservice.org.entity.OrgUnit;
 import com.uniservice.overtime.dto.OvertimeDtos.*;
@@ -58,6 +59,7 @@ public class OvertimeService {
     private final PayslipRepository payslips;
     private final NotificationService notifications;
     private final Clock clock;
+    private final WorkCalendar workCalendar;
 
     // ---- pay ----
 
@@ -109,7 +111,9 @@ public class OvertimeService {
             throw new IllegalArgumentException("Overtime must be claimed within " + MAX_AGE_DAYS + " days of the work");
         }
         BigDecimal hours = hoursOf(r);
-        OvertimeDayType type = r.publicHoliday() ? OvertimeDayType.PUBLIC_HOLIDAY : isWeekend(r.workDate())
+        // A public holiday on the work calendar gets the holiday rate on its own; the tick only overrides (an unlisted day).
+        boolean holiday = r.publicHoliday() || workCalendar.publicHolidayOn(r.workDate(), p.getOrgUnit()).isPresent();
+        OvertimeDayType type = holiday ? OvertimeDayType.PUBLIC_HOLIDAY : isWeekend(r.workDate())
                 ? OvertimeDayType.WEEKEND : OvertimeDayType.WEEKDAY;
 
         List<OvertimeClaim> sameMonth = claims.findByStaffProfileAndWorkDateBetween(p,
