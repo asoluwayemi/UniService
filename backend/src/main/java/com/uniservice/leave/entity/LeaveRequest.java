@@ -21,7 +21,7 @@ public class LeaveRequest extends BaseEntity {
     /** Weekdays in the request that are not listed holidays for the staff member; what the annual balance counts. */
     @Column(name = "working_days") private Integer workingDays;
 
-    /** Days counted against the annual balance: working days, or calendar days for requests made before V71. */
+    /** Days counted against the annual balance: working days, or calendar days for requests made before V72. */
     public int countedDays() { return workingDays != null ? workingDays : numberOfDays; }
     @Column(nullable = false, length = 1000) private String reason;
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 20) @Builder.Default
