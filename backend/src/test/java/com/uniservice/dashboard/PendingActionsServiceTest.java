@@ -76,6 +76,7 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.overtime.service.OvertimeService overtimeService;
     @Mock private com.uniservice.travel.service.TravelService travelService;
     @Mock private com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
+    @Mock private com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
 
     private PendingActionsService service;
     private User user;
@@ -85,7 +86,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, helpdeskService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, helpdeskService, exitInterviewService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -280,5 +281,19 @@ class PendingActionsServiceTest {
         List<PendingAction> managerView = service.actionsFor(user, Set.of("COMMITTEE_MANAGE"));
         assertThat(managerView).extracting(PendingAction::title)
                 .contains("Committee terms ending within 60 days");
+    }
+
+    @Test
+    void openExitQuestionnaire_isListedForTheLeaver_andHrSeesWhoHasNotAnswered() {
+        when(exitInterviewService.awaitingResponse(user)).thenReturn(List.of(new com.uniservice.exitinterviews.dto.ExitInterviewDtos.MyExitInterview(
+                3L, com.uniservice.separation.entity.SeparationType.RESIGNATION, TODAY.plusDays(20),
+                com.uniservice.exitinterviews.entity.ExitInterviewStatus.INVITED, true, null, null, null)));
+
+        assertThat(service.actionsFor(user, Set.of())).extracting(PendingAction::title)
+                .containsExactly("Answer your exit questionnaire");
+
+        when(exitInterviewService.countAwaitingResponse()).thenReturn(2L);
+        assertThat(service.actionsFor(user, Set.of("EXIT_INTERVIEW_VIEW"))).extracting(PendingAction::title)
+                .contains("Leavers who have not answered the exit questionnaire");
     }
 }

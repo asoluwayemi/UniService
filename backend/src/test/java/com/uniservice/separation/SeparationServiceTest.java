@@ -11,6 +11,7 @@ import com.uniservice.separation.dto.SeparationDtos.*;
 import com.uniservice.separation.entity.*;
 import com.uniservice.separation.repository.ExitClearanceTaskRepository;
 import com.uniservice.separation.repository.SeparationRequestRepository;
+import com.uniservice.separation.service.SeparationApprovedEvent;
 import com.uniservice.separation.service.SeparationService;
 import com.uniservice.staff.entity.EmploymentStatus;
 import com.uniservice.staff.entity.StaffProfile;
@@ -44,6 +45,7 @@ class SeparationServiceTest {
     @Mock private RefreshTokenService refreshTokens;
     @Mock private NotificationService notifications;
     @Mock private PropertyAssignmentRepository propertyAssignments;
+    @Mock private org.springframework.context.ApplicationEventPublisher events;
 
     private SeparationService service;
     private final LocalDate today = LocalDate.of(2027, 3, 1);
@@ -54,7 +56,7 @@ class SeparationServiceTest {
     @BeforeEach
     void setUp() {
         service = new SeparationService(requests, tasks, staffProfiles, users, refreshTokens, notifications,
-                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments);
+                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments, events);
         staffUser = new User();
         staffUser.setId(1L);
         staffUser.setUsername("staff");
@@ -125,6 +127,7 @@ class SeparationServiceTest {
         assertThat(r.status()).isEqualTo(SeparationStatus.APPROVED);
         verify(tasks, times(7)).save(any(ExitClearanceTask.class));
         verify(notifications).notify(eq(staffUser), contains("approved"), eq("/my-exit"));
+        verify(events).publishEvent(new SeparationApprovedEvent(50L, SeparationType.RESIGNATION));
     }
 
     @Test

@@ -222,7 +222,16 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
-- Added an HR helpdesk (`helpdesk` package, migration V62). Staff raise a request on My HR requests (payslip/salary,
+- Added Exit interviews (`exitinterviews` package, migration V66). When a resignation, retirement or end of contract is
+  approved, the leaver is invited (in the app, by email and in "Waiting for you") to fill in an optional, confidential
+  exit questionnaire before their last day: main and other reasons for leaving, ratings from 1 to 5 (job satisfaction,
+  relationship with supervisor, pay and benefits, training, facilities), whether they would return or recommend the
+  university, and comments. Only the leaver can answer, and it never holds up exit clearance. HR can also record an
+  interview held in person (interviewer, date, notes) and sees who has not answered. Individual answers need the new
+  `EXIT_INTERVIEW_VIEW` permission (HR_ADMIN and SYSTEM_ADMIN, behind HR verification) and are never shown to the head of
+  the leaver's unit or of a unit above it. The trends page shows reasons for leaving by unit, staff category and year,
+  average ratings and the response rate, with a CSV export of totals; any group with fewer than 5 responses is hidden.
+- Added an HR helpdesk (`helpdesk` package, migration V67). Staff raise a request on My HR requests (payslip/salary,
   records correction, leave, letters & documents, pension/benefits, ID card, other) with a subject, message and optional
   attachment; each gets a reference such as HD-2026-00012. HR (new `HELPDESK_MANAGE` permission for HR_ADMIN and
   SYSTEM_ADMIN, behind HR verification) works a queue on Helpdesk filtered by status, category, assignee and overdue,

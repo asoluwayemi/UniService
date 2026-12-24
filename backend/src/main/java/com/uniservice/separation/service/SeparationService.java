@@ -14,6 +14,7 @@ import com.uniservice.staff.entity.EmploymentStatus;
 import com.uniservice.staff.entity.StaffProfile;
 import com.uniservice.staff.repository.StaffProfileRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +51,7 @@ public class SeparationService {
     private final NotificationService notifications;
     private final Clock clock;
     private final PropertyAssignmentRepository propertyAssignments;
+    private final ApplicationEventPublisher events;
 
     // ---- staff self service ----
 
@@ -247,6 +249,7 @@ public class SeparationService {
             t.setUpdatedBy(actor.getUsername());
             tasks.save(t);
         }
+        events.publishEvent(new SeparationApprovedEvent(r.getId(), r.getSeparationType()));
     }
 
     private SeparationResponse save(SeparationRequest r, User actor) {
