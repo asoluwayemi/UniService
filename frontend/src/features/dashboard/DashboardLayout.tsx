@@ -81,6 +81,7 @@ import MedicalServicesIcon from '@mui/icons-material/MedicalServicesOutlined';
 import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
+import HistoryEduIcon from '@mui/icons-material/HistoryEduOutlined';
 import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
@@ -212,6 +213,7 @@ export function DashboardLayout() {
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
         hasPermission('EXIT_INTERVIEW_VIEW') && i('Exit interviews', '/exit-interviews', <PersonOffIcon fontSize="small" />, ['/exit-interviews/trends']),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
+        hasPermission('SABBATICAL_MANAGE') && i('Sabbaticals & study fellowships', '/sabbatical/manage', <HistoryEduIcon fontSize="small" />),
         hasPermission('HELPDESK_MANAGE') && i('Helpdesk', '/helpdesk', <SupportAgentIcon fontSize="small" />),
       ]);
       add('Administration', [
@@ -255,6 +257,8 @@ export function DashboardLayout() {
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
+      i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
     ]);
     add('Performance', [
       i('My appraisal', '/my-appraisal', <AssignmentIcon fontSize="small" />, ['/appraisals/:id']),

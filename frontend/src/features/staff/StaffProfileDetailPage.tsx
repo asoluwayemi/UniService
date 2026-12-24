@@ -36,6 +36,7 @@ import { NonAcademicProgressSection } from './NonAcademicProgressSection';
 import { GenerateCvModal } from './GenerateCvModal';
 import { BenefitsTab, ConductTab, DocumentsTab, TrainingTab } from './StaffRecordTabs';
 import { TenureCard } from '../tenure/TenureCard';
+import { ServiceBondCard } from '../sabbatical/ServiceBondCard';
 import type { StaffProfile } from './types';
 import type { AppraisalSummary } from '../appraisal/types';
 
@@ -140,6 +141,7 @@ export function StaffProfileDetailPage() {
       {tab === 'service' && (
         <TenureCard staffProfileId={profile.id} staffName={`${profile.firstName} ${profile.lastName}`} canDecide={canWrite} />
       )}
+      {tab === 'service' && <ServiceBondCard staffProfileId={profile.id} />}
       {tab === 'training' && <TrainingTab staffProfileId={profile.id} />}
       {tab === 'conduct' && <ConductTab staffProfileId={profile.id} />}
       {tab === 'benefits' && <BenefitsTab staffProfileId={profile.id} />}
