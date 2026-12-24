@@ -256,7 +256,7 @@
   HR's "Waiting for you" with unassigned and assigned-to-me tickets, while staff see requests waiting on them or awaiting
   confirmation. A report shows tickets by category and month, average first-reply and resolution times, and how often
   the first-reply target was met.
-- Added Bulk HR emails & SMS (`bulkmessages` package, migration V68, page Bulk messages): HR writes a subject, message,
+- Added Bulk HR emails & SMS (`bulkmessages` package, migration V69, page Bulk messages): HR writes a subject, message,
   optional SMS text and optional email attachment, with placeholders ({firstName}, {lastName}, {fullName},
   {staffNumber}, {unit}, {designation}) filled in for each person. Recipients are all serving staff, or those matching a
   staff category, chosen units (sub-units included) and a grade-level range, or a hand-picked list. Before sending HR
