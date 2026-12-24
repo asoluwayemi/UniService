@@ -80,6 +80,7 @@ import MedicalServicesIcon from '@mui/icons-material/MedicalServicesOutlined';
 import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
+import HistoryEduIcon from '@mui/icons-material/HistoryEduOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
@@ -206,6 +207,7 @@ export function DashboardLayout() {
         hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
+        hasPermission('SABBATICAL_MANAGE') && i('Sabbaticals & study fellowships', '/sabbatical/manage', <HistoryEduIcon fontSize="small" />),
       ]);
       add('Administration', [
         hasPermission('DEPLOYMENT_TRIGGER') && i('Developer tools', '/developer', <RocketLaunchIcon fontSize="small" />),
@@ -247,6 +249,8 @@ export function DashboardLayout() {
       i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />),
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
+      i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
     ]);
     add('Performance', [
       i('My appraisal', '/my-appraisal', <AssignmentIcon fontSize="small" />, ['/appraisals/:id']),

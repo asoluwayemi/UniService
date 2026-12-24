@@ -215,6 +215,22 @@
   request, filters by status, unit and dates, and totals of approved and actual cost. Requests waiting on a head or on
   HR/finance appear in their "Waiting for you" panel. New `TRAVEL_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and
   SYSTEM_ADMIN, behind HR verification.
+- Added Sabbatical & study fellowship (`sabbatical` package, migration V65): academic staff apply for sabbatical leave
+  (host institution, country, dates up to 12 months, work plan, funding) or a study fellowship for a higher degree
+  (programme, institution, up to 48 months, funding), with an optional supporting document. A sabbatical needs a confirmed
+  appointment and 6 years of service since appointment or since returning from the last sabbatical; a study fellowship
+  needs a confirmed appointment and no return of service still owed. The application goes to the head of department,
+  then the dean (both found by walking up the org chart, skipping the applicant), then appointments & promotions / HR;
+  each step can only be taken by the person it is waiting for, nobody decides their own application, and declining
+  needs a reason. On approval the period is recorded as STUDY leave, which no longer uses up annual leave. An approved
+  study fellowship carries a bond to return and serve twice its length; HR records the signed bond with the uploaded
+  document. While away, staff file progress reports (each semester for study, one within 30 days of the end of a
+  sabbatical, with an optional host institution report); reports due soon or overdue show in their "Waiting for you"
+  panel, and HR sees overdue reports, unsigned bonds and returns to record in theirs. HR records the resumption date,
+  from which the return of service is counted; what is still owed shows on the staff record (Appointment & Retirement
+  tab) until served, and a leaver who still owes it gets an "Owes bond" item on exit clearance. Staff use Sabbatical &
+  study leave, heads and deans use Sabbaticals to review, and HR gets a Sabbaticals & study fellowships page. New
+  `SABBATICAL_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
 - Added a leave calendar (no new tables). A month view shows how many people are away each day and who. Staff see their
   own unit (approved leave, names and dates only, no leave types or reasons) on Leave calendar. Heads of unit, department
   or faculty see every unit they head and all units below it on Team leave calendar; HR (behind HR verification) sees the
