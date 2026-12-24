@@ -252,7 +252,7 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
-- Added staff verification exercises (`verification` package, migration V72). HR opens an exercise with open and close
+- Added staff verification exercises (`verification` package, migration V73). HR opens an exercise with open and close
   dates for all serving staff, chosen units (sub-units included) or a staff category, and picks the documents that must
   be on file. Each staff member confirms or corrects their name, staff number, grade/step, unit, bank account, date of
   birth and date of first appointment, confirms their documents, and submits; corrections become profile change requests
