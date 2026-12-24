@@ -11,6 +11,7 @@ import { httpClient } from '../../app/httpClient';
 import { RecentNotificationsCard } from './RecentNotificationsCard';
 import { AnnouncementsCard } from '../announcements/AnnouncementsCard';
 import { LeaveBalanceWidget } from './LeaveBalanceWidget';
+import { UpcomingHolidaysCard } from '../holidays/UpcomingHolidaysCard';
 import { profileCompleteness } from '../staff/profileCompleteness';
 import type { StaffProfile } from '../staff/types';
 
@@ -142,8 +143,11 @@ export function StaffDashboard({ audienceLabel, top }: StaffDashboardProps) {
       </Grid>
 
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 12 }}>
+        <Grid size={{ xs: 12, md: 7 }}>
           <RecentNotificationsCard />
+        </Grid>
+        <Grid size={{ xs: 12, md: 5 }}>
+          <UpcomingHolidaysCard />
         </Grid>
       </Grid>
 

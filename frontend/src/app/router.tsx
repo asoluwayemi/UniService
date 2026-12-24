@@ -57,6 +57,8 @@ const MyHealthPage = lazyPage(() => import('../features/medical/MyHealthPage'), 
 const MedicalRecordsPage = lazyPage(() => import('../features/medical/MedicalRecordsPage'), 'MedicalRecordsPage');
 const RequireMedicalAccess = lazyPage(() => import('../features/medical/MedicalRecordsPage'), 'RequireMedicalAccess');
 const MyServicePage = lazyPage(() => import('../features/longservice/MyServicePage'), 'MyServicePage');
+const HolidaysPage = lazyPage(() => import('../features/holidays/HolidaysPage'), 'HolidaysPage');
+const ManageHolidaysPage = lazyPage(() => import('../features/holidays/ManageHolidaysPage'), 'ManageHolidaysPage');
 const LongServicePage = lazyPage(() => import('../features/longservice/LongServicePage'), 'LongServicePage');
 const CommitteesPage = lazyPage(() => import('../features/committees/CommitteesPage'), 'CommitteesPage');
 const CommitteeDetailPage = lazyPage(() => import('../features/committees/CommitteeDetailPage'), 'CommitteeDetailPage');
@@ -137,6 +139,7 @@ export function AppRouter() {
         <Route path="/my-id-card" element={<MyIdCardPage />} />
         <Route path="/my-health" element={<MyHealthPage />} />
         <Route path="/my-service" element={<MyServicePage />} />
+        <Route path="/holidays" element={<HolidaysPage />} />
         <Route path="/my-committees" element={<MyCommitteesPage />} />
         <Route path="/committees/:id" element={<CommitteeDetailPage />} />
         <Route path="/my-property" element={<MyPropertyPage />} />
@@ -302,6 +305,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="ID_CARD_MANAGE">
               <RequireHrStepUp>
                 <IdCardsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/holidays/manage"
+          element={
+            <ProtectedRoute requiredPermission="CALENDAR_MANAGE">
+              <RequireHrStepUp>
+                <ManageHolidaysPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

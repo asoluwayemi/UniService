@@ -12,6 +12,7 @@ import {
   DAY_LABEL, STATUS_COLOR, STATUS_LABEL, dayLabel, errorMessage, hoursBetween, hoursLabel, isWeekend, isoDate, monthLabel,
   naira, timeRange, type Claim, type MyOvertime,
 } from './types';
+import { fetchHolidays, type HolidayItem } from '../holidays/types';
 
 type Mode = 'times' | 'hours';
 const emptyForm = () => ({ workDate: isoDate(), startTime: '', endTime: '', hours: '', publicHoliday: false, reason: '' });
@@ -36,11 +37,20 @@ export function MyOvertimePage() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Public holidays on the work calendar get the holiday rate automatically; the tick is only for unlisted ones.
+  const [holidays, setHolidays] = useState<HolidayItem[]>([]);
+  useEffect(() => {
+    const today = new Date();
+    const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 100);
+    fetchHolidays(isoDate(from), isoDate(today)).then(setHolidays).catch(() => setHolidays([]));
+  }, []);
+  const listedHoliday = holidays.find((h) => h.date === form.workDate && h.type === 'PUBLIC_HOLIDAY');
+
   const settings = data?.settings;
   const hours = mode === 'times' ? hoursBetween(form.startTime, form.endTime) : Number(form.hours) || 0;
   const left = settings && data ? Math.max(0, settings.monthlyCapHours - data.hoursThisMonth) : 0;
   const weekend = isWeekend(form.workDate);
-  const multiplier = !settings ? 0 : form.publicHoliday ? settings.holidayMultiplier : weekend ? settings.weekendMultiplier : settings.weekdayMultiplier;
+  const multiplier = !settings ? 0 : form.publicHoliday || listedHoliday ? settings.holidayMultiplier : weekend ? settings.weekendMultiplier : settings.weekdayMultiplier;
   const estimate = data?.hourlyBasic != null && hours > 0 ? Math.round(data.hourlyBasic * multiplier * hours * 100) / 100 : null;
   const valid = !!form.workDate && hours >= 0.25 && hours <= 24 && form.reason.trim() !== '' && form.workDate <= isoDate();
 
@@ -161,10 +171,14 @@ export function MyOvertimePage() {
                 onChange={(e) => setForm({ ...form, hours: e.target.value })}
                 slotProps={{ htmlInput: { min: 0.25, max: 24, step: 0.25 } }} />
             )}
-            <FormControlLabel
-              control={<Checkbox checked={form.publicHoliday} onChange={(e) => setForm({ ...form, publicHoliday: e.target.checked })} />}
-              label="It was a public holiday"
-            />
+            {listedHoliday ? (
+              <Alert severity="info">{listedHoliday.name} is a public holiday, so the holiday rate applies.</Alert>
+            ) : (
+              <FormControlLabel
+                control={<Checkbox checked={form.publicHoliday} onChange={(e) => setForm({ ...form, publicHoliday: e.target.checked })} />}
+                label="It was a public holiday (not yet on the holiday list)"
+              />
+            )}
             <TextField label="What did you work on?" multiline minRows={2} required value={form.reason}
               onChange={(e) => setForm({ ...form, reason: e.target.value })} />
             {hours > left && settings && (

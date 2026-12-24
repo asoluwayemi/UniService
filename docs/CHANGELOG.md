@@ -222,6 +222,19 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
+- Added Public holidays & work calendar (`calendar` package, migration V63): HR keeps the year's public holidays,
+  university closures and other non-working days, each for the whole university or for chosen units (sub-units
+  included), on Public holidays (behind HR verification). One click adds Nigeria's fixed holidays (New Year, Workers' Day,
+  Democracy Day, Independence Day, Christmas, Boxing Day) or copies last year's same-date-every-year days; moveable ones
+  (Easter, Eid, Maulud) are added by hand when announced. Staff see the days that apply to them on Holidays, on the leave
+  calendar and in an "Upcoming holidays" card on their dashboard. The rest of the app now uses the list: leave requests
+  record working days (weekdays that are not listed days for the requester's unit) and the annual balance counts those,
+  so a week's leave over a public holiday uses 4 days, not 7. Leave used to count calendar days; existing requests keep
+  their calendar-day count (copied into the new column by V63) so nobody's balance changes, and only new requests use
+  working days. Overtime on a listed public holiday is paid at the holiday rate automatically; the "public holiday"
+  tick stays only for a holiday not yet listed. The attendance report no longer counts listed days as working days, so
+  nobody is marked absent on them (a closure only for staff in its units). New `CALENDAR_MANAGE` permission for HR_ADMIN
+  and SYSTEM_ADMIN.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

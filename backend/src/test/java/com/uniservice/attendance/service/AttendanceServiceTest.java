@@ -4,6 +4,11 @@ import com.uniservice.attendance.dto.AttendanceDtos.*;
 import com.uniservice.attendance.entity.AttendanceRecord;
 import com.uniservice.attendance.repository.AttendanceRecordRepository;
 import com.uniservice.auth.entity.User;
+import com.uniservice.calendar.entity.HolidayType;
+import com.uniservice.calendar.entity.PublicHoliday;
+import com.uniservice.calendar.repository.PublicHolidayRepository;
+import com.uniservice.calendar.service.WorkCalendar;
+import com.uniservice.org.entity.OrgUnit;
 import com.uniservice.leave.entity.LeaveRequest;
 import com.uniservice.leave.entity.LeaveStatus;
 import com.uniservice.leave.repository.LeaveRequestRepository;
@@ -36,6 +41,7 @@ class AttendanceServiceTest {
     @Mock private AttendanceRecordRepository records;
     @Mock private StaffProfileRepository staffProfiles;
     @Mock private LeaveRequestRepository leaves;
+    @Mock private PublicHolidayRepository holidays;
 
     private AttendanceService service;
     private User user;
@@ -43,7 +49,7 @@ class AttendanceServiceTest {
 
     private AttendanceService serviceAt(String localDateTime) {
         Clock clock = Clock.fixed(LocalDateTime.parse(localDateTime).atZone(ZONE).toInstant(), ZONE);
-        return new AttendanceService(records, staffProfiles, leaves, clock, "08:30");
+        return new AttendanceService(records, staffProfiles, leaves, new WorkCalendar(holidays), clock, "08:30");
     }
 
     @BeforeEach
@@ -201,5 +207,48 @@ class AttendanceServiceTest {
 
         assertThat(report.workingDays()).isZero();
         assertThat(report.staff().get(0).absentDays()).isZero();
+    }
+
+    @Test
+    void holidaysAndTheirOwnUnitsClosuresAreNotAbsences() {
+        // Today Wed 2027-01-13 -> weekdays Jan 1,4,5,6,7,8,11,12. Jan 1 is New Year's Day for everyone, Works is closed
+        // on Jan 12 (which covers its Generator section) and the Library on Jan 11.
+        service = serviceAt("2027-01-13T10:00:00");
+        OrgUnit works = OrgUnit.builder().name("Works").build();
+        works.setId(1L);
+        OrgUnit generators = OrgUnit.builder().name("Generators").parent(works).build();
+        generators.setId(2L);
+        OrgUnit library = OrgUnit.builder().name("Library").build();
+        library.setId(3L);
+        profile.setOrgUnit(generators);
+        User otherUser = new User();
+        otherUser.setId(2L);
+        otherUser.setFirstName("Amaka");
+        otherUser.setLastName("Obi");
+        StaffProfile librarian = StaffProfile.builder().user(otherUser).staffNumber("S-2").category(StaffCategory.NON_ACADEMIC)
+                .employmentStatus(EmploymentStatus.ACTIVE).dateOfHire(LocalDate.of(2020, 1, 1)).orgUnit(library).build();
+        librarian.setId(8L);
+
+        PublicHoliday newYear = PublicHoliday.builder().holidayDate(LocalDate.of(2027, 1, 1)).name("New Year's Day")
+                .type(HolidayType.PUBLIC_HOLIDAY).build();
+        PublicHoliday worksClosed = PublicHoliday.builder().holidayDate(LocalDate.of(2027, 1, 12)).name("Works shutdown")
+                .type(HolidayType.UNIVERSITY_CLOSURE).units(new java.util.HashSet<>(List.of(works))).build();
+        PublicHoliday libraryClosed = PublicHoliday.builder().holidayDate(LocalDate.of(2027, 1, 11)).name("Stocktaking")
+                .type(HolidayType.UNIVERSITY_CLOSURE).units(new java.util.HashSet<>(List.of(library))).build();
+        when(holidays.findByHolidayDateBetweenOrderByHolidayDateAsc(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 31)))
+                .thenReturn(List.of(newYear, libraryClosed, worksClosed));
+        when(records.findByWorkDateBetween(any(), any())).thenReturn(List.of());
+        when(leaves.findByStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(any(), any(), any())).thenReturn(List.of());
+        when(staffProfiles.findByCategoryAndEmploymentStatusIn(any(), anyCollection())).thenReturn(List.of(profile, librarian));
+
+        AttendanceReport report = service.report(YearMonth.of(2027, 1));
+
+        assertThat(report.workingDays()).isEqualTo(7);
+        StaffAttendanceSummary amaka = report.staff().get(0);
+        StaffAttendanceSummary ngozi = report.staff().get(1);
+        assertThat(ngozi.workingDays()).isEqualTo(6);
+        assertThat(ngozi.absentDays()).isEqualTo(6);
+        assertThat(amaka.workingDays()).isEqualTo(6);
+        assertThat(amaka.absentDays()).isEqualTo(6);
     }
 }

@@ -4,6 +4,8 @@ import com.uniservice.attendance.dto.AttendanceDtos.*;
 import com.uniservice.attendance.entity.AttendanceRecord;
 import com.uniservice.attendance.repository.AttendanceRecordRepository;
 import com.uniservice.auth.entity.User;
+import com.uniservice.calendar.entity.PublicHoliday;
+import com.uniservice.calendar.service.WorkCalendar;
 import com.uniservice.leave.entity.LeaveRequest;
 import com.uniservice.leave.entity.LeaveStatus;
 import com.uniservice.leave.repository.LeaveRequestRepository;
@@ -24,15 +26,17 @@ public class AttendanceService {
     private final AttendanceRecordRepository records;
     private final StaffProfileRepository staffProfiles;
     private final LeaveRequestRepository leaves;
+    private final WorkCalendar workCalendar;
     private final Clock clock;
     private final LocalTime workStart;
 
     public AttendanceService(AttendanceRecordRepository records, StaffProfileRepository staffProfiles,
-                             LeaveRequestRepository leaves, Clock clock,
+                             LeaveRequestRepository leaves, WorkCalendar workCalendar, Clock clock,
                              @Value("${app.attendance.work-start:08:30}") String workStart) {
         this.records = records;
         this.staffProfiles = staffProfiles;
         this.leaves = leaves;
+        this.workCalendar = workCalendar;
         this.clock = clock;
         this.workStart = LocalTime.parse(workStart);
     }
@@ -116,7 +120,8 @@ public class AttendanceService {
 
     /**
      * Monthly summary for non-academic staff (who are expected to clock in). Each weekday up to yesterday is
-     * classified as present, on approved leave, or absent. Public holidays are not modelled yet.
+     * classified as present, on approved leave, or absent. Public holidays and closures on the work calendar are not
+     * working days (a closure only for the staff in its units), so nobody is marked absent on them.
      */
     @Transactional(readOnly = true)
     public AttendanceReport report(YearMonth month) {
@@ -125,8 +130,11 @@ public class AttendanceService {
         LocalDate yesterday = LocalDate.now(clock).minusDays(1);
         LocalDate last = to.isBefore(yesterday) ? to : yesterday;
         List<LocalDate> days = new ArrayList<>();
+        List<PublicHoliday> listed = workCalendar.listed(from, to);
+        Set<LocalDate> everyoneOff = new HashSet<>();
+        for (PublicHoliday h : listed) if (h.getUnits().isEmpty()) everyoneOff.add(h.getHolidayDate());
         for (LocalDate d = from; !d.isAfter(last); d = d.plusDays(1)) {
-            if (isWeekday(d)) days.add(d);
+            if (isWeekday(d) && !everyoneOff.contains(d)) days.add(d);
         }
 
         Map<Long, Map<LocalDate, AttendanceRecord>> byStaff = new HashMap<>();
@@ -144,9 +152,12 @@ public class AttendanceService {
         for (StaffProfile p : staff) {
             Map<LocalDate, AttendanceRecord> mine = byStaff.getOrDefault(p.getId(), Map.of());
             List<LeaveRequest> myLeaves = leaveByStaff.getOrDefault(p.getId(), List.of());
+            Set<LocalDate> myDaysOff = new HashSet<>();
+            for (PublicHoliday h : listed) if (WorkCalendar.appliesTo(h, p.getOrgUnit())) myDaysOff.add(h.getHolidayDate());
             int present = 0, late = 0, onLeave = 0, absent = 0, working = 0;
             for (LocalDate d : days) {
                 if (p.getDateOfHire() != null && d.isBefore(p.getDateOfHire())) continue;
+                if (myDaysOff.contains(d)) continue;
                 working++;
                 AttendanceRecord r = mine.get(d);
                 if (r != null) {

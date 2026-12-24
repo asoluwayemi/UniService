@@ -14,8 +14,8 @@ public final class OvertimeDtos {
     private OvertimeDtos() {}
 
     /**
-     * Either a start and end time, or a number of hours. Saturdays and Sundays are weekend work whatever
-     * {@code publicHoliday} says.
+     * Either a start and end time, or a number of hours. A day listed as a public holiday on the work calendar is paid
+     * at the holiday rate on its own; {@code publicHoliday} is an override for a holiday that is not (yet) listed.
      */
     public record ClaimRequest(@NotNull LocalDate workDate, LocalTime startTime, LocalTime endTime,
                                @DecimalMin("0.25") @DecimalMax("24") BigDecimal hours, boolean publicHoliday,

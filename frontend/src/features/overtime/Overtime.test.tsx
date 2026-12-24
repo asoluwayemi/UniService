@@ -94,6 +94,26 @@ describe('MyOvertimePage', () => {
     expect(await screen.findByText(/The head of your unit will review it/)).toBeInTheDocument();
   });
 
+  it('uses the holiday rate on a listed public holiday without the tick', async () => {
+    const data: MyOvertime = { eligible: true, hourlyBasic: 1000, settings: { ...settings, holidayMultiplier: 2.5 }, hoursThisMonth: 0, claims: [] };
+    mockedGet.mockImplementation((url: string) => Promise.resolve({
+      data: url === '/api/holidays'
+        ? [{ id: 1, date: '2026-12-16', name: 'Eid-el-Kabir', type: 'PUBLIC_HOLIDAY', appliesTo: 'Whole university' }]
+        : data,
+    }));
+    render(<MemoryRouter><MyOvertimePage /></MemoryRouter>);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Claim overtime' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(/Date worked/), { target: { value: '2026-12-16' } });
+    fireEvent.change(within(dialog).getByLabelText('Start'), { target: { value: '17:00' } });
+    fireEvent.change(within(dialog).getByLabelText('End'), { target: { value: '19:00' } });
+
+    expect(within(dialog).getByText(/Eid-el-Kabir is a public holiday/)).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/It was a public holiday/)).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/About ₦5,000.00 at 2.5×/)).toBeInTheDocument();
+  });
+
   it('withdraws a claim waiting for a decision', async () => {
     mine({ eligible: true, hourlyBasic: 1000, settings, hoursThisMonth: 3, claims: [claim({ id: 7 })] });
     mockedPost.mockResolvedValue({ data: {} });
