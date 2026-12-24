@@ -12,6 +12,9 @@ import com.uniservice.profilechange.entity.ChangeStatus;
 import com.uniservice.profilechange.entity.ChangeType;
 import com.uniservice.profilechange.entity.ProfileChangeRequest;
 import com.uniservice.profilechange.repository.ProfileChangeRequestRepository;
+import com.uniservice.org.entity.OrgUnit;
+import com.uniservice.org.entity.OrgUnitStatus;
+import com.uniservice.org.repository.OrgUnitRepository;
 import com.uniservice.staff.entity.Gender;
 import com.uniservice.staff.entity.StaffProfile;
 import com.uniservice.staff.repository.StaffProfileRepository;
@@ -47,6 +50,13 @@ public class ProfileChangeService {
     private final NotificationService notifications;
     private final ObjectMapper json;
     private final Clock clock;
+    private final OrgUnitRepository orgUnits;
+
+    /** Whether the staff member already has a request of this kind waiting for HR (only one may be open at a time). */
+    @Transactional(readOnly = true)
+    public boolean hasPending(StaffProfile profile, ChangeType type) {
+        return requests.existsByStaffProfileAndChangeTypeAndStatus(profile, type, ChangeStatus.PENDING);
+    }
 
     // ---- staff ----
 
@@ -215,6 +225,41 @@ public class ProfileChangeService {
                 }
                 return value.toUpperCase();
             }
+            case "staffNumber" -> {
+                if (!value.matches("[A-Za-z0-9./-]{2,30}")) {
+                    throw new IllegalArgumentException("The staff number should be 2 to 30 letters, digits, dots, slashes or dashes.");
+                }
+                return value.toUpperCase();
+            }
+            case "gradeLevel", "gradeStep" -> {
+                int n;
+                try {
+                    n = Integer.parseInt(value);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException((field.equals("gradeLevel") ? "The grade level" : "The step") + " should be a whole number.");
+                }
+                if (n < 1 || n > 20) {
+                    throw new IllegalArgumentException((field.equals("gradeLevel") ? "The grade level" : "The step") + " should be between 1 and 20.");
+                }
+                return String.valueOf(n);
+            }
+            case "orgUnitCode" -> {
+                OrgUnit unit = orgUnits.findByCodeIgnoreCaseAndStatus(value, OrgUnitStatus.ACTIVE)
+                        .orElseThrow(() -> new IllegalArgumentException("There is no active unit with the code " + value + "."));
+                return unit.getCode();
+            }
+            case "dateOfFirstAppointment" -> {
+                LocalDate date;
+                try {
+                    date = LocalDate.parse(value);
+                } catch (DateTimeParseException e) {
+                    throw new IllegalArgumentException("Give the date of first appointment as YYYY-MM-DD.");
+                }
+                if (date.isAfter(LocalDate.now(clock)) || date.getYear() < 1940) {
+                    throw new IllegalArgumentException("That date of first appointment does not look right.");
+                }
+                return date.toString();
+            }
             default -> throw new IllegalArgumentException("Unknown detail: " + field);
         }
         return value;
@@ -226,7 +271,7 @@ public class ProfileChangeService {
         }
     }
 
-    Map<String, String> currentValues(StaffProfile p, ChangeType type) {
+    public Map<String, String> currentValues(StaffProfile p, ChangeType type) {
         Map<String, String> m = new LinkedHashMap<>();
         User u = p.getUser();
         switch (type) {
@@ -244,6 +289,14 @@ public class ProfileChangeService {
             case NATIONALITY -> m.put("nationality", p.getNationality());
             case NIN -> m.put("nin", p.getNin());
             case TIN -> m.put("tin", p.getTin());
+            case STAFF_NUMBER -> m.put("staffNumber", p.getStaffNumber());
+            case GRADE_STEP -> {
+                m.put("gradeLevel", p.getGradeLevel() == null ? null : p.getGradeLevel().toString());
+                m.put("gradeStep", p.getGradeStep() == null ? null : p.getGradeStep().toString());
+            }
+            case ORG_UNIT -> m.put("orgUnitCode", p.getOrgUnit() == null ? null : p.getOrgUnit().getCode());
+            case FIRST_APPOINTMENT -> m.put("dateOfFirstAppointment",
+                    p.getDateOfFirstAppointment() == null ? null : p.getDateOfFirstAppointment().toString());
         }
         return m;
     }
@@ -266,6 +319,21 @@ public class ProfileChangeService {
             case NATIONALITY -> p.setNationality(v.get("nationality"));
             case NIN -> p.setNin(v.get("nin"));
             case TIN -> p.setTin(v.get("tin"));
+            case STAFF_NUMBER -> {
+                staffProfiles.findByStaffNumber(v.get("staffNumber"))
+                        .filter(other -> !Objects.equals(other.getId(), p.getId()))
+                        .ifPresent(other -> {
+                            throw new IllegalArgumentException("Staff number " + v.get("staffNumber") + " already belongs to someone else.");
+                        });
+                p.setStaffNumber(v.get("staffNumber"));
+            }
+            case GRADE_STEP -> {
+                p.setGradeLevel(Integer.valueOf(v.get("gradeLevel")));
+                p.setGradeStep(Integer.valueOf(v.get("gradeStep")));
+            }
+            case ORG_UNIT -> p.setOrgUnit(orgUnits.findByCodeIgnoreCaseAndStatus(v.get("orgUnitCode"), OrgUnitStatus.ACTIVE)
+                    .orElseThrow(() -> new IllegalArgumentException("That unit is no longer active.")));
+            case FIRST_APPOINTMENT -> p.setDateOfFirstAppointment(LocalDate.parse(v.get("dateOfFirstAppointment")));
         }
         staffProfiles.save(p);
     }

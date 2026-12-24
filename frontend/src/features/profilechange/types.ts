@@ -1,4 +1,15 @@
-export type ChangeType = 'BANK_DETAILS' | 'LEGAL_NAME' | 'DATE_OF_BIRTH' | 'GENDER' | 'NATIONALITY' | 'NIN' | 'TIN';
+export type ChangeType = 'BANK_DETAILS' | 'LEGAL_NAME' | 'DATE_OF_BIRTH' | 'GENDER' | 'NATIONALITY' | 'NIN' | 'TIN'
+  // Raised from staff verification exercises.
+  | 'STAFF_NUMBER' | 'GRADE_STEP' | 'ORG_UNIT' | 'FIRST_APPOINTMENT';
+
+/** Labels for fields that only verification corrections carry (not offered in the request dialog). */
+const VERIFICATION_FIELD_LABELS: Record<string, string> = {
+  staffNumber: 'Staff number',
+  gradeLevel: 'Grade level',
+  gradeStep: 'Step',
+  orgUnitCode: 'Unit code',
+  dateOfFirstAppointment: 'Date of first appointment',
+};
 export type ChangeStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
 
 export interface ChangeRequest {
@@ -70,7 +81,7 @@ export function fieldLabel(key: string): string {
     const f = t.fields.find((x) => x.key === key);
     if (f) return f.label;
   }
-  return key;
+  return VERIFICATION_FIELD_LABELS[key] ?? key;
 }
 
 export function displayValue(value: string | null | undefined): string {

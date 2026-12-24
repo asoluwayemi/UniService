@@ -222,6 +222,17 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
+- Added staff verification exercises (`verification` package, migration V60). HR opens an exercise with open and close
+  dates for all serving staff, chosen units (sub-units included) or a staff category, and picks the documents that must
+  be on file. Each staff member confirms or corrects their name, staff number, grade/step, unit, bank account, date of
+  birth and date of first appointment, confirms their documents, and submits; corrections become profile change requests
+  (new kinds: staff number, grade and step, unit, date of first appointment), so the record only changes when HR approves
+  them. Open exercises show in "Waiting for you" until submitted. HR sees progress per unit (verified, awaiting review,
+  queried, not yet), queries a submission back with a note or accepts it, exports the results as CSV, and lists staff who
+  did not verify by the close date as possible ghost workers. HR can hold their salary pending verification: payroll leaves
+  them out of a run and lists who was held and why, and accepting their verification (or HR lifting it with a reason)
+  releases the hold. Staff are notified when an exercise opens and 3 days before it closes. New `VERIFICATION_MANAGE`
+  permission for HR_ADMIN and SYSTEM_ADMIN.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

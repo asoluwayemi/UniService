@@ -136,6 +136,14 @@ export function PayrollPage() {
               Skipped staff have no grade level/step, or no salary scale for their grade. Add the scale and recalculate the draft.
             </Alert>
           )}
+          {runs.filter((r) => (r.held?.length ?? 0) > 0).map((r) => (
+            <Alert key={`held-${r.id}`} severity="info">
+              <strong>Salary held in {r.period} ({r.held!.length}):</strong>
+              <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+                {r.held!.map((line) => <li key={line}>{line}</li>)}
+              </Box>
+            </Alert>
+          ))}
         </Stack>
       )}
 

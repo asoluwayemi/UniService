@@ -10,7 +10,12 @@ public enum ChangeType {
     GENDER("Gender", List.of("gender")),
     NATIONALITY("Nationality", List.of("nationality")),
     NIN("National Identification Number", List.of("nin")),
-    TIN("Tax Identification Number", List.of("tin"));
+    TIN("Tax Identification Number", List.of("tin")),
+    // Raised mostly from staff verification exercises.
+    STAFF_NUMBER("Staff number", List.of("staffNumber")),
+    GRADE_STEP("Grade level and step", List.of("gradeLevel", "gradeStep")),
+    ORG_UNIT("Unit", List.of("orgUnitCode")),
+    FIRST_APPOINTMENT("Date of first appointment", List.of("dateOfFirstAppointment"));
 
     private final String label;
     private final List<String> fields;

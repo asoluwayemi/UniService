@@ -66,6 +66,8 @@ const PropertyPage = lazyPage(() => import('../features/property/PropertyPage'),
 const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
 const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelApprovalsPage'), 'TravelApprovalsPage');
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
+const VerificationPage = lazyPage(() => import('../features/verification/VerificationPage'), 'VerificationPage');
+const ManageVerificationPage = lazyPage(() => import('../features/verification/ManageVerificationPage'), 'ManageVerificationPage');
 const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
 const AttendanceReportPage = lazyPage(() => import('../features/attendance/AttendanceReportPage'), 'AttendanceReportPage');
 const ReportsPage = lazyPage(() => import('../features/reports/ReportsPage'), 'ReportsPage');
@@ -144,6 +146,7 @@ export function AppRouter() {
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
+        <Route path="/verification" element={<VerificationPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
         <Route path="/my-exit" element={<MyExitPage />} />
@@ -332,6 +335,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="PROPERTY_MANAGE">
               <RequireHrStepUp>
                 <PropertyPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/verification/manage"
+          element={
+            <ProtectedRoute requiredPermission="VERIFICATION_MANAGE">
+              <RequireHrStepUp>
+                <ManageVerificationPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

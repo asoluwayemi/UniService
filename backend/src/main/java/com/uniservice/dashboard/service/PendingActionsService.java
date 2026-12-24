@@ -69,6 +69,7 @@ public class PendingActionsService {
     private final com.uniservice.surveys.service.SurveyService surveyService;
     private final com.uniservice.overtime.service.OvertimeService overtimeService;
     private final com.uniservice.travel.service.TravelService travelService;
+    private final com.uniservice.verification.service.VerificationService verificationService;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -99,6 +100,7 @@ public class PendingActionsService {
                 label(a.status().name()), "/appraisals/" + a.id(), null, today))));
         collect("hr queues", out, list -> hrQueues(authorities, list));
         collect("travel", out, list -> list.addAll(travelService.pendingActions(user, authorities)));
+        collect("verification", out, list -> list.addAll(verificationService.pendingActions(user, authorities)));
         if (authorities.contains("STAFF_WRITE")) {
             collect("tenure", out, list -> tenureQueues(list));
         }

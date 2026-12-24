@@ -185,6 +185,7 @@ export function DashboardLayout() {
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
         hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
         hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
+        hasPermission('VERIFICATION_MANAGE') && i('Staff verification', '/verification/manage', <VerifiedUserIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
       ]);
@@ -217,6 +218,7 @@ export function DashboardLayout() {
       i('Dashboard', '/dashboard', <DashboardIcon fontSize="small" />),
       i('Announcements', '/announcements', <CampaignIcon fontSize="small" />),
       i('Surveys', '/surveys', <PollIcon fontSize="small" />),
+      i('Staff verification', '/verification', <VerifiedUserIcon fontSize="small" />),
     ]);
     add('My records', [
       i('My profile', '/staff/me', <PersonIcon fontSize="small" />),
