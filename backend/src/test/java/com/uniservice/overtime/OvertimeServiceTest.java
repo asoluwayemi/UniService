@@ -3,6 +3,10 @@ package com.uniservice.overtime;
 import com.uniservice.auth.entity.Permission;
 import com.uniservice.auth.entity.Role;
 import com.uniservice.auth.entity.User;
+import com.uniservice.calendar.entity.HolidayType;
+import com.uniservice.calendar.entity.PublicHoliday;
+import com.uniservice.calendar.repository.PublicHolidayRepository;
+import com.uniservice.calendar.service.WorkCalendar;
 import com.uniservice.notification.service.NotificationService;
 import com.uniservice.org.entity.OrgUnit;
 import com.uniservice.overtime.dto.OvertimeDtos.*;
@@ -56,6 +60,7 @@ class OvertimeServiceTest {
     @Mock private PayComponentRepository components;
     @Mock private NotificationService notifications;
     @Mock private ApplicationEventPublisher events;
+    @Mock private PublicHolidayRepository holidays;
 
     private OvertimeService service;
     private final List<OvertimeClaim> store = new ArrayList<>();
@@ -67,7 +72,7 @@ class OvertimeServiceTest {
     @BeforeEach
     void setUp() {
         service = new OvertimeService(claimRepo, settingsRepo, staffProfiles, scales, runs, payslips, notifications,
-                Clock.fixed(TODAY.atTime(10, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+                Clock.fixed(TODAY.atTime(10, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC), new WorkCalendar(holidays));
         settings = OvertimeSettings.builder().weekdayMultiplier(new BigDecimal("1.50")).weekendMultiplier(new BigDecimal("2.00"))
                 .holidayMultiplier(new BigDecimal("2.50")).monthlyCapHours(new BigDecimal("40.00"))
                 .standardMonthlyHours(new BigDecimal("176.00")).build();
@@ -188,6 +193,40 @@ class OvertimeServiceTest {
         ClaimResponse r = service.create(new ClaimRequest(WEDNESDAY, LocalTime.of(22, 0), LocalTime.of(2, 0), null, true, "Night guard"), tundeUser);
         assertThat(r.hours()).isEqualByComparingTo("4");
         assertThat(r.dayType()).isEqualTo(OvertimeDayType.PUBLIC_HOLIDAY);
+    }
+
+    @Test
+    void aListedPublicHolidayGetsTheHolidayRateWithoutTheTick() {
+        PublicHoliday holiday = PublicHoliday.builder().holidayDate(WEDNESDAY).name("Eid-el-Kabir")
+                .type(HolidayType.PUBLIC_HOLIDAY).build();
+        when(holidays.findByHolidayDateBetweenOrderByHolidayDateAsc(WEDNESDAY, WEDNESDAY)).thenReturn(List.of(holiday));
+
+        ClaimResponse r = service.create(hours(WEDNESDAY, "4"), tundeUser);
+
+        assertThat(r.dayType()).isEqualTo(OvertimeDayType.PUBLIC_HOLIDAY);
+        assertThat(r.multiplier()).isEqualByComparingTo("2.50");
+    }
+
+    @Test
+    void aClosureOrAnotherUnitsHolidayDoesNotChangeTheRate() {
+        OrgUnit library = OrgUnit.builder().name("Library").build();
+        library.setId(40L);
+        PublicHoliday libraryOnly = PublicHoliday.builder().holidayDate(WEDNESDAY).name("Library founders' day")
+                .type(HolidayType.PUBLIC_HOLIDAY).units(new HashSet<>(Set.of(library))).build();
+        PublicHoliday closure = PublicHoliday.builder().holidayDate(WEDNESDAY).name("End-of-year closure")
+                .type(HolidayType.UNIVERSITY_CLOSURE).build();
+        when(holidays.findByHolidayDateBetweenOrderByHolidayDateAsc(WEDNESDAY, WEDNESDAY)).thenReturn(List.of(libraryOnly, closure));
+
+        assertThat(service.create(hours(WEDNESDAY, "2"), tundeUser).dayType()).isEqualTo(OvertimeDayType.WEEKDAY);
+    }
+
+    @Test
+    void aHolidayForAUnitAboveTheClaimantsCounts() {
+        PublicHoliday estatesDay = PublicHoliday.builder().holidayDate(WEDNESDAY).name("Estates day")
+                .type(HolidayType.PUBLIC_HOLIDAY).units(new HashSet<>(Set.of(estates))).build();
+        when(holidays.findByHolidayDateBetweenOrderByHolidayDateAsc(WEDNESDAY, WEDNESDAY)).thenReturn(List.of(estatesDay));
+
+        assertThat(service.create(hours(WEDNESDAY, "2"), tundeUser).dayType()).isEqualTo(OvertimeDayType.PUBLIC_HOLIDAY);
     }
 
     @Test

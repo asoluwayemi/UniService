@@ -299,6 +299,19 @@
   existing mail settings (the page says when it is off); SMS goes through `SmsSender`: log-only by default, or a generic
   HTTP gateway set with `app.sms.*` and the `SMS_API_KEY` environment variable (see docs/BULK_MESSAGES.md). New
   `BULK_MESSAGE_SEND` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR step-up.
+- Added Public holidays & work calendar (`calendar` package, migration V72): HR keeps the year's public holidays,
+  university closures and other non-working days, each for the whole university or for chosen units (sub-units
+  included), on Public holidays (behind HR verification). One click adds Nigeria's fixed holidays (New Year, Workers' Day,
+  Democracy Day, Independence Day, Christmas, Boxing Day) or copies last year's same-date-every-year days; moveable ones
+  (Easter, Eid, Maulud) are added by hand when announced. Staff see the days that apply to them on Holidays, on the leave
+  calendar and in an "Upcoming holidays" card on their dashboard. The rest of the app now uses the list: leave requests
+  record working days (weekdays that are not listed days for the requester's unit) and the annual balance counts those,
+  so a week's leave over a public holiday uses 4 days, not 7. Leave used to count calendar days; existing requests keep
+  their calendar-day count (copied into the new column by V72) so nobody's balance changes, and only new requests use
+  working days. Overtime on a listed public holiday is paid at the holiday rate automatically; the "public holiday"
+  tick stays only for a holiday not yet listed. The attendance report no longer counts listed days as working days, so
+  nobody is marked absent on them (a closure only for staff in its units). New `CALENDAR_MANAGE` permission for HR_ADMIN
+  and SYSTEM_ADMIN.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

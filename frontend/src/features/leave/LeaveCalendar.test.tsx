@@ -72,6 +72,24 @@ describe('calendar helpers', () => {
 });
 
 describe('LeaveCalendarPage', () => {
+  it('marks public holidays and closures on the calendar', async () => {
+    mockedGet.mockImplementation((url: string, config: { params: { from: string; to: string } }) => {
+      if (url === '/api/holidays') {
+        const prefix = config.params.from.slice(0, 8);
+        return Promise.resolve({ data: [
+          { id: 9, date: `${prefix}10`, name: 'Library stocktaking', type: 'UNIVERSITY_CLOSURE', appliesTo: 'Library' },
+        ] });
+      }
+      return Promise.resolve({ data: viewFor(url, config.params) });
+    });
+    render(<LeaveCalendarPage mode="unit" />);
+
+    const day10 = await screen.findByRole('button', { name: /^10: 0 away, Library stocktaking/ });
+    expect(within(day10).getByText('Library stocktaking')).toBeInTheDocument();
+    await userEvent.click(day10);
+    expect(screen.getByText(/Library stocktaking: no one is expected at work in Library/)).toBeInTheDocument();
+  });
+
   it('shows a staff member their own unit without filters or leave types', async () => {
     serveCalendar();
     render(<LeaveCalendarPage mode="unit" />);

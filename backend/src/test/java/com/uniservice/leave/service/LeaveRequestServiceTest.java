@@ -4,6 +4,10 @@ import com.uniservice.auth.entity.Permission;
 import com.uniservice.auth.entity.Role;
 import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
+import com.uniservice.calendar.entity.HolidayType;
+import com.uniservice.calendar.entity.PublicHoliday;
+import com.uniservice.calendar.repository.PublicHolidayRepository;
+import com.uniservice.calendar.service.WorkCalendar;
 import com.uniservice.leave.dto.*;
 import com.uniservice.leave.entity.LeaveRequest;
 import com.uniservice.leave.entity.LeaveStatus;
@@ -41,6 +45,7 @@ class LeaveRequestServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private OrgUnitService orgUnits;
     @Mock private NotificationService notifications;
+    @Mock private PublicHolidayRepository holidays;
 
     private LeaveRequestService service;
 
@@ -49,7 +54,7 @@ class LeaveRequestServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new LeaveRequestService(repository, staffProfiles, userRepository, orgUnits, notifications);
+        service = new LeaveRequestService(repository, staffProfiles, userRepository, orgUnits, notifications, new WorkCalendar(holidays));
 
         staffUser = new User();
         staffUser.setId(1L);
@@ -184,7 +189,7 @@ class LeaveRequestServiceTest {
         profile.setGradeLevel(10);
         when(repository.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of());
         CreateLeaveRequest input = new CreateLeaveRequest(
-                LeaveType.ANNUAL, LocalDate.now().plusDays(1), LocalDate.now().plusDays(40), "x", null, null, null);
+                LeaveType.ANNUAL, LocalDate.now().plusDays(1), LocalDate.now().plusDays(60), "x", null, null, null);
 
         assertThatThrownBy(() -> service.create(input, staffUser))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -208,6 +213,86 @@ class LeaveRequestServiceTest {
 
         assertThat(result.handoverStatus()).isEqualTo("PENDING");
         verify(notifications).notify(eq(handover), contains("handover officer"), eq("/leave"));
+    }
+
+    // --- working days ---
+
+    private LocalDate aMondayAhead() {
+        return LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY)).plusWeeks(1);
+    }
+
+    private static PublicHoliday holiday(LocalDate date, HolidayType type, OrgUnit... units) {
+        return PublicHoliday.builder().holidayDate(date).name("Day off " + date).type(type)
+                .units(new java.util.HashSet<>(List.of(units))).build();
+    }
+
+    @Test
+    void create_countsWorkingDays_skippingWeekendsAndHolidays() {
+        when(repository.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of());
+        when(repository.save(any(LeaveRequest.class))).thenAnswer(inv -> inv.getArgument(0));
+        LocalDate monday = aMondayAhead();
+        LocalDate nextMonday = monday.plusWeeks(1);
+        // Monday to the following Monday: 8 calendar days, 6 weekdays, one of them (Wednesday) a public holiday.
+        when(holidays.findByHolidayDateBetweenOrderByHolidayDateAsc(monday, nextMonday))
+                .thenReturn(List.of(holiday(monday.plusDays(2), HolidayType.PUBLIC_HOLIDAY)));
+
+        LeaveRequestResponse result = service.create(
+                new CreateLeaveRequest(LeaveType.ANNUAL, monday, nextMonday, "Rest", null, null, null), staffUser);
+
+        assertThat(result.numberOfDays()).isEqualTo(8);
+        assertThat(result.workingDays()).isEqualTo(5);
+    }
+
+    @Test
+    void create_aClosureOnlyCountsForStaffInThatUnitOrBelow() {
+        when(repository.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of());
+        when(repository.save(any(LeaveRequest.class))).thenAnswer(inv -> inv.getArgument(0));
+        OrgUnit faculty = OrgUnit.builder().name("Faculty of Science").build();
+        faculty.setId(20L);
+        OrgUnit physics = OrgUnit.builder().name("Physics").parent(faculty).build();
+        physics.setId(21L);
+        OrgUnit library = OrgUnit.builder().name("Library").build();
+        library.setId(22L);
+        profile.setOrgUnit(physics);
+        LocalDate monday = aMondayAhead();
+        LocalDate friday = monday.plusDays(4);
+        when(holidays.findByHolidayDateBetweenOrderByHolidayDateAsc(monday, friday)).thenReturn(List.of(
+                holiday(monday, HolidayType.UNIVERSITY_CLOSURE, faculty),
+                holiday(monday.plusDays(1), HolidayType.UNIVERSITY_CLOSURE, library)));
+
+        LeaveRequestResponse result = service.create(
+                new CreateLeaveRequest(LeaveType.ANNUAL, monday, friday, "Rest", null, null, null), staffUser);
+
+        // The faculty's closure covers Physics; the library's does not.
+        assertThat(result.workingDays()).isEqualTo(4);
+    }
+
+    @Test
+    void create_onlyWeekendsAndHolidays_isRejected() {
+        LocalDate monday = aMondayAhead();
+        LocalDate saturday = monday.minusDays(2);
+        when(holidays.findByHolidayDateBetweenOrderByHolidayDateAsc(saturday, monday))
+                .thenReturn(List.of(holiday(monday, HolidayType.PUBLIC_HOLIDAY)));
+
+        assertThatThrownBy(() -> service.create(
+                new CreateLeaveRequest(LeaveType.ANNUAL, saturday, monday, "Rest", null, null, null), staffUser))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("weekend or a public holiday");
+    }
+
+    @Test
+    void getLeaveBalance_usesWorkingDaysWhenRecorded_andCalendarDaysForOlderRequests() {
+        profile.setGradeLevel(10);
+        LeaveRequest older = request(LeaveStatus.APPROVED); // 3 calendar days, from before working days were kept
+        LeaveRequest newer = LeaveRequest.builder().staffProfile(profile).leaveType(LeaveType.ANNUAL)
+                .startDate(LocalDate.now()).endDate(LocalDate.now().plusDays(9)).numberOfDays(10).workingDays(7)
+                .reason("x").status(LeaveStatus.APPROVED).build();
+        when(repository.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of(older, newer));
+
+        LeaveBalanceResponse balance = service.getLeaveBalance(staffUser);
+
+        assertThat(balance.usedDaysThisYear()).isEqualTo(10);
+        assertThat(balance.remainingDaysThisYear()).isEqualTo(20);
     }
 
     @Test

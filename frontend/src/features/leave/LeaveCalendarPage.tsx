@@ -14,6 +14,7 @@ import {
   LEAVE_TYPES, covers, humanType, monthRange, weekdayIndex,
   type CalendarDay, type CalendarView
 } from './calendarTypes';
+import { fetchHolidays, type HolidayItem } from '../holidays/types';
 
 export type CalendarMode = 'unit' | 'team' | 'hr';
 
@@ -83,6 +84,18 @@ export function LeaveCalendarPage({ mode }: { mode: CalendarMode }) {
     };
   }, [mode, detailed, year, month, unitId, leaveType, includePending, clashPercent]);
 
+  // Public holidays and closures that apply to the viewer, shown on the calendar.
+  const [holidays, setHolidays] = useState<HolidayItem[]>([]);
+  useEffect(() => {
+    const { from, to } = monthRange(year, month);
+    let live = true;
+    fetchHolidays(from, to).then((h) => live && setHolidays(h)).catch(() => live && setHolidays([]));
+    return () => {
+      live = false;
+    };
+  }, [year, month]);
+  const holidayOn = (date: string) => holidays.filter((h) => h.date === date);
+
   const moveMonth = (delta: number) => {
     const d = new Date(year, month + delta, 1);
     setYear(d.getFullYear());
@@ -103,6 +116,7 @@ export function LeaveCalendarPage({ mode }: { mode: CalendarMode }) {
     if (day.clash) return alpha(theme.palette.error.main, 0.12);
     if (day.awayCount > 0) return alpha(theme.palette.primary.main, 0.08);
     if (day.pendingCount > 0) return alpha(theme.palette.warning.main, 0.06);
+    if (holidayOn(day.date).length > 0) return alpha(theme.palette.success.main, 0.08);
     return 'transparent';
   };
 
@@ -183,7 +197,8 @@ export function LeaveCalendarPage({ mode }: { mode: CalendarMode }) {
             ))}
             {days.map((day) => {
               const dayNumber = Number(day.date.slice(8));
-              const label = `${dayNumber}: ${day.awayCount} away${day.pendingCount ? `, ${day.pendingCount} pending` : ''}${day.clash ? ', clash' : ''}`;
+              const dayHolidays = holidayOn(day.date);
+              const label = `${dayNumber}: ${day.awayCount} away${day.pendingCount ? `, ${day.pendingCount} pending` : ''}${day.clash ? ', clash' : ''}${dayHolidays.map((h) => `, ${h.name}`).join('')}`;
               const cell = (
                 <Box
                   key={day.date}
@@ -202,6 +217,9 @@ export function LeaveCalendarPage({ mode }: { mode: CalendarMode }) {
                   }}
                 >
                   <Typography variant="body2" fontWeight={600}>{dayNumber}</Typography>
+                  {dayHolidays.map((h) => (
+                    <Typography key={h.id} variant="caption" display="block" color="success.main" noWrap>{h.name}</Typography>
+                  ))}
                   {day.awayCount > 0 && (
                     <Typography variant="caption" display="block" color={day.clash ? 'error.main' : 'primary.main'}>
                       {day.awayCount} away
@@ -233,6 +251,11 @@ export function LeaveCalendarPage({ mode }: { mode: CalendarMode }) {
             <Typography variant="h6" component="h2" gutterBottom>
               Away on {new Date(`${selected}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
             </Typography>
+            {holidayOn(selected).map((h) => (
+              <Alert key={h.id} severity="success" icon={false} sx={{ mb: 2 }}>
+                {h.name}: no one is expected at work{h.appliesTo === 'Whole university' ? '' : ` in ${h.appliesTo}`}.
+              </Alert>
+            ))}
             {(() => {
               const day = view.days.find((d) => d.date === selected);
               return day?.clash ? (

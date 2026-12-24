@@ -2,6 +2,7 @@ package com.uniservice.leave.service;
 
 import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
+import com.uniservice.calendar.service.WorkCalendar;
 import com.uniservice.leave.dto.*;
 import com.uniservice.leave.entity.*;
 import com.uniservice.leave.repository.LeaveRequestRepository;
@@ -27,6 +28,7 @@ public class LeaveRequestService {
     private final UserRepository userRepository;
     private final OrgUnitService orgUnits;
     private final NotificationService notifications;
+    private final WorkCalendar workCalendar;
 
     @Transactional(readOnly = true)
     public LeaveBalanceResponse getLeaveBalance(User user) {
@@ -43,7 +45,7 @@ public class LeaveRequestService {
                 .filter(r -> r.getLeaveType() != LeaveType.STUDY)
                 .toList();
 
-        int usedDays = approvedThisYear.stream().mapToInt(LeaveRequest::getNumberOfDays).sum();
+        int usedDays = approvedThisYear.stream().mapToInt(LeaveRequest::countedDays).sum();
         int remainingDays = Math.max(0, entitlement - usedDays);
 
         return new LeaveBalanceResponse(gradeLevel, entitlement, usedDays, remainingDays);
@@ -62,10 +64,14 @@ public class LeaveRequestService {
 
         StaffProfile profile = profileFor(user);
         int days = Math.toIntExact(ChronoUnit.DAYS.between(input.startDate(), input.endDate()) + 1);
+        int workingDays = workCalendar.workingDays(input.startDate(), input.endDate(), profile.getOrgUnit());
+        if (workingDays == 0) {
+            throw new IllegalArgumentException("Every day you chose is a weekend or a public holiday, so there is no leave to take");
+        }
 
         LeaveBalanceResponse balance = getLeaveBalance(user);
-        if (days > balance.remainingDaysThisYear()) {
-            throw new IllegalArgumentException("Requested " + days + " days exceeds your remaining annual leave balance of " + balance.remainingDaysThisYear() + " days");
+        if (workingDays > balance.remainingDaysThisYear()) {
+            throw new IllegalArgumentException("Requested " + workingDays + " working days exceeds your remaining annual leave balance of " + balance.remainingDaysThisYear() + " days");
         }
 
         User handoverOfficer = null;
@@ -86,6 +92,7 @@ public class LeaveRequestService {
                 .startDate(input.startDate())
                 .endDate(input.endDate())
                 .numberOfDays(days)
+                .workingDays(workingDays)
                 .reason(input.reason().trim())
                 .handoverOfficer(handoverOfficer)
                 .handoverNotes(input.handoverNotes())
@@ -204,6 +211,7 @@ public class LeaveRequestService {
                 .startDate(startDate)
                 .endDate(endDate)
                 .numberOfDays(days)
+                .workingDays(workCalendar.workingDays(startDate, endDate, profile.getOrgUnit()))
                 .reason(CERTIFIED_SICK_LEAVE_REASON)
                 .status(LeaveStatus.APPROVED)
                 .reviewer(recordedBy)

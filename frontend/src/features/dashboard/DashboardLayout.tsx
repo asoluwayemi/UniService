@@ -85,6 +85,7 @@ import HomeWorkIcon from '@mui/icons-material/HomeWorkOutlined';
 import HistoryEduIcon from '@mui/icons-material/HistoryEduOutlined';
 import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
+import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
@@ -194,6 +195,7 @@ export function DashboardLayout() {
         hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
+        hasPermission('CALENDAR_MANAGE') && i('Public holidays', '/holidays/manage', <EventIcon fontSize="small" />),
       ]);
       add('Organisation', [
         hasPermission('ORG_READ') && i('Organisation chart', '/organization', <AccountTreeIcon fontSize="small" />),
@@ -252,6 +254,7 @@ export function DashboardLayout() {
       i('Leave', '/leave', <BeachAccessIcon fontSize="small" />),
       i('Overtime approvals', '/overtime/approvals', <MoreTimeIcon fontSize="small" />),
       i('Leave calendar', '/leave/calendar', <CalendarMonthIcon fontSize="small" />),
+      i('Holidays', '/holidays', <EventIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasPermission('STAFF_READ_SUBTREE')) &&
         i('Team leave calendar', '/leave/calendar/team', <CalendarMonthIcon fontSize="small" />),
       i('Training', '/my-training', <SchoolIcon fontSize="small" />),

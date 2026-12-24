@@ -18,6 +18,8 @@ interface LeaveRequest {
   startDate: string;
   endDate: string;
   numberOfDays: number;
+  /** Weekdays that are not public holidays: what the balance counts. Null for requests made before it was kept. */
+  workingDays?: number | null;
   reason: string;
   status: LeaveStatus;
   reviewerName: string | null;
@@ -486,7 +488,9 @@ function RequestTable({
                 <TableCell>{r.leaveType}</TableCell>
                 <TableCell>
                   <Typography variant="body2">{r.startDate} – {r.endDate}</Typography>
-                  <Typography variant="caption" color="text.secondary">{r.numberOfDays} Days</Typography>
+                  <Typography variant="caption" color="text.secondary">{r.workingDays != null && r.workingDays !== r.numberOfDays
+                      ? `${r.workingDays} working ${r.workingDays === 1 ? 'day' : 'days'} (${r.numberOfDays} calendar)`
+                      : `${r.numberOfDays} Days`}</Typography>
                 </TableCell>
                 <TableCell>
                   {r.handoverOfficerName ? (

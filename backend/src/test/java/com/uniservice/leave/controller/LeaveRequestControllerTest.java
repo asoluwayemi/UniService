@@ -57,7 +57,7 @@ class LeaveRequestControllerTest {
 
     private LeaveRequestResponse sampleResponse() {
         return new LeaveRequestResponse(1L, 1L, "Jane Doe", LeaveType.ANNUAL, LocalDate.now(), LocalDate.now().plusDays(2),
-                3, "Rest", LeaveStatus.PENDING, null, null, null, null, null, null, "NOT_REQUIRED",
+                3, 3, "Rest", LeaveStatus.PENDING, null, null, null, null, null, null, "NOT_REQUIRED",
                 null, null, null, null, false, "NOT_ELIGIBLE", null, null);
     }
 
