@@ -70,6 +70,7 @@ public class PendingActionsService {
     private final com.uniservice.overtime.service.OvertimeService overtimeService;
     private final com.uniservice.travel.service.TravelService travelService;
     private final com.uniservice.verification.service.VerificationService verificationService;
+    private final com.uniservice.housing.service.HousingService housingService;
     private final com.uniservice.sabbatical.service.SabbaticalService sabbaticalService;
     private final com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
     private final com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
@@ -104,6 +105,7 @@ public class PendingActionsService {
         collect("hr queues", out, list -> hrQueues(authorities, list));
         collect("travel", out, list -> list.addAll(travelService.pendingActions(user, authorities)));
         collect("verification", out, list -> list.addAll(verificationService.pendingActions(user, authorities)));
+        collect("housing", out, list -> list.addAll(housingService.pendingActions(user, authorities)));
         collect("sabbatical", out, list -> list.addAll(sabbaticalService.pendingActions(user, authorities)));
         collect("helpdesk", out, list -> list.addAll(helpdeskService.pendingActions(user, authorities)));
         collect("exit interview", out, list -> exitInterviewService.awaitingResponse(user).forEach(i -> list.add(PendingAction.item(
