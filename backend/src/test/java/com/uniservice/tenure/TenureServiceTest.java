@@ -3,6 +3,8 @@ package com.uniservice.tenure;
 import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.notification.service.NotificationService;
+import com.uniservice.retirement.config.RetirementProperties;
+import com.uniservice.retirement.service.RetirementRule;
 import com.uniservice.separation.repository.SeparationRequestRepository;
 import com.uniservice.staff.entity.EmploymentStatus;
 import com.uniservice.staff.entity.EmploymentType;
@@ -56,6 +58,7 @@ class TenureServiceTest {
     @BeforeEach
     void setUp() {
         service = new TenureService(staffProfiles, events, separations, users, notifications, new TenureProperties(),
+                new RetirementRule(new RetirementProperties()),
                 Clock.fixed(Instant.parse("2026-06-01T08:00:00Z"), ZoneOffset.UTC));
         hr = user(100L, "hr.officer");
         when(users.findByRoles_NameAndEnabledTrue("HR_ADMIN")).thenReturn(List.of(hr));
@@ -93,11 +96,11 @@ class TenureServiceTest {
     }
 
     @Test
-    void professorsRetireAt70_butNotAssociateProfessors_andContractStaffHaveNoRetirementDate() {
+    void professorialCadreRetiresAt70_butNotAssistantProfessors_andContractStaffHaveNoRetirementDate() {
         StaffProfile prof = staff(3, LocalDate.of(1960, 4, 4), LocalDate.of(2000, 1, 1), "Professor of Chemistry");
-        assertThat(service.retirement(prof)).isEqualTo(new TenureService.Retirement(LocalDate.of(2030, 4, 4), "Age 70 (professor)"));
+        assertThat(service.retirement(prof)).isEqualTo(new TenureService.Retirement(LocalDate.of(2030, 4, 4), "Age 70 (professorial cadre)"));
 
-        StaffProfile associate = staff(4, LocalDate.of(1960, 4, 4), LocalDate.of(2000, 1, 1), "Associate Professor");
+        StaffProfile associate = staff(4, LocalDate.of(1960, 4, 4), LocalDate.of(2000, 1, 1), "Assistant Professor");
         assertThat(service.retirement(associate).basis()).isEqualTo("Age 65");
 
         StaffProfile contract = staff(5, LocalDate.of(1955, 1, 1), LocalDate.of(2020, 1, 1), "Visiting Lecturer");
@@ -202,19 +205,19 @@ class TenureServiceTest {
     }
 
     @Test
-    void sendNotices_tellsEachPersonOncePerDate_andSendsHrOneSummary() {
+    void sendNotices_tellsEachPersonOncePerDate_andSendsHrOneSummary_leavingRetirementsToTheRetirementModule() {
         StaffProfile retiring = staff(17, LocalDate.of(1961, 12, 1), LocalDate.of(1995, 1, 1), "Chief Technologist");
         StaffProfile contract = staff(18, LocalDate.of(1970, 1, 1), LocalDate.of(2024, 1, 1), "Visiting Lecturer");
         contract.setEmploymentType(EmploymentType.CONTRACT);
         contract.setContractEndDate(LocalDate.of(2026, 7, 15));
         when(staffProfiles.findByEmploymentStatusNot(EmploymentStatus.SEPARATED)).thenReturn(List.of(retiring, contract));
 
-        assertThat(service.sendNotices()).isEqualTo(2);
-        verify(notifications).notify(eq(retiring.getUser()), contains("due to retire on 2026-12-01"), any());
+        assertThat(service.sendNotices()).isEqualTo(1);
+        verify(notifications, never()).notify(eq(retiring.getUser()), any(), any());
         verify(notifications).notify(eq(contract.getUser()), contains("contract ends on 2026-07-15"), any());
         ArgumentCaptor<String> summary = ArgumentCaptor.forClass(String.class);
         verify(notifications).notify(eq(hr), summary.capture(), eq("/tenure"));
-        assertThat(summary.getValue()).contains("1 contract ending").contains("1 retirement within 12 months");
+        assertThat(summary.getValue()).contains("1 contract ending").doesNotContain("retirement");
 
         when(events.existsByStaffProfileAndEventTypeAndNewDate(any(), any(), any())).thenReturn(true);
         clearInvocations(notifications);

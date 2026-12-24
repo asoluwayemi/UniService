@@ -3,6 +3,7 @@ package com.uniservice.tenure.service;
 import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.notification.service.NotificationService;
+import com.uniservice.retirement.service.RetirementRule;
 import com.uniservice.separation.entity.SeparationStatus;
 import com.uniservice.separation.repository.SeparationRequestRepository;
 import com.uniservice.staff.entity.EmploymentStatus;
@@ -46,6 +47,7 @@ public class TenureService {
     private final UserRepository users;
     private final NotificationService notifications;
     private final TenureProperties props;
+    private final RetirementRule retirementRule;
     private final Clock clock;
 
     // ---- rules ----
@@ -60,30 +62,14 @@ public class TenureService {
         return p.getEmploymentType() != EmploymentType.CONTRACT && p.getEmploymentType() != EmploymentType.ADJUNCT;
     }
 
-    /** Professors (not associate or assistant professors) retire at the higher age. */
-    static boolean isProfessor(String designation) {
-        if (designation == null) return false;
-        String d = designation.toLowerCase(Locale.ROOT);
-        return d.contains("professor") && !d.contains("associate") && !d.contains("assistant");
-    }
-
     LocalDate serviceStart(StaffProfile p) {
-        return p.getDateOfFirstAppointment() != null ? p.getDateOfFirstAppointment() : p.getDateOfHire();
+        return RetirementRule.serviceStart(p);
     }
 
-    /** The earlier of the retirement age and the maximum years of service. Contract and adjunct staff have none. */
+    /** The statutory retirement date and the rule that set it, from the shared retirement rule (app.retirement.*). */
     public Retirement retirement(StaffProfile p) {
-        if (!isPermanent(p)) return null;
-        boolean professor = isProfessor(p.getDesignation());
-        int age = professor ? props.getProfessorRetirementAge() : props.getRetirementAge();
-        LocalDate byAge = p.getDateOfBirth() == null ? null : p.getDateOfBirth().plusYears(age);
-        LocalDate start = serviceStart(p);
-        LocalDate byService = start == null ? null : start.plusYears(props.getMaxServiceYears());
-        if (byAge == null && byService == null) return null;
-        if (byService == null || (byAge != null && !byAge.isAfter(byService))) {
-            return new Retirement(byAge, "Age " + age + (professor ? " (professor)" : ""));
-        }
-        return new Retirement(byService, props.getMaxServiceYears() + " years of service");
+        RetirementRule.Result r = retirementRule.retirement(p);
+        return r == null ? null : new Retirement(r.date(), r.label());
     }
 
     /**
@@ -204,22 +190,15 @@ public class TenureService {
     // ---- advance notices ----
 
     /**
-     * Tells staff about a coming retirement or contract end, once per date, and sends HR one summary of everything newly
-     * coming up. Returns how many notices were recorded.
+     * Tells staff about a coming contract end, once per date, and sends HR one summary of everything newly coming up.
+     * Returns how many notices were recorded. Retirement notices (12, 6 and 3 months ahead, to the staff member and
+     * their head) are sent by the retirement module's own job.
      */
     @Transactional
     public int sendNotices() {
         LocalDate today = today();
-        int retirements = 0, contracts = 0, probations = 0;
+        int contracts = 0, probations = 0;
         for (StaffProfile p : inService()) {
-            Retirement r = retirement(p);
-            if (r != null && !r.date().isBefore(today) && !r.date().isAfter(today.plusMonths(props.getRetirementNoticeMonths()))
-                    && noticeOnce(p, TenureEventType.RETIREMENT_NOTICE, r.date())) {
-                notifyStaff(p, "You are due to retire on " + r.date() + " (" + r.basis().toLowerCase(Locale.ROOT)
-                        + "). HR will contact you about your pension and exit clearance. If this date looks wrong, "
-                        + "check your date of birth and first appointment date with HR.");
-                retirements++;
-            }
             LocalDate end = p.getContractEndDate();
             if (end != null && !end.isBefore(today) && !end.isAfter(today.plusDays(props.getContractNoticeDays()))
                     && noticeOnce(p, TenureEventType.CONTRACT_NOTICE, end)) {
@@ -232,13 +211,11 @@ public class TenureService {
                 probations++;
             }
         }
-        int total = retirements + contracts + probations;
+        int total = contracts + probations;
         if (total > 0) {
             List<String> parts = new ArrayList<>();
             if (probations > 0) parts.add(probations + " probation" + (probations == 1 ? "" : "s") + " ending");
             if (contracts > 0) parts.add(contracts + " contract" + (contracts == 1 ? "" : "s") + " ending");
-            if (retirements > 0) parts.add(retirements + " retirement" + (retirements == 1 ? "" : "s") + " within "
-                    + props.getRetirementNoticeMonths() + " months");
             String message = "Coming up: " + String.join(", ", parts) + ".";
             users.findByRoles_NameAndEnabledTrue("HR_ADMIN").forEach(hr -> notifications.notify(hr, message, "/tenure"));
         }

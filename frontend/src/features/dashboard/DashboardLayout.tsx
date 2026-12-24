@@ -88,6 +88,7 @@ import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
+import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -196,6 +197,7 @@ export function DashboardLayout() {
         hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('VERIFICATION_MANAGE') && i('Staff verification', '/verification/manage', <VerifiedUserIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
+        hasPermission('RETIREMENT_MANAGE') && i('Retirements ahead', '/retirements', <ElderlyIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
         hasPermission('CALENDAR_MANAGE') && i('Public holidays', '/holidays/manage', <EventIcon fontSize="small" />),
       ]);
@@ -264,6 +266,7 @@ export function DashboardLayout() {
       i('Training', '/my-training', <SchoolIcon fontSize="small" />),
       i('Conduct & grievances', '/my-cases', <GavelIcon fontSize="small" />),
       i('Resignation & retirement', '/my-exit', <LogoutOutlinedIcon fontSize="small" />, ['/my-exit-interview']),
+      i('My retirement & pension', '/my-retirement', <ElderlyIcon fontSize="small" />),
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),

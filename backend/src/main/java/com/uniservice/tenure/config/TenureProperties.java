@@ -6,20 +6,17 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * Service rules. Defaults follow the Nigerian public service and university practice: retirement at 65, or 70 for
- * professors, or after 35 years of pensionable service, whichever comes first; two years' probation before
- * confirmation of appointment.
+ * Appointment rules: two years' probation before confirmation of appointment, and how far ahead contract ends,
+ * probation ends and retirements are listed. The retirement rule itself is set under {@code app.retirement.*}
+ * (see {@link com.uniservice.retirement.config.RetirementProperties}).
  */
 @Getter
 @Setter
 @Component
 @ConfigurationProperties(prefix = "app.tenure")
 public class TenureProperties {
-    private int retirementAge = 65;
-    private int professorRetirementAge = 70;
-    private int maxServiceYears = 35;
     private int probationMonths = 24;
-    /** How far ahead staff and HR are told about a coming retirement. */
+    /** How far ahead retirements without an exit case are counted on HR's dashboard. */
     private int retirementNoticeMonths = 12;
     private int contractNoticeDays = 90;
     private int probationNoticeDays = 60;

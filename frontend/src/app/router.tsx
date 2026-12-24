@@ -76,6 +76,8 @@ const ManageVerificationPage = lazyPage(() => import('../features/verification/M
 const MySabbaticalPage = lazyPage(() => import('../features/sabbatical/MySabbaticalPage'), 'MySabbaticalPage');
 const SabbaticalApprovalsPage = lazyPage(() => import('../features/sabbatical/SabbaticalApprovalsPage'), 'SabbaticalApprovalsPage');
 const SabbaticalManagePage = lazyPage(() => import('../features/sabbatical/SabbaticalManagePage'), 'SabbaticalManagePage');
+const MyRetirementPage = lazyPage(() => import('../features/retirement/MyRetirementPage'), 'MyRetirementPage');
+const RetirementsPage = lazyPage(() => import('../features/retirement/RetirementsPage'), 'RetirementsPage');
 const MyTeachingPage = lazyPage(() => import('../features/teaching/MyTeachingPage'), 'MyTeachingPage');
 const TeachingDepartmentPage = lazyPage(() => import('../features/teaching/TeachingDepartmentPage'), 'TeachingDepartmentPage');
 const TeachingRollUpPage = lazyPage(() => import('../features/teaching/TeachingRollUpPage'), 'TeachingRollUpPage');
@@ -166,6 +168,7 @@ export function AppRouter() {
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
         <Route path="/my-sabbatical" element={<MySabbaticalPage />} />
         <Route path="/sabbatical/approvals" element={<SabbaticalApprovalsPage />} />
+        <Route path="/my-retirement" element={<MyRetirementPage />} />
         <Route path="/my-teaching" element={<MyTeachingPage />} />
         <Route path="/teaching/department" element={<TeachingDepartmentPage />} />
         <Route path="/teaching/faculty" element={<TeachingRollUpPage />} />
@@ -442,6 +445,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="SABBATICAL_MANAGE">
               <RequireHrStepUp>
                 <SabbaticalManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/retirements"
+          element={
+            <ProtectedRoute requiredPermission="RETIREMENT_MANAGE">
+              <RequireHrStepUp>
+                <RetirementsPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
