@@ -222,7 +222,27 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
-- Added Public holidays & work calendar (`calendar` package, migration V63): HR keeps the year's public holidays,
+- Added Exit interviews (`exitinterviews` package, migration V66). When a resignation, retirement or end of contract is
+  approved, the leaver is invited (in the app, by email and in "Waiting for you") to fill in an optional, confidential
+  exit questionnaire before their last day: main and other reasons for leaving, ratings from 1 to 5 (job satisfaction,
+  relationship with supervisor, pay and benefits, training, facilities), whether they would return or recommend the
+  university, and comments. Only the leaver can answer, and it never holds up exit clearance. HR can also record an
+  interview held in person (interviewer, date, notes) and sees who has not answered. Individual answers need the new
+  `EXIT_INTERVIEW_VIEW` permission (HR_ADMIN and SYSTEM_ADMIN, behind HR verification) and are never shown to the head of
+  the leaver's unit or of a unit above it. The trends page shows reasons for leaving by unit, staff category and year,
+  average ratings and the response rate, with a CSV export of totals; any group with fewer than 5 responses is hidden.
+- Added an HR helpdesk (`helpdesk` package, migration V67). Staff raise a request on My HR requests (payslip/salary,
+  records correction, leave, letters & documents, pension/benefits, ID card, other) with a subject, message and optional
+  attachment; each gets a reference such as HD-2026-00012. HR (new `HELPDESK_MANAGE` permission for HR_ADMIN and
+  SYSTEM_ADMIN, behind HR verification) works a queue on Helpdesk filtered by status, category, assignee and overdue,
+  assigns tickets to an HR officer, sets a priority, replies (optionally waiting on the staff member, who is told in-app
+  and by email), adds internal notes staff never see, and resolves. Staff reply, and confirm or reopen within 7 days of
+  resolution; after that the ticket closes on its own (nightly job). HR cannot handle their own requests. Each category
+  has editable service targets in working days (first reply, resolution); overdue tickets are highlighted and counted in
+  HR's "Waiting for you" with unassigned and assigned-to-me tickets, while staff see requests waiting on them or awaiting
+  confirmation. A report shows tickets by category and month, average first-reply and resolution times, and how often
+  the first-reply target was met.
+- Added Public holidays & work calendar (`calendar` package, migration V68): HR keeps the year's public holidays,
   university closures and other non-working days, each for the whole university or for chosen units (sub-units
   included), on Public holidays (behind HR verification). One click adds Nigeria's fixed holidays (New Year, Workers' Day,
   Democracy Day, Independence Day, Christmas, Boxing Day) or copies last year's same-date-every-year days; moveable ones
@@ -230,7 +250,7 @@
   calendar and in an "Upcoming holidays" card on their dashboard. The rest of the app now uses the list: leave requests
   record working days (weekdays that are not listed days for the requester's unit) and the annual balance counts those,
   so a week's leave over a public holiday uses 4 days, not 7. Leave used to count calendar days; existing requests keep
-  their calendar-day count (copied into the new column by V63) so nobody's balance changes, and only new requests use
+  their calendar-day count (copied into the new column by V68) so nobody's balance changes, and only new requests use
   working days. Overtime on a listed public holiday is paid at the holiday rate automatically; the "public holiday"
   tick stays only for a holiday not yet listed. The attendance report no longer counts listed days as working days, so
   nobody is marked absent on them (a closure only for staff in its units). New `CALENDAR_MANAGE` permission for HR_ADMIN
