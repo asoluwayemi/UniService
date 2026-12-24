@@ -229,7 +229,7 @@
   request, filters by status, unit and dates, and totals of approved and actual cost. Requests waiting on a head or on
   HR/finance appear in their "Waiting for you" panel. New `TRAVEL_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and
   SYSTEM_ADMIN, behind HR verification.
-- Added Sabbatical & study fellowship (`sabbatical` package, migration V69): academic staff apply for sabbatical leave
+- Added Sabbatical & study fellowship (`sabbatical` package, migration V70): academic staff apply for sabbatical leave
   (host institution, country, dates up to 12 months, work plan, funding) or a study fellowship for a higher degree
   (programme, institution, up to 48 months, funding), with an optional supporting document. A sabbatical needs a confirmed
   appointment and 6 years of service since appointment or since returning from the last sabbatical; a study fellowship
