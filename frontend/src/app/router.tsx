@@ -69,6 +69,7 @@ const TravelManagePage = lazyPage(() => import('../features/travel/TravelManageP
 const MySabbaticalPage = lazyPage(() => import('../features/sabbatical/MySabbaticalPage'), 'MySabbaticalPage');
 const SabbaticalApprovalsPage = lazyPage(() => import('../features/sabbatical/SabbaticalApprovalsPage'), 'SabbaticalApprovalsPage');
 const SabbaticalManagePage = lazyPage(() => import('../features/sabbatical/SabbaticalManagePage'), 'SabbaticalManagePage');
+const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
 const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
@@ -384,6 +385,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="SABBATICAL_MANAGE">
               <RequireHrStepUp>
                 <SabbaticalManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/staff-import"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_IMPORT">
+              <RequireHrStepUp>
+                <StaffImportPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
