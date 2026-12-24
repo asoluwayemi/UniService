@@ -134,6 +134,18 @@ class LeaveRequestServiceTest {
     }
 
     @Test
+    void getLeaveBalance_studyLeaveFromASabbaticalDoesNotUseUpAnnualLeave() {
+        profile.setGradeLevel(10);
+        LeaveRequest study = LeaveRequest.builder()
+                .staffProfile(profile).leaveType(LeaveType.STUDY)
+                .startDate(LocalDate.now()).endDate(LocalDate.now().plusDays(179))
+                .numberOfDays(180).reason("Sabbatical leave").status(LeaveStatus.APPROVED).build();
+        when(repository.findByStaffProfileOrderByCreatedAtDesc(profile)).thenReturn(List.of(study));
+
+        assertThat(service.getLeaveBalance(staffUser).remainingDaysThisYear()).isEqualTo(30);
+    }
+
+    @Test
     void certifiedSickLeave_isApprovedWithANeutralReason_andDoesNotUseUpAnnualLeave() {
         when(repository.save(any(LeaveRequest.class))).thenAnswer(inv -> inv.getArgument(0));
         User officer = new User();

@@ -229,6 +229,22 @@
   request, filters by status, unit and dates, and totals of approved and actual cost. Requests waiting on a head or on
   HR/finance appear in their "Waiting for you" panel. New `TRAVEL_MANAGE` permission for HR_ADMIN, FINANCE_OFFICER and
   SYSTEM_ADMIN, behind HR verification.
+- Added Sabbatical & study fellowship (`sabbatical` package, migration V69): academic staff apply for sabbatical leave
+  (host institution, country, dates up to 12 months, work plan, funding) or a study fellowship for a higher degree
+  (programme, institution, up to 48 months, funding), with an optional supporting document. A sabbatical needs a confirmed
+  appointment and 6 years of service since appointment or since returning from the last sabbatical; a study fellowship
+  needs a confirmed appointment and no return of service still owed. The application goes to the head of department,
+  then the dean (both found by walking up the org chart, skipping the applicant), then appointments & promotions / HR;
+  each step can only be taken by the person it is waiting for, nobody decides their own application, and declining
+  needs a reason. On approval the period is recorded as STUDY leave, which no longer uses up annual leave. An approved
+  study fellowship carries a bond to return and serve twice its length; HR records the signed bond with the uploaded
+  document. While away, staff file progress reports (each semester for study, one within 30 days of the end of a
+  sabbatical, with an optional host institution report); reports due soon or overdue show in their "Waiting for you"
+  panel, and HR sees overdue reports, unsigned bonds and returns to record in theirs. HR records the resumption date,
+  from which the return of service is counted; what is still owed shows on the staff record (Appointment & Retirement
+  tab) until served, and a leaver who still owes it gets an "Owes bond" item on exit clearance. Staff use Sabbatical &
+  study leave, heads and deans use Sabbaticals to review, and HR gets a Sabbaticals & study fellowships page. New
+  `SABBATICAL_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
 - Added a leave calendar (no new tables). A month view shows how many people are away each day and who. Staff see their
   own unit (approved leave, names and dates only, no leave types or reasons) on Leave calendar. Heads of unit, department
   or faculty see every unit they head and all units below it on Team leave calendar; HR (behind HR verification) sees the
@@ -256,7 +272,18 @@
   HR's "Waiting for you" with unassigned and assigned-to-me tickets, while staff see requests waiting on them or awaiting
   confirmation. A report shows tickets by category and month, average first-reply and resolution times, and how often
   the first-reply target was met.
-- Added Public holidays & work calendar (`calendar` package, migration V69): HR keeps the year's public holidays,
+- Added Bulk HR emails & SMS (`bulkmessages` package, migration V69, page Bulk messages): HR writes a subject, message,
+  optional SMS text and optional email attachment, with placeholders ({firstName}, {lastName}, {fullName},
+  {staffNumber}, {unit}, {designation}) filled in for each person. Recipients are all serving staff, or those matching a
+  staff category, chosen units (sub-units included) and a grade-level range, or a hand-picked list. Before sending HR
+  sees the recipient count, who has no email address or phone number, who has turned notifications off (they are
+  skipped), the SMS segment count (160 characters, 153 per part once split) and one person's copy. After a confirm the
+  message goes out in the background in batches, now or at a scheduled time (cancellable until then). Each message keeps
+  a delivery log per person and channel (sent, failed with the reason, skipped) with retry of failures. Email uses the
+  existing mail settings (the page says when it is off); SMS goes through `SmsSender`: log-only by default, or a generic
+  HTTP gateway set with `app.sms.*` and the `SMS_API_KEY` environment variable (see docs/BULK_MESSAGES.md). New
+  `BULK_MESSAGE_SEND` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR step-up.
+- Added Public holidays & work calendar (`calendar` package, migration V70): HR keeps the year's public holidays,
   university closures and other non-working days, each for the whole university or for chosen units (sub-units
   included), on Public holidays (behind HR verification). One click adds Nigeria's fixed holidays (New Year, Workers' Day,
   Democracy Day, Independence Day, Christmas, Boxing Day) or copies last year's same-date-every-year days; moveable ones
@@ -264,7 +291,7 @@
   calendar and in an "Upcoming holidays" card on their dashboard. The rest of the app now uses the list: leave requests
   record working days (weekdays that are not listed days for the requester's unit) and the annual balance counts those,
   so a week's leave over a public holiday uses 4 days, not 7. Leave used to count calendar days; existing requests keep
-  their calendar-day count (copied into the new column by V69) so nobody's balance changes, and only new requests use
+  their calendar-day count (copied into the new column by V70) so nobody's balance changes, and only new requests use
   working days. Overtime on a listed public holiday is paid at the holiday rate automatically; the "public holiday"
   tick stays only for a holiday not yet listed. The attendance report no longer counts listed days as working days, so
   nobody is marked absent on them (a closure only for staff in its units). New `CALENDAR_MANAGE` permission for HR_ADMIN

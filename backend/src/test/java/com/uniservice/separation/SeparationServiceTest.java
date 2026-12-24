@@ -45,6 +45,7 @@ class SeparationServiceTest {
     @Mock private RefreshTokenService refreshTokens;
     @Mock private NotificationService notifications;
     @Mock private PropertyAssignmentRepository propertyAssignments;
+    @Mock private com.uniservice.sabbatical.service.SabbaticalService sabbatical;
     @Mock private org.springframework.context.ApplicationEventPublisher events;
 
     private SeparationService service;
@@ -56,7 +57,7 @@ class SeparationServiceTest {
     @BeforeEach
     void setUp() {
         service = new SeparationService(requests, tasks, staffProfiles, users, refreshTokens, notifications,
-                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments, events);
+                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments, sabbatical, events);
         staffUser = new User();
         staffUser.setId(1L);
         staffUser.setUsername("staff");
@@ -269,5 +270,27 @@ class SeparationServiceTest {
 
         assertThat(service.clear(9L, new ClearanceUpdateRequest(null), hr).status()).isEqualTo(ClearanceStatus.CLEARED);
         verifyNoInteractions(propertyAssignments);
+    }
+
+    @Test
+    void leaverWhoOwesStudyBondIsFlaggedOnClearance() {
+        request(SeparationStatus.SUBMITTED);
+        when(sabbatical.bondOwedNote(profile)).thenReturn(Optional.of("Owes bond: 20 month(s) of service"));
+
+        service.approve(50L, new ReviewRequest("ok"), hr);
+
+        verify(tasks, times(8)).save(any(ExitClearanceTask.class));
+        verify(tasks).save(argThat(t -> t.getTitle().startsWith("Owes bond") && "HR".equals(t.getDepartment())
+                && t.getNotes().contains("20 month")));
+    }
+
+    @Test
+    void leaverWithNoBondGetsNoBondItem() {
+        request(SeparationStatus.SUBMITTED);
+        when(sabbatical.bondOwedNote(profile)).thenReturn(Optional.empty());
+
+        service.approve(50L, new ReviewRequest("ok"), hr);
+
+        verify(tasks, never()).save(argThat(t -> t.getTitle().startsWith("Owes bond")));
     }
 }

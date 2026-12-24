@@ -41,6 +41,11 @@ services:
       APP_MAIL_USERNAME: ${MAIL_USERNAME:-}
       APP_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       APP_MAIL_FROM: ${MAIL_FROM:-no-reply@theuniservice.com}
+      # Bulk HR SMS: "log" (default) sends nothing; "http" posts to SMS_URL. The key stays in the environment only.
+      APP_SMS_PROVIDER: ${SMS_PROVIDER:-log}
+      APP_SMS_URL: ${SMS_URL:-}
+      SMS_API_KEY: ${SMS_API_KEY:-}
+      APP_SMS_SENDERID: ${SMS_SENDER_ID:-UniService}
       # Cloudflare's tunnel is the only way in and it sets X-Forwarded-For, so sign-in limits can count real client addresses.
       APP_SECURITY_TRUSTFORWARDEDFOR: "true"
       TZ: ${TZ:-Africa/Lagos}
