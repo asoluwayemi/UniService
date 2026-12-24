@@ -80,6 +80,7 @@ import MedicalServicesIcon from '@mui/icons-material/MedicalServicesOutlined';
 import GroupsIcon from '@mui/icons-material/GroupsOutlined';
 import InventoryIcon from '@mui/icons-material/Inventory2Outlined';
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
+import HomeWorkIcon from '@mui/icons-material/HomeWorkOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
@@ -206,6 +207,7 @@ export function DashboardLayout() {
         hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
+        hasPermission('HOUSING_MANAGE') && i('Housing', '/housing', <HomeWorkIcon fontSize="small" />),
       ]);
       add('Administration', [
         hasPermission('DEPLOYMENT_TRIGGER') && i('Developer tools', '/developer', <RocketLaunchIcon fontSize="small" />),
@@ -227,6 +229,7 @@ export function DashboardLayout() {
       i('My service', '/my-service', <EmojiEventsIcon fontSize="small" />),
       i('My committees', '/my-committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
       i('My property', '/my-property', <InventoryIcon fontSize="small" />),
+      i('My housing', '/my-housing', <HomeWorkIcon fontSize="small" />),
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
     ]);

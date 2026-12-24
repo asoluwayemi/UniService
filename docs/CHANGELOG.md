@@ -222,6 +222,22 @@
   lighter style, and pick a share (20-75%): days where more than that share of a unit is away are marked as clashes.
   When reviewing a pending request on the Leave page, "Who else is away" lists colleagues in the same unit on leave or
   asking for leave on overlapping dates, and how many of the unit would be away at the busiest point.
+- Added Staff housing (`housing` package, migration V64). The housing officer keeps a register of university quarters
+  (estate/area, block, unit number, type from 1- to 4-bedroom flat, duplex or boys' quarters, eligible grade levels,
+  monthly rent in naira, status: vacant, allocated, under repair or condemned). Staff apply on My housing (preferred
+  type and area) and join a waiting list ordered by a published points rule: 10 per grade level, 2 per completed year of
+  service and 1 per full month on the list, ties going to whoever applied first. Staff see their position and points;
+  HR sees each applicant's breakdown. The officer allocates a vacant unit to an applicant whose grade fits it (the
+  dialog only offers eligible applicants, in list order, and warns when someone higher is skipped), recording the date
+  of occupation and the inventory at handover; a unit has one occupant at a time and a staff member one unit. Vacating
+  records the date, condition and any damages charge, and the unit goes back to vacant or under repair. Rent is
+  deducted in every payroll run as a "Rent" line for each month the staff member still occupies a unit at month end,
+  stops once they vacate, and is recorded when the run is finalized, so a month is never deducted twice. Occupants
+  report repairs (category, description, urgency, optional photo); the officer schedules them and marks them done, and
+  the occupant is notified each time. On exit clearance a new "Return of university quarters" item shows the unit the
+  leaver still occupies and cannot be cleared until they vacate. Housing officers get a Housing page (units, waiting
+  list, allocations, maintenance queue, occupancy summary) and see repairs to schedule in "Waiting for you". New
+  `HOUSING_MANAGE` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR verification.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

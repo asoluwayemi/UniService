@@ -159,7 +159,9 @@ export function OffboardingPage() {
                       {t.title}{t.notes && <Typography variant="caption" display="block">{t.notes}</Typography>}
                       {(t.outstandingProperty?.length ?? 0) > 0 && (
                         <Typography variant="caption" display="block" color="warning.main">
-                          Still held: {t.outstandingProperty!.join(", ")}. Record their return under University property before clearing.
+                          {t.title === 'Return of university quarters'
+                            ? <>Still occupies: {t.outstandingProperty!.join(", ")}. Record their vacating under Housing before clearing.</>
+                            : <>Still held: {t.outstandingProperty!.join(", ")}. Record their return under University property before clearing.</>}
                         </Typography>
                       )}
                     </TableCell>

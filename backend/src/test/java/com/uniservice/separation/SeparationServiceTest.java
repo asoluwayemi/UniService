@@ -4,6 +4,10 @@ import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.auth.service.RefreshTokenService;
 import com.uniservice.notification.service.NotificationService;
+import com.uniservice.housing.entity.HousingAllocation;
+import com.uniservice.housing.entity.HousingUnit;
+import com.uniservice.housing.entity.UnitType;
+import com.uniservice.housing.repository.HousingAllocationRepository;
 import com.uniservice.property.entity.PropertyAssignment;
 import com.uniservice.property.entity.PropertyItem;
 import com.uniservice.property.repository.PropertyAssignmentRepository;
@@ -44,6 +48,7 @@ class SeparationServiceTest {
     @Mock private RefreshTokenService refreshTokens;
     @Mock private NotificationService notifications;
     @Mock private PropertyAssignmentRepository propertyAssignments;
+    @Mock private HousingAllocationRepository housingAllocations;
 
     private SeparationService service;
     private final LocalDate today = LocalDate.of(2027, 3, 1);
@@ -54,7 +59,7 @@ class SeparationServiceTest {
     @BeforeEach
     void setUp() {
         service = new SeparationService(requests, tasks, staffProfiles, users, refreshTokens, notifications,
-                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments);
+                Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC), propertyAssignments, housingAllocations);
         staffUser = new User();
         staffUser.setId(1L);
         staffUser.setUsername("staff");
@@ -123,7 +128,7 @@ class SeparationServiceTest {
         SeparationResponse r = service.approve(50L, new ReviewRequest("ok"), hr);
 
         assertThat(r.status()).isEqualTo(SeparationStatus.APPROVED);
-        verify(tasks, times(7)).save(any(ExitClearanceTask.class));
+        verify(tasks, times(8)).save(any(ExitClearanceTask.class));
         verify(notifications).notify(eq(staffUser), contains("approved"), eq("/my-exit"));
     }
 
@@ -143,7 +148,7 @@ class SeparationServiceTest {
 
         assertThat(r.status()).isEqualTo(SeparationStatus.APPROVED);
         assertThat(r.initiatedByHr()).isTrue();
-        verify(tasks, times(7)).save(any(ExitClearanceTask.class));
+        verify(tasks, times(8)).save(any(ExitClearanceTask.class));
     }
 
     @Test
@@ -266,5 +271,52 @@ class SeparationServiceTest {
 
         assertThat(service.clear(9L, new ClearanceUpdateRequest(null), hr).status()).isEqualTo(ClearanceStatus.CLEARED);
         verifyNoInteractions(propertyAssignments);
+    }
+
+    private ExitClearanceTask housingTask(SeparationRequest r) {
+        ExitClearanceTask t = ExitClearanceTask.builder().separationRequest(r).department("Estates")
+                .title("Return of university quarters").build();
+        t.setId(9L);
+        when(tasks.findById(9L)).thenReturn(Optional.of(t));
+        return t;
+    }
+
+    @Test
+    void housingClearanceShowsQuartersStillOccupiedAndCannotBeClearedUntilVacated() {
+        SeparationRequest r = request(SeparationStatus.APPROVED);
+        ExitClearanceTask t = housingTask(r);
+        when(tasks.findBySeparationRequestOrderByIdAsc(r)).thenReturn(List.of(t));
+        HousingUnit unit = HousingUnit.builder().estate("Staff Quarters").block("A").unitNumber("3")
+                .unitType(UnitType.TWO_BEDROOM_FLAT).monthlyRent(new BigDecimal("15000")).build();
+        HousingAllocation a = HousingAllocation.builder().unit(unit).staffProfile(profile).occupiedOn(LocalDate.of(2024, 5, 1)).build();
+        when(housingAllocations.findFirstByStaffProfileAndVacatedOnIsNull(profile)).thenReturn(Optional.of(a));
+
+        assertThat(service.clearance(50L).get(0).outstandingProperty())
+                .containsExactly("Unit 3, Block A, Staff Quarters (occupied since 2024-05-01)");
+        assertThatThrownBy(() -> service.clear(9L, new ClearanceUpdateRequest(null), hr))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("still occupies Unit 3, Block A");
+        assertThat(t.getStatus()).isEqualTo(ClearanceStatus.PENDING);
+        verifyNoInteractions(propertyAssignments);
+    }
+
+    @Test
+    void housingClearanceCanBeClearedOnceTheQuartersAreVacated() {
+        SeparationRequest r = request(SeparationStatus.APPROVED);
+        housingTask(r);
+        when(housingAllocations.findFirstByStaffProfileAndVacatedOnIsNull(profile)).thenReturn(Optional.empty());
+
+        ClearanceTaskResponse res = service.clear(9L, new ClearanceUpdateRequest("Keys returned"), hr);
+
+        assertThat(res.status()).isEqualTo(ClearanceStatus.CLEARED);
+        assertThat(res.outstandingProperty()).isEmpty();
+    }
+
+    @Test
+    void approvalAddsTheQuartersClearanceItem() {
+        request(SeparationStatus.SUBMITTED);
+        service.approve(50L, new ReviewRequest(null), hr);
+        var saved = org.mockito.ArgumentCaptor.forClass(ExitClearanceTask.class);
+        verify(tasks, atLeastOnce()).save(saved.capture());
+        assertThat(saved.getAllValues()).extracting(ExitClearanceTask::getTitle).contains("Return of university quarters");
     }
 }
