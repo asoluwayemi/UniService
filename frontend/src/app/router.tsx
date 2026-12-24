@@ -48,6 +48,7 @@ const LettersPage = lazyPage(() => import('../features/letters/LettersPage'), 'L
 const VerifyLetterPage = lazyPage(() => import('../features/letters/VerifyLetterPage'), 'VerifyLetterPage');
 const AnnouncementsPage = lazyPage(() => import('../features/announcements/AnnouncementsPage'), 'AnnouncementsPage');
 const ManageAnnouncementsPage = lazyPage(() => import('../features/announcements/ManageAnnouncementsPage'), 'ManageAnnouncementsPage');
+const BulkMessagesPage = lazyPage(() => import('../features/bulkmessages/BulkMessagesPage'), 'BulkMessagesPage');
 const SurveysPage = lazyPage(() => import('../features/surveys/SurveysPage'), 'SurveysPage');
 const ManageSurveysPage = lazyPage(() => import('../features/surveys/ManageSurveysPage'), 'ManageSurveysPage');
 const MyIdCardPage = lazyPage(() => import('../features/idcards/MyIdCardPage'), 'MyIdCardPage');
@@ -298,6 +299,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="ANNOUNCEMENT_MANAGE">
               <RequireHrStepUp>
                 <ManageAnnouncementsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bulk-messages"
+          element={
+            <ProtectedRoute requiredPermission="BULK_MESSAGE_SEND">
+              <RequireHrStepUp>
+                <BulkMessagesPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

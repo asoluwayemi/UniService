@@ -74,6 +74,7 @@ import RequestQuoteIcon from '@mui/icons-material/RequestQuoteOutlined';
 import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
+import ForwardToInboxIcon from '@mui/icons-material/ForwardToInboxOutlined';
 import PollIcon from '@mui/icons-material/PollOutlined';
 import ContactsIcon from '@mui/icons-material/ContactsOutlined';
 import MedicalServicesIcon from '@mui/icons-material/MedicalServicesOutlined';
@@ -186,6 +187,7 @@ export function DashboardLayout() {
         hasPermission('AWARD_MANAGE') && i('Long-service awards', '/long-service', <EmojiEventsIcon fontSize="small" />),
         hasPermission('PROPERTY_MANAGE') && i('University property', '/property', <InventoryIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
+        hasPermission('BULK_MESSAGE_SEND') && i('Bulk messages', '/bulk-messages', <ForwardToInboxIcon fontSize="small" />),
         hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
         hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),

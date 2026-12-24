@@ -256,6 +256,17 @@
   HR's "Waiting for you" with unassigned and assigned-to-me tickets, while staff see requests waiting on them or awaiting
   confirmation. A report shows tickets by category and month, average first-reply and resolution times, and how often
   the first-reply target was met.
+- Added Bulk HR emails & SMS (`bulkmessages` package, migration V69, page Bulk messages): HR writes a subject, message,
+  optional SMS text and optional email attachment, with placeholders ({firstName}, {lastName}, {fullName},
+  {staffNumber}, {unit}, {designation}) filled in for each person. Recipients are all serving staff, or those matching a
+  staff category, chosen units (sub-units included) and a grade-level range, or a hand-picked list. Before sending HR
+  sees the recipient count, who has no email address or phone number, who has turned notifications off (they are
+  skipped), the SMS segment count (160 characters, 153 per part once split) and one person's copy. After a confirm the
+  message goes out in the background in batches, now or at a scheduled time (cancellable until then). Each message keeps
+  a delivery log per person and channel (sent, failed with the reason, skipped) with retry of failures. Email uses the
+  existing mail settings (the page says when it is off); SMS goes through `SmsSender`: log-only by default, or a generic
+  HTTP gateway set with `app.sms.*` and the `SMS_API_KEY` environment variable (see docs/BULK_MESSAGES.md). New
+  `BULK_MESSAGE_SEND` permission for HR_ADMIN and SYSTEM_ADMIN, behind HR step-up.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
