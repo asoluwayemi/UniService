@@ -7,6 +7,7 @@ import {
   ListItemText, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import { httpClient } from '../../app/httpClient';
+import { ExitInterviewPrompt } from '../exitinterviews/ExitInterviewPrompt';
 import {
   SELF_SERVICE_TYPES, STATUS_COLOR, errorMessage, typeLabel, type ClearanceTask, type Separation,
 } from './types';
@@ -58,6 +59,7 @@ export function MyExitPage() {
     <Box>
       <PageHeader title="Resignation & retirement" subtitle="Give notice of resignation or retirement, and follow your exit clearance." />
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
+      <ExitInterviewPrompt />
       {!hasOpen && (
         <Button variant="outlined" sx={{ mb: 3 }} onClick={() => { setForm({ separationType: 'RESIGNATION', lastWorkingDay: '', reason: '' }); setOpen(true); }}>
           Submit resignation or retirement notice

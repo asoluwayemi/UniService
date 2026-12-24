@@ -67,6 +67,8 @@ const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), '
 const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelApprovalsPage'), 'TravelApprovalsPage');
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
+const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
+const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
 const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
 const AttendanceReportPage = lazyPage(() => import('../features/attendance/AttendanceReportPage'), 'AttendanceReportPage');
 const ReportsPage = lazyPage(() => import('../features/reports/ReportsPage'), 'ReportsPage');
@@ -75,6 +77,9 @@ const MyDocumentsPage = lazyPage(() => import('../features/documents/MyDocuments
 const StaffDocumentsPage = lazyPage(() => import('../features/documents/StaffDocumentsPage'), 'StaffDocumentsPage');
 const MyExitPage = lazyPage(() => import('../features/separation/MyExitPage'), 'MyExitPage');
 const OffboardingPage = lazyPage(() => import('../features/separation/OffboardingPage'), 'OffboardingPage');
+const MyExitInterviewPage = lazyPage(() => import('../features/exitinterviews/MyExitInterviewPage'), 'MyExitInterviewPage');
+const ExitInterviewsPage = lazyPage(() => import('../features/exitinterviews/ExitInterviewsPage'), 'ExitInterviewsPage');
+const ExitTrendsPage = lazyPage(() => import('../features/exitinterviews/ExitTrendsPage'), 'ExitTrendsPage');
 const MyTrainingPage = lazyPage(() => import('../features/training/MyTrainingPage'), 'MyTrainingPage');
 const TrainingPage = lazyPage(() => import('../features/training/TrainingPage'), 'TrainingPage');
 const MyCasesPage = lazyPage(() => import('../features/discipline/MyCasesPage'), 'MyCasesPage');
@@ -143,11 +148,13 @@ export function AppRouter() {
         <Route path="/my-property" element={<MyPropertyPage />} />
         <Route path="/my-travel" element={<MyTravelPage />} />
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
+        <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
         <Route path="/attendance" element={<MyAttendancePage />} />
         <Route path="/my-documents" element={<MyDocumentsPage />} />
         <Route path="/my-exit" element={<MyExitPage />} />
+        <Route path="/my-exit-interview" element={<MyExitInterviewPage />} />
         <Route path="/my-training" element={<MyTrainingPage />} />
         <Route path="/my-cases" element={<MyCasesPage />} />
         <Route path="/my-benefits" element={<MyBenefitsPage />} />
@@ -185,6 +192,26 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="SEPARATION_MANAGE">
               <RequireHrStepUp>
                 <OffboardingPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/exit-interviews"
+          element={
+            <ProtectedRoute requiredPermission="EXIT_INTERVIEW_VIEW">
+              <RequireHrStepUp>
+                <ExitInterviewsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/exit-interviews/trends"
+          element={
+            <ProtectedRoute requiredPermission="EXIT_INTERVIEW_VIEW">
+              <RequireHrStepUp>
+                <ExitTrendsPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
@@ -353,6 +380,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="STAFF_IMPORT">
               <RequireHrStepUp>
                 <StaffImportPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/helpdesk"
+          element={
+            <ProtectedRoute requiredPermission="HELPDESK_MANAGE">
+              <RequireHrStepUp>
+                <HelpdeskPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
