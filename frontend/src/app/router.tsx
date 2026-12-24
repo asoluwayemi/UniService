@@ -67,6 +67,7 @@ const PropertyPage = lazyPage(() => import('../features/property/PropertyPage'),
 const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
 const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelApprovalsPage'), 'TravelApprovalsPage');
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
+const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
 const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
@@ -380,6 +381,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TRAVEL_MANAGE">
               <RequireHrStepUp>
                 <TravelManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/staff-import"
+          element={
+            <ProtectedRoute requiredPermission="STAFF_IMPORT">
+              <RequireHrStepUp>
+                <StaffImportPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
