@@ -69,6 +69,7 @@ public class PendingActionsService {
     private final com.uniservice.surveys.service.SurveyService surveyService;
     private final com.uniservice.overtime.service.OvertimeService overtimeService;
     private final com.uniservice.travel.service.TravelService travelService;
+    private final com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
     private final com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
     private final Clock clock;
 
@@ -100,6 +101,7 @@ public class PendingActionsService {
                 label(a.status().name()), "/appraisals/" + a.id(), null, today))));
         collect("hr queues", out, list -> hrQueues(authorities, list));
         collect("travel", out, list -> list.addAll(travelService.pendingActions(user, authorities)));
+        collect("helpdesk", out, list -> list.addAll(helpdeskService.pendingActions(user, authorities)));
         collect("exit interview", out, list -> exitInterviewService.awaitingResponse(user).forEach(i -> list.add(PendingAction.item(
                 "Exit", "Answer your exit questionnaire", "Optional and confidential. Please answer before your last day.",
                 "/my-exit-interview", i.lastWorkingDay(), today))));

@@ -231,6 +231,17 @@
   `EXIT_INTERVIEW_VIEW` permission (HR_ADMIN and SYSTEM_ADMIN, behind HR verification) and are never shown to the head of
   the leaver's unit or of a unit above it. The trends page shows reasons for leaving by unit, staff category and year,
   average ratings and the response rate, with a CSV export of totals; any group with fewer than 5 responses is hidden.
+- Added an HR helpdesk (`helpdesk` package, migration V67). Staff raise a request on My HR requests (payslip/salary,
+  records correction, leave, letters & documents, pension/benefits, ID card, other) with a subject, message and optional
+  attachment; each gets a reference such as HD-2026-00012. HR (new `HELPDESK_MANAGE` permission for HR_ADMIN and
+  SYSTEM_ADMIN, behind HR verification) works a queue on Helpdesk filtered by status, category, assignee and overdue,
+  assigns tickets to an HR officer, sets a priority, replies (optionally waiting on the staff member, who is told in-app
+  and by email), adds internal notes staff never see, and resolves. Staff reply, and confirm or reopen within 7 days of
+  resolution; after that the ticket closes on its own (nightly job). HR cannot handle their own requests. Each category
+  has editable service targets in working days (first reply, resolution); overdue tickets are highlighted and counted in
+  HR's "Waiting for you" with unassigned and assigned-to-me tickets, while staff see requests waiting on them or awaiting
+  confirmation. A report shows tickets by category and month, average first-reply and resolution times, and how often
+  the first-reply target was met.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

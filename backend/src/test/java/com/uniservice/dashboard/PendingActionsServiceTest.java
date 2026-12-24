@@ -75,6 +75,7 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.surveys.service.SurveyService surveyService;
     @Mock private com.uniservice.overtime.service.OvertimeService overtimeService;
     @Mock private com.uniservice.travel.service.TravelService travelService;
+    @Mock private com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
     @Mock private com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
 
     private PendingActionsService service;
@@ -85,7 +86,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, exitInterviewService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, helpdeskService, exitInterviewService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
