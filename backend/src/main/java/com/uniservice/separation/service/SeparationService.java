@@ -4,6 +4,7 @@ import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.auth.service.RefreshTokenService;
 import com.uniservice.notification.service.NotificationService;
+import com.uniservice.housing.repository.HousingAllocationRepository;
 import com.uniservice.property.repository.PropertyAssignmentRepository;
 import com.uniservice.property.service.PropertyService;
 import com.uniservice.separation.dto.SeparationDtos.*;
@@ -32,6 +33,7 @@ public class SeparationService {
     static final List<String[]> DEFAULT_CLEARANCE = List.of(
             new String[]{"Line manager", "Handover of duties and work in progress"},
             new String[]{"Facilities", SeparationService.PROPERTY_TASK},
+            new String[]{"Estates", SeparationService.HOUSING_TASK},
             new String[]{"Security", "Return of staff ID card and keys"},
             new String[]{"Library", "Library clearance (no outstanding loans)"},
             new String[]{"Finance", "Finance clearance (loans, advances, imprests)"},
@@ -40,6 +42,9 @@ public class SeparationService {
 
     /** The clearance item that lists, and waits for, university property the leaver still holds. */
     static final String PROPERTY_TASK = "Return of university property and equipment";
+
+    /** The clearance item that waits until the leaver has vacated any university quarters they occupy. */
+    static final String HOUSING_TASK = "Return of university quarters";
 
     /** Added to the clearance of a leaver who still owes return of service under a study fellowship bond. */
     static final String BOND_TASK = "Owes bond: study fellowship return of service not yet served";
@@ -54,6 +59,7 @@ public class SeparationService {
     private final NotificationService notifications;
     private final Clock clock;
     private final PropertyAssignmentRepository propertyAssignments;
+    private final HousingAllocationRepository housingAllocations;
     private final com.uniservice.sabbatical.service.SabbaticalService sabbatical;
     private final ApplicationEventPublisher events;
 
@@ -159,6 +165,11 @@ public class SeparationService {
     @Transactional
     public ClearanceTaskResponse clear(Long taskId, ClearanceUpdateRequest update, User actor) {
         ExitClearanceTask t = findTask(taskId);
+        List<String> quarters = quartersHeld(t);
+        if (!quarters.isEmpty()) {
+            throw new IllegalArgumentException("This staff member still occupies " + String.join(", ", quarters)
+                    + ". Record their vacating under Housing first.");
+        }
         List<String> held = propertyHeld(t);
         if (!held.isEmpty()) {
             throw new IllegalArgumentException(held.size() + " item(s) of university property are still with this staff member: "
@@ -302,7 +313,7 @@ public class SeparationService {
 
     private ClearanceTaskResponse toResponse(ExitClearanceTask t) {
         return new ClearanceTaskResponse(t.getId(), t.getSeparationRequest().getId(), t.getTitle(), t.getDepartment(),
-                t.getStatus(), t.getNotes(), t.getCompletedBy(), t.getCompletedAt(), propertyHeld(t));
+                t.getStatus(), t.getNotes(), t.getCompletedBy(), t.getCompletedAt(), outstanding(t));
     }
 
     /** Items the leaver still holds, for the property clearance item only; empty for every other item. */
@@ -310,5 +321,18 @@ public class SeparationService {
         if (!PROPERTY_TASK.equals(t.getTitle())) return List.of();
         return propertyAssignments.findByStaffProfileAndReturnedOnIsNullOrderByIssuedOnAscIdAsc(t.getSeparationRequest().getStaffProfile())
                 .stream().map(a -> PropertyService.describe(a.getItem())).toList();
+    }
+
+    /** What the leaver still holds for this clearance item: property items, or the quarters they occupy. */
+    private List<String> outstanding(ExitClearanceTask t) {
+        return HOUSING_TASK.equals(t.getTitle()) ? quartersHeld(t) : propertyHeld(t);
+    }
+
+    /** The university quarters the leaver still occupies, for the housing clearance item only; empty otherwise. */
+    private List<String> quartersHeld(ExitClearanceTask t) {
+        if (!HOUSING_TASK.equals(t.getTitle())) return List.of();
+        return housingAllocations.findFirstByStaffProfileAndVacatedOnIsNull(t.getSeparationRequest().getStaffProfile())
+                .map(a -> List.of(a.getUnit().address() + " (occupied since " + a.getOccupiedOn() + ")"))
+                .orElse(List.of());
     }
 }

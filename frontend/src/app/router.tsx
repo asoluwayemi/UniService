@@ -66,6 +66,8 @@ const CommitteeDetailPage = lazyPage(() => import('../features/committees/Commit
 const MyCommitteesPage = lazyPage(() => import('../features/committees/MyCommitteesPage'), 'MyCommitteesPage');
 const MyPropertyPage = lazyPage(() => import('../features/property/MyPropertyPage'), 'MyPropertyPage');
 const PropertyPage = lazyPage(() => import('../features/property/PropertyPage'), 'PropertyPage');
+const MyHousingPage = lazyPage(() => import('../features/housing/MyHousingPage'), 'MyHousingPage');
+const HousingPage = lazyPage(() => import('../features/housing/HousingPage'), 'HousingPage');
 const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
 const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelApprovalsPage'), 'TravelApprovalsPage');
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
@@ -153,6 +155,7 @@ export function AppRouter() {
         <Route path="/my-committees" element={<MyCommitteesPage />} />
         <Route path="/committees/:id" element={<CommitteeDetailPage />} />
         <Route path="/my-property" element={<MyPropertyPage />} />
+        <Route path="/my-housing" element={<MyHousingPage />} />
         <Route path="/my-travel" element={<MyTravelPage />} />
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
         <Route path="/my-sabbatical" element={<MySabbaticalPage />} />
@@ -389,6 +392,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="PROPERTY_MANAGE">
               <RequireHrStepUp>
                 <PropertyPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/housing"
+          element={
+            <ProtectedRoute requiredPermission="HOUSING_MANAGE">
+              <RequireHrStepUp>
+                <HousingPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
