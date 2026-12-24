@@ -323,6 +323,21 @@
   tick stays only for a holiday not yet listed. The attendance report no longer counts listed days as working days, so
   nobody is marked absent on them (a closure only for staff in its units). New `CALENDAR_MANAGE` permission for HR_ADMIN
   and SYSTEM_ADMIN.
+- Added Teaching load & timetable (`teaching` package, migration V75). The academic planning office (new
+  `TEACHING_MANAGE` permission and `ACADEMIC_PLANNING` role, also given to HR_ADMIN and SYSTEM_ADMIN, behind HR
+  step-up; page Teaching & timetable) keeps academic sessions and semesters (one current), each department's course
+  catalogue (code, title, credit units, level, weekly lecture/tutorial/practical hours, expected class size; add by hand
+  or upload a CSV, all-or-nothing with errors by line) and the weekly contact-hour norms by rank (defaults: Graduate
+  Assistant 6, Assistant Lecturer 9, Lecturer II/I and Senior Lecturer 12, Reader/Professor 9; heads of a unit get 3
+  hours off; flagged as underloaded more than 3 hours below the norm). Each semester the head of department (page
+  Teaching load) offers catalogue courses, shares each one's hours between academic staff of the department (shares add
+  up to 100%, one coordinator) and places weekly lecture, tutorial and practical slots; the system warns when a lecturer
+  or venue is booked twice at the same time. Staff on approved sabbatical or study fellowship, or on approved leave
+  covering 14 or more days of the semester, show as unavailable and cannot be given new courses. The load tab shows
+  each lecturer's hours against their norm (overloaded/underloaded) with CSV export; deans see a faculty roll-up (page
+  Faculty teaching load) and the planning office a university roll-up, both with CSV export. Staff see their courses,
+  hours and timetable on My teaching and can download the timetable as an .ics calendar file. This is separate from the
+  self-recorded courses on the academic profile (`academic` package), which are unchanged.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
