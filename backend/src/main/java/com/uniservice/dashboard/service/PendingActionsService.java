@@ -76,6 +76,7 @@ public class PendingActionsService {
     private final com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
     private final com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
     private final com.uniservice.transport.service.TransportService transportService;
+    private final com.uniservice.visitors.service.VisitorService visitorService;
     private final com.uniservice.goals.service.GoalService goalService;
     private final com.uniservice.feedback360.service.FeedbackService feedbackService;
     private final Clock clock;
@@ -114,6 +115,7 @@ public class PendingActionsService {
         collect("retirement", out, list -> list.addAll(retirementService.pendingActions(user, authorities)));
         collect("helpdesk", out, list -> list.addAll(helpdeskService.pendingActions(user, authorities)));
         collect("transport", out, list -> list.addAll(transportService.pendingActions(user, authorities)));
+        collect("visitors", out, list -> list.addAll(visitorService.pendingActions(user, authorities)));
         collect("goals", out, list -> list.addAll(goalService.pendingActions(user)));
         collect("360 feedback", out, list -> list.addAll(feedbackService.pendingActions(user)));
         collect("exit interview", out, list -> exitInterviewService.awaitingResponse(user).forEach(i -> list.add(PendingAction.item(

@@ -93,6 +93,8 @@ import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCarOutlined';
+import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
+import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -276,6 +278,8 @@ export function DashboardLayout() {
       i('My retirement & pension', '/my-retirement', <ElderlyIcon fontSize="small" />),
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
+      i('My visitors', '/my-visitors', <EmojiPeopleIcon fontSize="small" />),
+      hasPermission('VISITOR_DESK') && i('Visitor desk', '/visitor-desk', <HowToRegIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
       i('Transport', '/my-transport', <DirectionsCarIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Transport to approve', '/transport/approvals', <DirectionsCarIcon fontSize="small" />),
