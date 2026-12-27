@@ -473,6 +473,11 @@
   (trips per unit and month, distance and fuel cost per vehicle, maintenance spend, idle vehicles) with CSV export.
   "Waiting for you" shows heads their queue, drivers upcoming trips and unfinished trip logs, and the officer the
   requests to assign and the fleet reminders.
+- Added Research grants & publications (`research` package, migration V86, new permission RESEARCH_MANAGE for the new
+  RESEARCH_OFFICE role, HR_ADMIN and SYSTEM_ADMIN). Extends the academic package's publications with ordered authors
+  (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
+  research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,
+  reporting dates and PI reports in "Waiting for you"; CSV exports; verified output on the promotion review page.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
