@@ -266,14 +266,14 @@ export function NewTravelDialog({ onClose, onSent }: { onClose: () => void; onSe
             <Typography variant="subtitle2" gutterBottom>Estimated cost (₦)</Typography>
             <Stack spacing={1}>
               {lines.map((l, i) => (
-                <Stack key={i} direction="row" spacing={1} alignItems="center">
-                  <TextField select size="small" label="Item" value={l.category} sx={{ minWidth: 200 }}
+                <Stack key={i} direction="row" spacing={1} alignItems="center" useFlexGap sx={{ flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
+                  <TextField select size="small" label="Item" value={l.category} sx={{ minWidth: 200, flex: { xs: '1 1 100%', sm: '0 0 auto' } }}
                     onChange={(e) => setLine(i, { category: e.target.value as CostCategory })}>
                     {(Object.keys(COST) as CostCategory[]).map((c) => <MenuItem key={c} value={c}>{COST[c]}</MenuItem>)}
                   </TextField>
-                  <TextField size="small" label="Details" value={l.description} fullWidth
+                  <TextField size="small" label="Details" value={l.description} fullWidth sx={{ flex: { xs: '1 1 100%', sm: '1 1 auto' } }}
                     onChange={(e) => setLine(i, { description: e.target.value })} slotProps={{ htmlInput: { maxLength: 200 } }} />
-                  <TextField size="small" label={`${COST[l.category]} amount`} type="number" value={l.amount} sx={{ width: 180 }}
+                  <TextField size="small" label={`${COST[l.category]} amount`} type="number" value={l.amount} sx={{ width: { sm: 180 }, flex: { xs: '1 1 0', sm: '0 0 auto' } }}
                     onChange={(e) => setLine(i, { amount: e.target.value })} slotProps={{ htmlInput: { min: 0, step: '0.01' } }} />
                   <Tooltip title="Remove line">
                     <span>

@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -55,6 +56,35 @@ class SpaWebConfigCacheTest {
     void missingAsset_isNotFound_notIndexHtml() throws Exception {
         mockMvc.perform(get("/assets/missing-abc.js"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void serviceWorker_isAlwaysRevalidated_neverLongCached() throws Exception {
+        mockMvc.perform(get("/sw.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/javascript"))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache"))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, not(containsString("max-age"))));
+    }
+
+    @Test
+    void manifest_isServedAsManifestJson_andRevalidated() throws Exception {
+        mockMvc.perform(get("/manifest.webmanifest"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/manifest+json"))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache"));
+    }
+
+    @Test
+    void missingOfflinePage_isNotFound_notIndexHtml() throws Exception {
+        mockMvc.perform(get("/offline.html")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void appIcon_isCachedForADay() throws Exception {
+        mockMvc.perform(get("/icons/icon-192.png"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "max-age=86400, public"));
     }
 
     @Test

@@ -362,7 +362,118 @@
   and the head of their unit 12, 6 and 3 months before (`app.retirement.notice-months`), each milestone once per
   retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
   retirement notice, and notices it already sent count as the 12-month milestone.
-- Added Research grants & publications (`research` package, migration V83, new permission RESEARCH_MANAGE for the new
+- Added an audit-ready Reports pack (`reports.pack` package, migration V83, permission `REPORTS_PACK` for HR_ADMIN and
+  SYSTEM_ADMIN, behind the HR step-up): one-click downloads, as a spreadsheet (CSV for Excel; no Excel library is
+  available) or a PDF with a cover page and page numbers, for an "as at" date and a session year. Reports: nominal roll
+  grouped by faculty and department with totals; staff strength by unit and category, academic rank, gender and grade
+  level; NUC-style academic staff return by department and rank with highest qualification and mode of employment;
+  movements during the session (appointments, promotions, transfers, retirements, resignations, deaths, dismissals and
+  other exits); leave and training summary. Staff are read 500 at a time; each download is time-limited
+  (`uniservice.reports-pack.time-limit-seconds`, default 120) and written to the audit log, refused or not. Page
+  "Reports pack" under Reports & audit.
+- Added Visitor & guest management (`visitors` package, migration V82, new permission `VISITOR_DESK` for a new
+  RECEPTION role plus HR_ADMIN and SYSTEM_ADMIN). Staff register the visitors they expect on My visitors (name, phone,
+  organisation, purpose, building and office, date and expected time, optional vehicle plate; one day or a date range
+  of up to 90 days for repeat visits); each gets a short visit code such as V-7K3Q and a QR code to share. Reception and
+  security use the Visitor desk page (works on a tablet, refreshes itself): today's expected visitors, search by name,
+  code or phone, check in (time, ID type shown, badge number given or numbered automatically, optional photo from the
+  device camera or an upload) and check out. Walk-ins are registered on the spot with a host chosen from a staff search;
+  the host is notified and asked in "Waiting for you" to let them in or turn them away, and the desk can check them in
+  only after the host confirms. The host is notified in-app (and by email when it is on) when their visitor arrives.
+  The desk prints a 4 x 3 inch PDF visitor badge (name, host, date, building, badge number, QR). Lists show who is on
+  site now, visits by day and by building for a date range with CSV export, and visitors still in after
+  `app.visitors.closing-time` (18:00) highlighted as overstays (also a "Waiting for you" item for the desk). Security
+  keeps a denied-entry list with reasons; a visitor whose name or phone matches is shown with a clear warning and can
+  be checked in only when security has cleared it and the desk records who and why. Privacy: a nightly job
+  (`app.visitors.retention-cron`, 02:40) deletes visits whose last day is older than `app.visitors.retention-months`
+  (12), with their check-in photos; photos are kept in the database, re-encoded, and only the desk and the host can
+  see them; visitor names, phone numbers and codes are sent in request bodies, never in URLs.
+- Added Performance goals & 360 feedback (`goals` and `feedback360` packages, migration V78). Goals: each year staff
+  draft 3-8 goals (title, description, measure of success, weight, due date; weights add up to 100) and submit them to
+  their supervisor (the head their appraisal goes to), who agrees them or sends them back with comments. Staff record
+  progress (with optional evidence), the supervisor comments, and both record a mid-year check-in. At year end the
+  supervisor rates each goal 1-5; the weighted score can be carried into that year's appraisal (new
+  `appraisal_forms.goal_score`), and the appraisal form shows the agreed goals read-only. 360 feedback: HR (new
+  `FEEDBACK360_MANAGE` for HR_ADMIN and SYSTEM_ADMIN) opens a round with dates, staff and 1-5 questions (defaults:
+  teamwork, communication, reliability, leadership, service). Each person nominates 3-8 raters, the supervisor approves
+  the list and may add raters, and raters answer from "Waiting for you". Answers are stored with no link to the rater;
+  subject and supervisor see averages and comments (shuffled, unnamed) only once 3 raters have answered, with the
+  self-rating alongside; HR sees who has answered, not who said what. Reports can be attached to an appraisal.
+- Added Staff welfare & cooperative (`cooperative` and `welfare` packages, migration V85). Cooperative: one or more
+  societies (registration number, minimum monthly savings, entrance fee, loan multiple, longest loan, flat interest,
+  guarantors needed). Staff apply to join with a monthly amount of at least the minimum; once the cooperative officer
+  approves, each payroll run deducts "Cooperative savings – <society>" (and "Cooperative entrance fee – <society>" once)
+  through a new payslip contributor, never twice in a month, never for leavers, and not for staff on salary hold (payroll
+  leaves them out). Deductions are recorded on the member's statement when the run is finalized. Members ask to change
+  their monthly amount (effective the first open month after approval) or to withdraw savings (approved, then paid
+  outside payroll and recorded with a reference; savings securing a loan stay back). Cooperative loans, kept apart from
+  university staff loans but reusing `LoanService.installment`: up to the society's multiple of savings less what is
+  owed, guarantors must be other active members and confirm in "Waiting for you", then the officer approves and
+  "Cooperative loan #n" is deducted monthly until repaid. My cooperative shows balance, statement with running balance,
+  loans with repayment schedule, and requests; the officer page shows members (flagging hand-entered "cooperative"
+  standing deductions that would double-deduct), requests, loans, societies and monthly contributions matching what
+  payroll deducted, with CSV export. Welfare: staff (or HR for them) raise bereavement, wedding, childbirth, serious
+  illness or other requests with a note and optional document; HR sets the standard amount per type; the welfare
+  officer approves (a different amount needs a reason), declines with a reason, and records payment; staff are notified
+  at each step. New permissions `COOPERATIVE_MANAGE` and `WELFARE_MANAGE` (separate, because a cooperative is a
+  staff-run society with its own officers while welfare grants are university money handled by HR), both granted to
+  HR_ADMIN and SYSTEM_ADMIN; officer endpoints need the HR step-up.
+- Added a staff self-service view for phones (screens under 600px; tablets and desktops are unchanged). The dashboard
+  becomes a phone home with big tiles for the latest payslip (with a PDF download), the leave balance with "Apply for
+  leave" (which opens the request form via `/leave?apply=1`), the ID card, unread notifications and "Waiting for you",
+  then links to My profile, My retirement & pension, My HR requests, My teaching (academic staff), My appraisal, My
+  documents, My letters, Travel, Holidays and Announcements; "Show the full dashboard" switches back for the visit. A
+  bottom bar (Home, Leave, Payslips, Notifications with the unread count, More for the full menu) replaces reaching for
+  the side menu. New Notifications page (`/notifications`) lists every notification. On phones, dialogs other than small
+  confirmations fill the screen, the page never scrolls sideways, leave requests show as cards, and the wide tables on
+  My letters and the travel cost lines fit. Payslips can be downloaded as PDF (`GET /api/payroll/payslips/{id}/pdf`, the
+  same access rules as viewing one), also from My payslips.
+- UniService can be installed as an app (PWA): `manifest.webmanifest` (name, the university blue `#1d4ed8` from
+  `theme.ts`, 192 and 512 icons plus a maskable one and an Apple touch icon, drawn from the favicon by
+  `frontend/scripts/make-icons.mjs`), and a small service worker (`sw.js`) that keeps only the hashed build files under
+  `/assets/` and an offline page shown when there is no connection. It never stores API responses or HTML pages, so no
+  personal data is kept on the device; new deploys bring new file names, and a file that is gone is passed through as
+  the server's 404 so the reload-for-new-version logic keeps working. The server sends `sw.js`, the manifest and the
+  offline page with `Cache-Control: no-cache` (always revalidated, so a new service worker is picked up straight away),
+  the manifest as `application/manifest+json`, and the icons with a one-day cache. Phones show an "Install app" hint
+  where the browser supports installing (on iPhone Safari, how to use Add to Home Screen), which can be dismissed.
+
+- Added Workforce analytics (`analytics` package, migration V79, page under Reports & audit at `/analytics/workforce`).
+  New permission ANALYTICS_VIEW for HR_ADMIN, SYSTEM_ADMIN and a new read-only MANAGEMENT role (e.g. Vice-Chancellor,
+  Registrar), and PAYROLL_VIEW (FINANCE_OFFICER, SYSTEM_ADMIN, MANAGEMENT) for seeing pay figures without running
+  payroll. Filters: unit (with its sub-units), staff category and date range (up to 15 years; default 1 January three
+  years ago to today). Shows headcount at the end of each month (from hire dates and the last working day of completed
+  separations; people marked separated without a completed separation are left out of the history); joiners, leavers
+  and turnover per year (leavers / average of opening and closing headcount) with reasons for leaving; the current mix
+  by category, grade level, gender, age band, highest recorded qualification and academic rank (read from the
+  designation); retirements in each of the next five years from `RetirementRule`; vacancies against the establishment
+  by unit; approved leave days by type; teaching load per department from the teaching roll-up (current semester; there
+  are no student numbers in the system, so no staff-to-student ratio); and, only for viewers with PAYROLL_VIEW or
+  PAYROLL_MANAGE, finalised payroll cost and paid overtime by unit and month (by the unit staff are in now, rolled up to
+  the level below the chosen unit). Gender and age breakdowns per unit show groups of fewer than five as "<5" (plus the
+  next smallest group when only one is hidden), and so do the totals when the chosen unit has no sub-units. Every chart
+  has a table view and CSV export. Counting happens in PostgreSQL with grouped queries; results are cached for five
+  minutes per filter set. Indexes added on staff unit and status, separations, leave, overtime and qualifications.
+
+- Added Vehicle & transport requests (`transport` package, migration V84, new permission TRANSPORT_MANAGE for a new
+  TRANSPORT_OFFICER role, HR_ADMIN and SYSTEM_ADMIN; officer pages behind step-up). Staff ask for transport (purpose,
+  pick-up, destination, time out and back, passengers) on the new Transport page. The head of their unit approves first
+  (found the way travel and leave find theirs; only that head can decide), then the transport officer assigns a vehicle
+  and driver. A request linked to the staff member's approved duty-travel request skips the head, who approved the trip
+  already. Assignment is refused when the vehicle or the driver is already booked for overlapping times, when the vehicle
+  has too few passenger seats, is under repair or out of service or its insurance or road-worthiness runs out before
+  the trip ends, or when the driver's licence does; the officer is offered the free vehicles with enough seats (smallest
+  first) and the free drivers. The requester and the driver are notified; drivers see My trips and log the odometer out
+  and in, the actual times and fuel bought (litres, amount, receipt upload), from which distance, km per litre and fuel
+  cost per km are worked out. The officer keeps the fleet (plate, make and model, car/bus/coaster/pick-up/ambulance,
+  seats, status, insurance and road-worthiness expiry, optionally linked to the vehicle's entry on the property
+  register), drivers (staff records with licence number and expiry) and a maintenance log per vehicle; insurance,
+  road-worthiness and licences are flagged 30 days before they expire, and a service when the vehicle is within 500 km
+  or 30 days of its interval in km or months. The officer also gets a week board of each vehicle's bookings and reports
+  (trips per unit and month, distance and fuel cost per vehicle, maintenance spend, idle vehicles) with CSV export.
+  "Waiting for you" shows heads their queue, drivers upcoming trips and unfinished trip logs, and the officer the
+  requests to assign and the fleet reminders.
+- Added Research grants & publications (`research` package, migration V86, new permission RESEARCH_MANAGE for the new
   RESEARCH_OFFICE role, HR_ADMIN and SYSTEM_ADMIN). Extends the academic package's publications with ordered authors
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
   research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,

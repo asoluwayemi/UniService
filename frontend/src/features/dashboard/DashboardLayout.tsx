@@ -50,6 +50,8 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import SchoolIcon from '@mui/icons-material/SchoolOutlined';
 import ApartmentIcon from '@mui/icons-material/ApartmentOutlined';
 import RateReviewIcon from '@mui/icons-material/RateReviewOutlined';
+import FlagIcon from '@mui/icons-material/FlagOutlined';
+import ReviewsIcon from '@mui/icons-material/ReviewsOutlined';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunchOutlined';
 import WorkIcon from '@mui/icons-material/WorkOutline';
@@ -60,6 +62,8 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import MoreTimeIcon from '@mui/icons-material/MoreTime';
 import EventAvailableIcon from '@mui/icons-material/EventAvailableOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
+import SummarizeIcon from '@mui/icons-material/SummarizeOutlined';
+import InsightsIcon from '@mui/icons-material/InsightsOutlined';
 import HistoryIcon from '@mui/icons-material/History';
 import FolderIcon from '@mui/icons-material/FolderOutlined';
 import DescriptionIcon from '@mui/icons-material/DescriptionOutlined';
@@ -90,6 +94,11 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCarOutlined';
+import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
+import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -98,6 +107,7 @@ import { httpClient } from '../../app/httpClient';
 import { NotificationBell } from '../../components/NotificationBell';
 import { BrandMark } from '../../components/BrandMark';
 import { shell } from '../../theme';
+import { MobileBottomNav } from '../mobile/MobileBottomNav';
 
 const DRAWER_WIDTH = 264;
 const OPEN_SECTIONS_KEY = 'uniservice.nav.closed';
@@ -122,6 +132,8 @@ const EXTRA_TITLES: { pattern: string; section: string; title: string }[] = [
   { pattern: '/appraisals/:id', section: 'Performance', title: 'Appraisal' },
   { pattern: '/hr/step-up', section: 'HR portal', title: 'Verify your identity' },
   { pattern: '/hr/totp/enroll', section: 'HR portal', title: 'Set up authenticator' },
+  { pattern: '/notifications', section: 'My records', title: 'Notifications' },
+  { pattern: '/my-trips', section: 'Requests', title: 'My trips' },
 ];
 
 function formatRoleLabel(role: string): string {
@@ -211,6 +223,7 @@ export function DashboardLayout() {
       add('Talent', [
         hasPermission('RECRUITMENT_MANAGE') && i('Recruitment', '/recruitment', <WorkIcon fontSize="small" />),
         hasPermission('APPRAISAL_MANAGE') && i('Appraisal cycles', '/appraisal-cycles', <EventNoteIcon fontSize="small" />),
+        hasPermission('FEEDBACK360_MANAGE') && i('360 feedback', '/feedback-360/manage', <ReviewsIcon fontSize="small" />),
         hasPermission('PROMOTION_MANAGE') && i('Promotion review', '/promotions/review', <TrendingUpIcon fontSize="small" />),
         hasPermission('TRAINING_MANAGE') && i('Training & development', '/training', <SchoolIcon fontSize="small" />),
         hasPermission('TEACHING_MANAGE') && i('Teaching & timetable', '/teaching/manage', <MenuBookIcon fontSize="small" />),
@@ -223,6 +236,7 @@ export function DashboardLayout() {
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
         hasPermission('EXIT_INTERVIEW_VIEW') && i('Exit interviews', '/exit-interviews', <PersonOffIcon fontSize="small" />, ['/exit-interviews/trends']),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
+        hasPermission('TRANSPORT_MANAGE') && i('Transport', '/transport/manage', <DirectionsCarIcon fontSize="small" />),
         hasPermission('HOUSING_MANAGE') && i('Housing', '/housing', <HomeWorkIcon fontSize="small" />),
         hasPermission('SABBATICAL_MANAGE') && i('Sabbaticals & study fellowships', '/sabbatical/manage', <HistoryEduIcon fontSize="small" />),
         hasPermission('HELPDESK_MANAGE') && i('Helpdesk', '/helpdesk', <SupportAgentIcon fontSize="small" />),
@@ -271,13 +285,21 @@ export function DashboardLayout() {
       i('My retirement & pension', '/my-retirement', <ElderlyIcon fontSize="small" />),
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
+      i('My visitors', '/my-visitors', <EmojiPeopleIcon fontSize="small" />),
+      hasPermission('VISITOR_DESK') && i('Visitor desk', '/visitor-desk', <HowToRegIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
+      i('Transport', '/my-transport', <DirectionsCarIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Transport to approve', '/transport/approvals', <DirectionsCarIcon fontSize="small" />),
       i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
     ]);
     add('Performance', [
       i('My appraisal', '/my-appraisal', <AssignmentIcon fontSize="small" />, ['/appraisals/:id']),
       i('Awaiting my action', '/appraisals/pending', <AssignmentTurnedInIcon fontSize="small" />),
+      i('My goals', '/my-goals', <FlagIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Team goals', '/goals/team', <FlagIcon fontSize="small" />),
+      i('360 feedback', '/my-feedback', <ReviewsIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('360 feedback for my staff', '/feedback-360/approvals', <ReviewsIcon fontSize="small" />),
       i('Career progression', '/career', <TrendingUpIcon fontSize="small" />, ['/promotions/:id']),
       hasRole('DEAN') && i('Dean portal', '/dean', <SchoolIcon fontSize="small" />),
       !hasRole('DEAN') && hasRole('HOD') && i('HoD portal', '/hod', <ApartmentIcon fontSize="small" />),
@@ -295,6 +317,8 @@ export function DashboardLayout() {
     ]);
     add('Reports & audit', [
       hasPermission('REPORT_READ') && i('HR reports', '/reports', <BarChartIcon fontSize="small" />),
+      hasPermission('REPORTS_PACK') && i('Reports pack', '/reports-pack', <SummarizeIcon fontSize="small" />),
+      hasPermission('ANALYTICS_VIEW') && i('Workforce analytics', '/analytics/workforce', <InsightsIcon fontSize="small" />),
       hasPermission('AUDIT_READ') && i('Audit log', '/audit', <HistoryIcon fontSize="small" />),
     ]);
     add('Administration', [
@@ -658,6 +682,7 @@ export function DashboardLayout() {
             <Outlet />
           </PageLoadBoundary>
         </Box>
+        <MobileBottomNav onMore={() => setMobileOpen(true)} />
       </Box>
     </Box>
   );

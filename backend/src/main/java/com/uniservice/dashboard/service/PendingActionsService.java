@@ -75,6 +75,12 @@ public class PendingActionsService {
     private final com.uniservice.retirement.service.RetirementService retirementService;
     private final com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
     private final com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
+    private final com.uniservice.transport.service.TransportService transportService;
+    private final com.uniservice.visitors.service.VisitorService visitorService;
+    private final com.uniservice.goals.service.GoalService goalService;
+    private final com.uniservice.feedback360.service.FeedbackService feedbackService;
+    private final com.uniservice.cooperative.service.CooperativeService cooperativeService;
+    private final com.uniservice.welfare.service.WelfareService welfareService;
     private final com.uniservice.research.service.GrantService grantService;
     private final Clock clock;
 
@@ -111,6 +117,12 @@ public class PendingActionsService {
         collect("sabbatical", out, list -> list.addAll(sabbaticalService.pendingActions(user, authorities)));
         collect("retirement", out, list -> list.addAll(retirementService.pendingActions(user, authorities)));
         collect("helpdesk", out, list -> list.addAll(helpdeskService.pendingActions(user, authorities)));
+        collect("transport", out, list -> list.addAll(transportService.pendingActions(user, authorities)));
+        collect("visitors", out, list -> list.addAll(visitorService.pendingActions(user, authorities)));
+        collect("goals", out, list -> list.addAll(goalService.pendingActions(user)));
+        collect("360 feedback", out, list -> list.addAll(feedbackService.pendingActions(user)));
+        collect("cooperative", out, list -> list.addAll(cooperativeService.pendingActions(user, authorities)));
+        collect("welfare", out, list -> list.addAll(welfareService.pendingActions(user, authorities)));
         collect("research", out, list -> list.addAll(grantService.pendingActions(user, authorities)));
         collect("exit interview", out, list -> exitInterviewService.awaitingResponse(user).forEach(i -> list.add(PendingAction.item(
                 "Exit", "Answer your exit questionnaire", "Optional and confidential. Please answer before your last day.",

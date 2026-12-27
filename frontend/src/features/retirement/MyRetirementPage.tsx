@@ -199,7 +199,7 @@ export function MyRetirementPage() {
                              onChange={(e) => setAnnualReturn(e.target.value)}
                              slotProps={{ input: { endAdornment: <InputAdornment position="end">%</InputAdornment> }, htmlInput: { min: 0, max: 30, step: 0.5 } }} />
                   <TextField size="small" label="Balance on your latest RSA statement (optional)" value={balance} type="number"
-                             onChange={(e) => setBalance(e.target.value)} sx={{ minWidth: 300 }}
+                             onChange={(e) => setBalance(e.target.value)} sx={{ minWidth: { sm: 300 } }}
                              slotProps={{ input: { startAdornment: <InputAdornment position="start">₦</InputAdornment> }, htmlInput: { min: 0 } }} />
                   <Button variant="outlined" onClick={() => load(annualReturn, balance)}>Update estimate</Button>
                 </Stack>

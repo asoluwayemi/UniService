@@ -1,3 +1,5 @@
+import { httpClient } from '../../app/httpClient';
+
 export interface SalaryScale { id: number; gradeLevel: number; gradeStep: number; annualBasic: number }
 
 export interface PayComponent {
@@ -50,4 +52,24 @@ export function money(value: number): string {
 
 export function errorMessage(e: unknown, fallback: string): string {
   return (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? fallback;
+}
+
+/** "January 2027" for a "2027-01" payroll period. */
+export function periodLabel(period: string): string {
+  const [y, m] = period.split('-').map(Number);
+  if (!y || !m) return period;
+  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
+
+/** Saves the payslip as a PDF, through the authenticated API (a plain link would not carry the bearer token). */
+export async function downloadPayslipPdf(slip: Pick<Payslip, 'id' | 'period'>): Promise<void> {
+  const res = await httpClient.get<Blob>(`/api/payroll/payslips/${slip.id}/pdf`, { responseType: 'blob' });
+  const url = URL.createObjectURL(res.data);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `payslip-${slip.period}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

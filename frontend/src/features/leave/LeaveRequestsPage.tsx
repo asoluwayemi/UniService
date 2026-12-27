@@ -6,8 +6,9 @@ import {
   TableContainer, TableHead, TableRow, TextField, Typography
 } from '@mui/material';
 import { httpClient } from '../../app/httpClient';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { LeaveOverlapDialog } from './LeaveOverlapDialog';
+import { useIsPhone } from '../../components/useIsPhone';
 
 type LeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 
@@ -102,6 +103,17 @@ export function LeaveRequestsPage() {
 
   useEffect(load, []);
 
+  // /leave?apply=1 (the phone home's "Apply for leave") opens the request form straight away.
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get('apply') === '1') {
+      setOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('apply');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
   const submit = async () => {
     try {
       await httpClient.post('/api/leave-requests', {
@@ -190,7 +202,7 @@ export function LeaveRequestsPage() {
 
   return (
     <Stack spacing={3}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }}>
         <Box>
           <Typography variant="h4" component="h1">Leave</Typography>
           <Typography color="text.secondary">
@@ -461,6 +473,39 @@ function RequestTable({
   action: (request: LeaveRequest) => ReactNode;
   empty: string;
 }) {
+  const phone = useIsPhone();
+  if (phone) {
+    // Phones: one card per request instead of an eight-column table.
+    if (requests.length === 0) {
+      return empty ? <Typography variant="body2" color="text.secondary">{empty}</Typography> : null;
+    }
+    return (
+      <Stack spacing={1.5}>
+        {requests.map((r) => (
+          <Card key={r.id} variant="outlined">
+            <CardContent>
+              <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="subtitle1">{r.leaveType}</Typography>
+                  <Typography variant="body2" color="text.secondary">{r.staffName}</Typography>
+                </Box>
+                {statusChip(r.status)}
+              </Stack>
+              <Typography variant="body2" sx={{ mt: 1 }}>{r.startDate} – {r.endDate}</Typography>
+              <Typography variant="caption" color="text.secondary">
+                {r.workingDays != null && r.workingDays !== r.numberOfDays
+                  ? `${r.workingDays} working ${r.workingDays === 1 ? 'day' : 'days'} (${r.numberOfDays} calendar)`
+                  : `${r.numberOfDays} Days`}
+                {r.handoverOfficerName ? ` · Handover: ${r.handoverOfficerName} (${r.handoverStatus})` : ''}
+                {r.resumptionStatus !== 'NOT_RESUMED' ? ` · Resumption: ${r.resumptionStatus}` : ''}
+              </Typography>
+              <Box sx={{ mt: 1, '& .MuiStack-root': { flexWrap: 'wrap', rowGap: 1 } }}>{action(r)}</Box>
+            </CardContent>
+          </Card>
+        ))}
+      </Stack>
+    );
+  }
   return (
     <TableContainer component={Paper}>
       <Table>

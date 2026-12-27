@@ -68,6 +68,10 @@ const MyPropertyPage = lazyPage(() => import('../features/property/MyPropertyPag
 const PropertyPage = lazyPage(() => import('../features/property/PropertyPage'), 'PropertyPage');
 const MyHousingPage = lazyPage(() => import('../features/housing/MyHousingPage'), 'MyHousingPage');
 const HousingPage = lazyPage(() => import('../features/housing/HousingPage'), 'HousingPage');
+const MyCooperativePage = lazyPage(() => import('../features/cooperative/MyCooperativePage'), 'MyCooperativePage');
+const CooperativePage = lazyPage(() => import('../features/cooperative/CooperativePage'), 'CooperativePage');
+const MyWelfarePage = lazyPage(() => import('../features/welfare/MyWelfarePage'), 'MyWelfarePage');
+const WelfarePage = lazyPage(() => import('../features/welfare/WelfarePage'), 'WelfarePage');
 const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
 const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelApprovalsPage'), 'TravelApprovalsPage');
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
@@ -82,15 +86,29 @@ const MyTeachingPage = lazyPage(() => import('../features/teaching/MyTeachingPag
 const TeachingDepartmentPage = lazyPage(() => import('../features/teaching/TeachingDepartmentPage'), 'TeachingDepartmentPage');
 const TeachingRollUpPage = lazyPage(() => import('../features/teaching/TeachingRollUpPage'), 'TeachingRollUpPage');
 const TeachingManagePage = lazyPage(() => import('../features/teaching/TeachingManagePage'), 'TeachingManagePage');
+const MyTransportPage = lazyPage(() => import('../features/transport/MyTransportPage'), 'MyTransportPage');
+const TransportApprovalsPage = lazyPage(() => import('../features/transport/TransportApprovalsPage'), 'TransportApprovalsPage');
+const MyTripsPage = lazyPage(() => import('../features/transport/MyTripsPage'), 'MyTripsPage');
+const TransportManagePage = lazyPage(() => import('../features/transport/TransportManagePage'), 'TransportManagePage');
+const MyVisitorsPage = lazyPage(() => import('../features/visitors/MyVisitorsPage'), 'MyVisitorsPage');
+const VisitorDeskPage = lazyPage(() => import('../features/visitors/VisitorDeskPage'), 'VisitorDeskPage');
+const MyGoalsPage = lazyPage(() => import('../features/goals/MyGoalsPage'), 'MyGoalsPage');
+const TeamGoalsPage = lazyPage(() => import('../features/goals/TeamGoalsPage'), 'TeamGoalsPage');
+const MyFeedbackPage = lazyPage(() => import('../features/feedback360/MyFeedbackPage'), 'MyFeedbackPage');
+const FeedbackApprovalsPage = lazyPage(() => import('../features/feedback360/FeedbackApprovalsPage'), 'FeedbackApprovalsPage');
+const FeedbackManagePage = lazyPage(() => import('../features/feedback360/FeedbackManagePage'), 'FeedbackManagePage');
 const MyResearchPage = lazyPage(() => import('../features/research/MyResearchPage'), 'MyResearchPage');
 const ResearchManagePage = lazyPage(() => import('../features/research/ResearchManagePage'), 'ResearchManagePage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
+const MyNotificationsPage = lazyPage(() => import('../features/mobile/MyNotificationsPage'), 'MyNotificationsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
 const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
 const AttendanceReportPage = lazyPage(() => import('../features/attendance/AttendanceReportPage'), 'AttendanceReportPage');
 const ReportsPage = lazyPage(() => import('../features/reports/ReportsPage'), 'ReportsPage');
+const WorkforceAnalyticsPage = lazyPage(() => import('../features/analytics/WorkforceAnalyticsPage'), 'WorkforceAnalyticsPage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage'), 'AuditLogPage');
+const ReportsPackPage = lazyPage(() => import('../features/reportspack/ReportsPackPage'), 'ReportsPackPage');
 const MyDocumentsPage = lazyPage(() => import('../features/documents/MyDocumentsPage'), 'MyDocumentsPage');
 const StaffDocumentsPage = lazyPage(() => import('../features/documents/StaffDocumentsPage'), 'StaffDocumentsPage');
 const MyExitPage = lazyPage(() => import('../features/separation/MyExitPage'), 'MyExitPage');
@@ -166,6 +184,8 @@ export function AppRouter() {
         <Route path="/committees/:id" element={<CommitteeDetailPage />} />
         <Route path="/my-property" element={<MyPropertyPage />} />
         <Route path="/my-housing" element={<MyHousingPage />} />
+        <Route path="/my-cooperative" element={<MyCooperativePage />} />
+        <Route path="/my-welfare" element={<MyWelfarePage />} />
         <Route path="/my-travel" element={<MyTravelPage />} />
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
         <Route path="/my-sabbatical" element={<MySabbaticalPage />} />
@@ -174,8 +194,25 @@ export function AppRouter() {
         <Route path="/my-teaching" element={<MyTeachingPage />} />
         <Route path="/teaching/department" element={<TeachingDepartmentPage />} />
         <Route path="/teaching/faculty" element={<TeachingRollUpPage />} />
+        <Route path="/my-transport" element={<MyTransportPage />} />
+        <Route path="/transport/approvals" element={<TransportApprovalsPage />} />
+        <Route path="/my-trips" element={<MyTripsPage />} />
+        <Route path="/my-goals" element={<MyGoalsPage />} />
+        <Route path="/goals/team" element={<TeamGoalsPage />} />
+        <Route path="/my-feedback" element={<MyFeedbackPage />} />
+        <Route path="/feedback-360/approvals" element={<FeedbackApprovalsPage />} />
         <Route path="/my-research" element={<MyResearchPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
+        <Route path="/notifications" element={<MyNotificationsPage />} />
+        <Route path="/my-visitors" element={<MyVisitorsPage />} />
+        <Route
+          path="/visitor-desk"
+          element={
+            <ProtectedRoute requiredPermission="VISITOR_DESK">
+              <VisitorDeskPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
         <Route path="/verification" element={<VerificationPage />} />
@@ -249,6 +286,24 @@ export function AppRouter() {
           element={
             <ProtectedRoute requiredPermission="REPORT_READ">
               <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/analytics/workforce"
+          element={
+            <ProtectedRoute requiredPermission="ANALYTICS_VIEW">
+              <WorkforceAnalyticsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports-pack"
+          element={
+            <ProtectedRoute requiredPermission="REPORTS_PACK">
+              <RequireHrStepUp>
+                <ReportsPackPage />
+              </RequireHrStepUp>
             </ProtectedRoute>
           }
         />
@@ -433,6 +488,26 @@ export function AppRouter() {
           }
         />
         <Route
+          path="/cooperative"
+          element={
+            <ProtectedRoute requiredPermission="COOPERATIVE_MANAGE">
+              <RequireHrStepUp>
+                <CooperativePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/welfare"
+          element={
+            <ProtectedRoute requiredPermission="WELFARE_MANAGE">
+              <RequireHrStepUp>
+                <WelfarePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/travel/manage"
           element={
             <ProtectedRoute requiredPermission="TRAVEL_MANAGE">
@@ -468,6 +543,26 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TEACHING_MANAGE">
               <RequireHrStepUp>
                 <TeachingManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/transport/manage"
+          element={
+            <ProtectedRoute requiredPermission="TRANSPORT_MANAGE">
+              <RequireHrStepUp>
+                <TransportManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/feedback-360/manage"
+          element={
+            <ProtectedRoute requiredPermission="FEEDBACK360_MANAGE">
+              <RequireHrStepUp>
+                <FeedbackManagePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
