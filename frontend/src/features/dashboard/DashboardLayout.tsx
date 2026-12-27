@@ -63,6 +63,7 @@ import MoreTimeIcon from '@mui/icons-material/MoreTime';
 import EventAvailableIcon from '@mui/icons-material/EventAvailableOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
 import SummarizeIcon from '@mui/icons-material/SummarizeOutlined';
+import InsightsIcon from '@mui/icons-material/InsightsOutlined';
 import HistoryIcon from '@mui/icons-material/History';
 import FolderIcon from '@mui/icons-material/FolderOutlined';
 import DescriptionIcon from '@mui/icons-material/DescriptionOutlined';
@@ -301,6 +302,7 @@ export function DashboardLayout() {
     add('Reports & audit', [
       hasPermission('REPORT_READ') && i('HR reports', '/reports', <BarChartIcon fontSize="small" />),
       hasPermission('REPORTS_PACK') && i('Reports pack', '/reports-pack', <SummarizeIcon fontSize="small" />),
+      hasPermission('ANALYTICS_VIEW') && i('Workforce analytics', '/analytics/workforce', <InsightsIcon fontSize="small" />),
       hasPermission('AUDIT_READ') && i('Audit log', '/audit', <HistoryIcon fontSize="small" />),
     ]);
     add('Administration', [
