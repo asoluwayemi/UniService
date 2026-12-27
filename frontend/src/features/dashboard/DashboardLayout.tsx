@@ -106,6 +106,7 @@ import { httpClient } from '../../app/httpClient';
 import { NotificationBell } from '../../components/NotificationBell';
 import { BrandMark } from '../../components/BrandMark';
 import { shell } from '../../theme';
+import { MobileBottomNav } from '../mobile/MobileBottomNav';
 
 const DRAWER_WIDTH = 264;
 const OPEN_SECTIONS_KEY = 'uniservice.nav.closed';
@@ -130,6 +131,7 @@ const EXTRA_TITLES: { pattern: string; section: string; title: string }[] = [
   { pattern: '/appraisals/:id', section: 'Performance', title: 'Appraisal' },
   { pattern: '/hr/step-up', section: 'HR portal', title: 'Verify your identity' },
   { pattern: '/hr/totp/enroll', section: 'HR portal', title: 'Set up authenticator' },
+  { pattern: '/notifications', section: 'My records', title: 'Notifications' },
   { pattern: '/my-trips', section: 'Requests', title: 'My trips' },
 ];
 
@@ -677,6 +679,7 @@ export function DashboardLayout() {
             <Outlet />
           </PageLoadBoundary>
         </Box>
+        <MobileBottomNav onMore={() => setMobileOpen(true)} />
       </Box>
     </Box>
   );

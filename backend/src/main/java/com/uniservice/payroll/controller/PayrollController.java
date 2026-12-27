@@ -2,9 +2,16 @@ package com.uniservice.payroll.controller;
 
 import com.uniservice.auth.security.UserPrincipal;
 import com.uniservice.payroll.dto.PayrollDtos.*;
+import com.uniservice.branding.service.BrandingService;
 import com.uniservice.payroll.service.PayrollService;
+import com.uniservice.payroll.service.PayslipPdf;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +24,7 @@ import java.util.List;
 public class PayrollController {
     private static final String MANAGE = "hasAuthority('PAYROLL_MANAGE')";
     private final PayrollService service;
+    private final BrandingService branding;
 
     @GetMapping("/scales") @PreAuthorize(MANAGE)
     public List<SalaryScaleResponse> scales() { return service.listScales(); }
@@ -63,5 +71,19 @@ public class PayrollController {
     public PayslipResponse payslip(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal p) {
         boolean manager = p.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("PAYROLL_MANAGE"));
         return service.getPayslip(id, p.getUser(), manager);
+    }
+
+    /** The payslip as a PDF to save or print; the same access rules as viewing it. */
+    @GetMapping("/payslips/{id}/pdf")
+    public ResponseEntity<byte[]> payslipPdf(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal p) {
+        boolean manager = p.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("PAYROLL_MANAGE"));
+        PayslipResponse slip = service.getPayslip(id, p.getUser(), manager);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(PayslipPdf.fileName(slip)).build().toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(PayslipPdf.render(slip, branding.branding().name()));
     }
 }

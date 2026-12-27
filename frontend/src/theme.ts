@@ -64,6 +64,8 @@ export function createAppTheme(primary: string = DEFAULT_PRIMARY) {
             color: ink.strong,
             WebkitFontSmoothing: 'antialiased',
             MozOsxFontSmoothing: 'grayscale',
+            // Phones: never scroll the whole page sideways; wide tables scroll inside their own container.
+            [base.breakpoints.down('sm')]: { overflowX: 'hidden' },
           },
           '::selection': { backgroundColor: alpha(primary, 0.18) },
           '*': { scrollbarWidth: 'thin', scrollbarColor: `${shell.borderStrong} transparent` },
@@ -205,7 +207,14 @@ export function createAppTheme(primary: string = DEFAULT_PRIMARY) {
       MuiTablePagination: { styleOverrides: { root: { borderTop: `1px solid ${shell.border}` } } },
       MuiDialog: {
         styleOverrides: {
-          paper: { borderRadius: 14, boxShadow: '0 24px 48px -12px rgba(16, 24, 40, 0.18)' },
+          paper: {
+            borderRadius: 14,
+            boxShadow: '0 24px 48px -12px rgba(16, 24, 40, 0.18)',
+            // Phones: forms and detail dialogs fill the screen; small confirmations (maxWidth "xs") stay a card.
+            [base.breakpoints.down('sm')]: {
+              '&:not(.MuiDialog-paperWidthXs)': { margin: 0, width: '100%', maxWidth: '100%', height: '100%', maxHeight: '100%', borderRadius: 0 },
+            },
+          },
         },
       },
       MuiDialogTitle: { styleOverrides: { root: { fontWeight: 650, fontSize: '1.0625rem', padding: '20px 24px 8px' } } },

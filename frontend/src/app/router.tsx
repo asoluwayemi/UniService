@@ -99,6 +99,7 @@ const FeedbackApprovalsPage = lazyPage(() => import('../features/feedback360/Fee
 const FeedbackManagePage = lazyPage(() => import('../features/feedback360/FeedbackManagePage'), 'FeedbackManagePage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
+const MyNotificationsPage = lazyPage(() => import('../features/mobile/MyNotificationsPage'), 'MyNotificationsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
 const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
 const AttendanceReportPage = lazyPage(() => import('../features/attendance/AttendanceReportPage'), 'AttendanceReportPage');
@@ -199,6 +200,7 @@ export function AppRouter() {
         <Route path="/my-feedback" element={<MyFeedbackPage />} />
         <Route path="/feedback-360/approvals" element={<FeedbackApprovalsPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
+        <Route path="/notifications" element={<MyNotificationsPage />} />
         <Route path="/my-visitors" element={<MyVisitorsPage />} />
         <Route
           path="/visitor-desk"
