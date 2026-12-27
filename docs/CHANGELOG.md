@@ -374,6 +374,23 @@
   subject and supervisor see averages and comments (shuffled, unnamed) only once 3 raters have answered, with the
   self-rating alongside; HR sees who has answered, not who said what. Reports can be attached to an appraisal.
 
+- Added Workforce analytics (`analytics` package, migration V79, page under Reports & audit at `/analytics/workforce`).
+  New permission ANALYTICS_VIEW for HR_ADMIN, SYSTEM_ADMIN and a new read-only MANAGEMENT role (e.g. Vice-Chancellor,
+  Registrar), and PAYROLL_VIEW (FINANCE_OFFICER, SYSTEM_ADMIN, MANAGEMENT) for seeing pay figures without running
+  payroll. Filters: unit (with its sub-units), staff category and date range (up to 15 years; default 1 January three
+  years ago to today). Shows headcount at the end of each month (from hire dates and the last working day of completed
+  separations; people marked separated without a completed separation are left out of the history); joiners, leavers
+  and turnover per year (leavers / average of opening and closing headcount) with reasons for leaving; the current mix
+  by category, grade level, gender, age band, highest recorded qualification and academic rank (read from the
+  designation); retirements in each of the next five years from `RetirementRule`; vacancies against the establishment
+  by unit; approved leave days by type; teaching load per department from the teaching roll-up (current semester; there
+  are no student numbers in the system, so no staff-to-student ratio); and, only for viewers with PAYROLL_VIEW or
+  PAYROLL_MANAGE, finalised payroll cost and paid overtime by unit and month (by the unit staff are in now, rolled up to
+  the level below the chosen unit). Gender and age breakdowns per unit show groups of fewer than five as "<5" (plus the
+  next smallest group when only one is hidden), and so do the totals when the chosen unit has no sub-units. Every chart
+  has a table view and CSV export. Counting happens in PostgreSQL with grouped queries; results are cached for five
+  minutes per filter set. Indexes added on staff unit and status, separations, leave, overtime and qualifications.
+
 - Added Vehicle & transport requests (`transport` package, migration V84, new permission TRANSPORT_MANAGE for a new
   TRANSPORT_OFFICER role, HR_ADMIN and SYSTEM_ADMIN; officer pages behind step-up). Staff ask for transport (purpose,
   pick-up, destination, time out and back, passengers) on the new Transport page. The head of their unit approves first
