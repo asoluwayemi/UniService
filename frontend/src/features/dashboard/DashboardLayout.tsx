@@ -62,6 +62,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import MoreTimeIcon from '@mui/icons-material/MoreTime';
 import EventAvailableIcon from '@mui/icons-material/EventAvailableOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
+import SummarizeIcon from '@mui/icons-material/SummarizeOutlined';
 import InsightsIcon from '@mui/icons-material/InsightsOutlined';
 import HistoryIcon from '@mui/icons-material/History';
 import FolderIcon from '@mui/icons-material/FolderOutlined';
@@ -92,6 +93,7 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCarOutlined';
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
 import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
@@ -128,6 +130,7 @@ const EXTRA_TITLES: { pattern: string; section: string; title: string }[] = [
   { pattern: '/appraisals/:id', section: 'Performance', title: 'Appraisal' },
   { pattern: '/hr/step-up', section: 'HR portal', title: 'Verify your identity' },
   { pattern: '/hr/totp/enroll', section: 'HR portal', title: 'Set up authenticator' },
+  { pattern: '/my-trips', section: 'Requests', title: 'My trips' },
 ];
 
 function formatRoleLabel(role: string): string {
@@ -229,6 +232,7 @@ export function DashboardLayout() {
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
         hasPermission('EXIT_INTERVIEW_VIEW') && i('Exit interviews', '/exit-interviews', <PersonOffIcon fontSize="small" />, ['/exit-interviews/trends']),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
+        hasPermission('TRANSPORT_MANAGE') && i('Transport', '/transport/manage', <DirectionsCarIcon fontSize="small" />),
         hasPermission('HOUSING_MANAGE') && i('Housing', '/housing', <HomeWorkIcon fontSize="small" />),
         hasPermission('SABBATICAL_MANAGE') && i('Sabbaticals & study fellowships', '/sabbatical/manage', <HistoryEduIcon fontSize="small" />),
         hasPermission('HELPDESK_MANAGE') && i('Helpdesk', '/helpdesk', <SupportAgentIcon fontSize="small" />),
@@ -280,6 +284,8 @@ export function DashboardLayout() {
       i('My visitors', '/my-visitors', <EmojiPeopleIcon fontSize="small" />),
       hasPermission('VISITOR_DESK') && i('Visitor desk', '/visitor-desk', <HowToRegIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
+      i('Transport', '/my-transport', <DirectionsCarIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Transport to approve', '/transport/approvals', <DirectionsCarIcon fontSize="small" />),
       i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
     ]);
@@ -306,6 +312,7 @@ export function DashboardLayout() {
     ]);
     add('Reports & audit', [
       hasPermission('REPORT_READ') && i('HR reports', '/reports', <BarChartIcon fontSize="small" />),
+      hasPermission('REPORTS_PACK') && i('Reports pack', '/reports-pack', <SummarizeIcon fontSize="small" />),
       hasPermission('ANALYTICS_VIEW') && i('Workforce analytics', '/analytics/workforce', <InsightsIcon fontSize="small" />),
       hasPermission('AUDIT_READ') && i('Audit log', '/audit', <HistoryIcon fontSize="small" />),
     ]);

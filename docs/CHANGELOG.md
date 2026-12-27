@@ -362,6 +362,15 @@
   and the head of their unit 12, 6 and 3 months before (`app.retirement.notice-months`), each milestone once per
   retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
   retirement notice, and notices it already sent count as the 12-month milestone.
+- Added an audit-ready Reports pack (`reports.pack` package, migration V83, permission `REPORTS_PACK` for HR_ADMIN and
+  SYSTEM_ADMIN, behind the HR step-up): one-click downloads, as a spreadsheet (CSV for Excel; no Excel library is
+  available) or a PDF with a cover page and page numbers, for an "as at" date and a session year. Reports: nominal roll
+  grouped by faculty and department with totals; staff strength by unit and category, academic rank, gender and grade
+  level; NUC-style academic staff return by department and rank with highest qualification and mode of employment;
+  movements during the session (appointments, promotions, transfers, retirements, resignations, deaths, dismissals and
+  other exits); leave and training summary. Staff are read 500 at a time; each download is time-limited
+  (`uniservice.reports-pack.time-limit-seconds`, default 120) and written to the audit log, refused or not. Page
+  "Reports pack" under Reports & audit.
 - Added Visitor & guest management (`visitors` package, migration V82, new permission `VISITOR_DESK` for a new
   RECEPTION role plus HR_ADMIN and SYSTEM_ADMIN). Staff register the visitors they expect on My visitors (name, phone,
   organisation, purpose, building and office, date and expected time, optional vehicle plate; one day or a date range
@@ -390,7 +399,7 @@
   the list and may add raters, and raters answer from "Waiting for you". Answers are stored with no link to the rater;
   subject and supervisor see averages and comments (shuffled, unnamed) only once 3 raters have answered, with the
   self-rating alongside; HR sees who has answered, not who said what. Reports can be attached to an appraisal.
-- Added Staff welfare & cooperative (`cooperative` and `welfare` packages, migration V83). Cooperative: one or more
+- Added Staff welfare & cooperative (`cooperative` and `welfare` packages, migration V85). Cooperative: one or more
   societies (registration number, minimum monthly savings, entrance fee, loan multiple, longest loan, flat interest,
   guarantors needed). Staff apply to join with a monthly amount of at least the minimum; once the cooperative officer
   approves, each payroll run deducts "Cooperative savings – <society>" (and "Cooperative entrance fee – <society>" once)
@@ -426,6 +435,25 @@
   next smallest group when only one is hidden), and so do the totals when the chosen unit has no sub-units. Every chart
   has a table view and CSV export. Counting happens in PostgreSQL with grouped queries; results are cached for five
   minutes per filter set. Indexes added on staff unit and status, separations, leave, overtime and qualifications.
+
+- Added Vehicle & transport requests (`transport` package, migration V84, new permission TRANSPORT_MANAGE for a new
+  TRANSPORT_OFFICER role, HR_ADMIN and SYSTEM_ADMIN; officer pages behind step-up). Staff ask for transport (purpose,
+  pick-up, destination, time out and back, passengers) on the new Transport page. The head of their unit approves first
+  (found the way travel and leave find theirs; only that head can decide), then the transport officer assigns a vehicle
+  and driver. A request linked to the staff member's approved duty-travel request skips the head, who approved the trip
+  already. Assignment is refused when the vehicle or the driver is already booked for overlapping times, when the vehicle
+  has too few passenger seats, is under repair or out of service or its insurance or road-worthiness runs out before
+  the trip ends, or when the driver's licence does; the officer is offered the free vehicles with enough seats (smallest
+  first) and the free drivers. The requester and the driver are notified; drivers see My trips and log the odometer out
+  and in, the actual times and fuel bought (litres, amount, receipt upload), from which distance, km per litre and fuel
+  cost per km are worked out. The officer keeps the fleet (plate, make and model, car/bus/coaster/pick-up/ambulance,
+  seats, status, insurance and road-worthiness expiry, optionally linked to the vehicle's entry on the property
+  register), drivers (staff records with licence number and expiry) and a maintenance log per vehicle; insurance,
+  road-worthiness and licences are flagged 30 days before they expire, and a service when the vehicle is within 500 km
+  or 30 days of its interval in km or months. The officer also gets a week board of each vehicle's bookings and reports
+  (trips per unit and month, distance and fuel cost per vehicle, maintenance spend, idle vehicles) with CSV export.
+  "Waiting for you" shows heads their queue, drivers upcoming trips and unfinished trip logs, and the officer the
+  requests to assign and the fleet reminders.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
