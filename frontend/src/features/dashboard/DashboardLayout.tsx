@@ -62,6 +62,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import MoreTimeIcon from '@mui/icons-material/MoreTime';
 import EventAvailableIcon from '@mui/icons-material/EventAvailableOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
+import InsightsIcon from '@mui/icons-material/InsightsOutlined';
 import HistoryIcon from '@mui/icons-material/History';
 import FolderIcon from '@mui/icons-material/FolderOutlined';
 import DescriptionIcon from '@mui/icons-material/DescriptionOutlined';
@@ -91,6 +92,8 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
+import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
+import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -274,6 +277,8 @@ export function DashboardLayout() {
       i('My retirement & pension', '/my-retirement', <ElderlyIcon fontSize="small" />),
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
+      i('My visitors', '/my-visitors', <EmojiPeopleIcon fontSize="small" />),
+      hasPermission('VISITOR_DESK') && i('Visitor desk', '/visitor-desk', <HowToRegIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
       i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
@@ -301,6 +306,7 @@ export function DashboardLayout() {
     ]);
     add('Reports & audit', [
       hasPermission('REPORT_READ') && i('HR reports', '/reports', <BarChartIcon fontSize="small" />),
+      hasPermission('ANALYTICS_VIEW') && i('Workforce analytics', '/analytics/workforce', <InsightsIcon fontSize="small" />),
       hasPermission('AUDIT_READ') && i('Audit log', '/audit', <HistoryIcon fontSize="small" />),
     ]);
     add('Administration', [

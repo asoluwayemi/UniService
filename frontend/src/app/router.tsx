@@ -82,6 +82,8 @@ const MyTeachingPage = lazyPage(() => import('../features/teaching/MyTeachingPag
 const TeachingDepartmentPage = lazyPage(() => import('../features/teaching/TeachingDepartmentPage'), 'TeachingDepartmentPage');
 const TeachingRollUpPage = lazyPage(() => import('../features/teaching/TeachingRollUpPage'), 'TeachingRollUpPage');
 const TeachingManagePage = lazyPage(() => import('../features/teaching/TeachingManagePage'), 'TeachingManagePage');
+const MyVisitorsPage = lazyPage(() => import('../features/visitors/MyVisitorsPage'), 'MyVisitorsPage');
+const VisitorDeskPage = lazyPage(() => import('../features/visitors/VisitorDeskPage'), 'VisitorDeskPage');
 const MyGoalsPage = lazyPage(() => import('../features/goals/MyGoalsPage'), 'MyGoalsPage');
 const TeamGoalsPage = lazyPage(() => import('../features/goals/TeamGoalsPage'), 'TeamGoalsPage');
 const MyFeedbackPage = lazyPage(() => import('../features/feedback360/MyFeedbackPage'), 'MyFeedbackPage');
@@ -94,6 +96,7 @@ const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'),
 const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
 const AttendanceReportPage = lazyPage(() => import('../features/attendance/AttendanceReportPage'), 'AttendanceReportPage');
 const ReportsPage = lazyPage(() => import('../features/reports/ReportsPage'), 'ReportsPage');
+const WorkforceAnalyticsPage = lazyPage(() => import('../features/analytics/WorkforceAnalyticsPage'), 'WorkforceAnalyticsPage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage'), 'AuditLogPage');
 const MyDocumentsPage = lazyPage(() => import('../features/documents/MyDocumentsPage'), 'MyDocumentsPage');
 const StaffDocumentsPage = lazyPage(() => import('../features/documents/StaffDocumentsPage'), 'StaffDocumentsPage');
@@ -184,6 +187,15 @@ export function AppRouter() {
         <Route path="/feedback-360/approvals" element={<FeedbackApprovalsPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/notifications" element={<MyNotificationsPage />} />
+        <Route path="/my-visitors" element={<MyVisitorsPage />} />
+        <Route
+          path="/visitor-desk"
+          element={
+            <ProtectedRoute requiredPermission="VISITOR_DESK">
+              <VisitorDeskPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
         <Route path="/verification" element={<VerificationPage />} />
@@ -257,6 +269,14 @@ export function AppRouter() {
           element={
             <ProtectedRoute requiredPermission="REPORT_READ">
               <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/analytics/workforce"
+          element={
+            <ProtectedRoute requiredPermission="ANALYTICS_VIEW">
+              <WorkforceAnalyticsPage />
             </ProtectedRoute>
           }
         />
