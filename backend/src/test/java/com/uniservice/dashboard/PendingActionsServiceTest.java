@@ -80,6 +80,8 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.sabbatical.service.SabbaticalService sabbaticalService;
     @Mock private com.uniservice.retirement.service.RetirementService retirementService;
     @Mock private com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
+    @Mock private com.uniservice.goals.service.GoalService goalService;
+    @Mock private com.uniservice.feedback360.service.FeedbackService feedbackService;
     @Mock private com.uniservice.exitinterviews.service.ExitInterviewService exitInterviewService;
     @Mock private com.uniservice.transport.service.TransportService transportService;
 
@@ -91,7 +93,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, verificationService, housingService, sabbaticalService, retirementService, helpdeskService, exitInterviewService, transportService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, verificationService, housingService, sabbaticalService, retirementService, helpdeskService, exitInterviewService, transportService, goalService, feedbackService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();

@@ -86,6 +86,11 @@ const MyTransportPage = lazyPage(() => import('../features/transport/MyTransport
 const TransportApprovalsPage = lazyPage(() => import('../features/transport/TransportApprovalsPage'), 'TransportApprovalsPage');
 const MyTripsPage = lazyPage(() => import('../features/transport/MyTripsPage'), 'MyTripsPage');
 const TransportManagePage = lazyPage(() => import('../features/transport/TransportManagePage'), 'TransportManagePage');
+const MyGoalsPage = lazyPage(() => import('../features/goals/MyGoalsPage'), 'MyGoalsPage');
+const TeamGoalsPage = lazyPage(() => import('../features/goals/TeamGoalsPage'), 'TeamGoalsPage');
+const MyFeedbackPage = lazyPage(() => import('../features/feedback360/MyFeedbackPage'), 'MyFeedbackPage');
+const FeedbackApprovalsPage = lazyPage(() => import('../features/feedback360/FeedbackApprovalsPage'), 'FeedbackApprovalsPage');
+const FeedbackManagePage = lazyPage(() => import('../features/feedback360/FeedbackManagePage'), 'FeedbackManagePage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
@@ -179,6 +184,10 @@ export function AppRouter() {
         <Route path="/my-transport" element={<MyTransportPage />} />
         <Route path="/transport/approvals" element={<TransportApprovalsPage />} />
         <Route path="/my-trips" element={<MyTripsPage />} />
+        <Route path="/my-goals" element={<MyGoalsPage />} />
+        <Route path="/goals/team" element={<TeamGoalsPage />} />
+        <Route path="/my-feedback" element={<MyFeedbackPage />} />
+        <Route path="/feedback-360/approvals" element={<FeedbackApprovalsPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
@@ -482,6 +491,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TRANSPORT_MANAGE">
               <RequireHrStepUp>
                 <TransportManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/feedback-360/manage"
+          element={
+            <ProtectedRoute requiredPermission="FEEDBACK360_MANAGE">
+              <RequireHrStepUp>
+                <FeedbackManagePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
