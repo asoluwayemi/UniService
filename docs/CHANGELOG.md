@@ -362,6 +362,15 @@
   and the head of their unit 12, 6 and 3 months before (`app.retirement.notice-months`), each milestone once per
   retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
   retirement notice, and notices it already sent count as the 12-month milestone.
+- Added an audit-ready Reports pack (`reports.pack` package, migration V80, permission `REPORTS_PACK` for HR_ADMIN and
+  SYSTEM_ADMIN, behind the HR step-up): one-click downloads, as a spreadsheet (CSV for Excel; no Excel library is
+  available) or a PDF with a cover page and page numbers, for an "as at" date and a session year. Reports: nominal roll
+  grouped by faculty and department with totals; staff strength by unit and category, academic rank, gender and grade
+  level; NUC-style academic staff return by department and rank with highest qualification and mode of employment;
+  movements during the session (appointments, promotions, transfers, retirements, resignations, deaths, dismissals and
+  other exits); leave and training summary. Staff are read 500 at a time; each download is time-limited
+  (`uniservice.reports-pack.time-limit-seconds`, default 120) and written to the audit log, refused or not. Page
+  "Reports pack" under Reports & audit.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
