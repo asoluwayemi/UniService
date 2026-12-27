@@ -271,6 +271,7 @@ export function DashboardLayout() {
       i('Loans & deductions', '/my-loans', <RequestQuoteIcon fontSize="small" />),
       i('My overtime', '/my-overtime', <MoreTimeIcon fontSize="small" />),
       i('Pension & benefits', '/my-benefits', <SavingsIcon fontSize="small" />),
+      i('My union', '/my-union', <GroupsIcon fontSize="small" />),
     ]);
     add('Requests', [
       i('Leave', '/leave', <BeachAccessIcon fontSize="small" />),
@@ -314,6 +315,7 @@ export function DashboardLayout() {
       hasPermission('PAYROLL_MANAGE') && i('Staff loans', '/loans', <RequestQuoteIcon fontSize="small" />),
       hasPermission('PAYROLL_MANAGE') && i('Overtime', '/overtime', <MoreTimeIcon fontSize="small" />),
       hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
+      hasPermission('UNION_MANAGE') && i('Union dues', '/unions', <GroupsIcon fontSize="small" />),
     ]);
     add('Reports & audit', [
       hasPermission('REPORT_READ') && i('HR reports', '/reports', <BarChartIcon fontSize="small" />),
