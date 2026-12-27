@@ -89,6 +89,8 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
+import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
+import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -269,6 +271,8 @@ export function DashboardLayout() {
       i('My retirement & pension', '/my-retirement', <ElderlyIcon fontSize="small" />),
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
+      i('My visitors', '/my-visitors', <EmojiPeopleIcon fontSize="small" />),
+      hasPermission('VISITOR_DESK') && i('Visitor desk', '/visitor-desk', <HowToRegIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
       i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),

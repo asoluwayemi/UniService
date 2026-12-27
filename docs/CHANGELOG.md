@@ -362,6 +362,23 @@
   and the head of their unit 12, 6 and 3 months before (`app.retirement.notice-months`), each milestone once per
   retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
   retirement notice, and notices it already sent count as the 12-month milestone.
+- Added Visitor & guest management (`visitors` package, migration V82, new permission `VISITOR_DESK` for a new
+  RECEPTION role plus HR_ADMIN and SYSTEM_ADMIN). Staff register the visitors they expect on My visitors (name, phone,
+  organisation, purpose, building and office, date and expected time, optional vehicle plate; one day or a date range
+  of up to 90 days for repeat visits); each gets a short visit code such as V-7K3Q and a QR code to share. Reception and
+  security use the Visitor desk page (works on a tablet, refreshes itself): today's expected visitors, search by name,
+  code or phone, check in (time, ID type shown, badge number given or numbered automatically, optional photo from the
+  device camera or an upload) and check out. Walk-ins are registered on the spot with a host chosen from a staff search;
+  the host is notified and asked in "Waiting for you" to let them in or turn them away, and the desk can check them in
+  only after the host confirms. The host is notified in-app (and by email when it is on) when their visitor arrives.
+  The desk prints a 4 x 3 inch PDF visitor badge (name, host, date, building, badge number, QR). Lists show who is on
+  site now, visits by day and by building for a date range with CSV export, and visitors still in after
+  `app.visitors.closing-time` (18:00) highlighted as overstays (also a "Waiting for you" item for the desk). Security
+  keeps a denied-entry list with reasons; a visitor whose name or phone matches is shown with a clear warning and can
+  be checked in only when security has cleared it and the desk records who and why. Privacy: a nightly job
+  (`app.visitors.retention-cron`, 02:40) deletes visits whose last day is older than `app.visitors.retention-months`
+  (12), with their check-in photos; photos are kept in the database, re-encoded, and only the desk and the host can
+  see them; visitor names, phone numbers and codes are sent in request bodies, never in URLs.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

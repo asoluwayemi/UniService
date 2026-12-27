@@ -82,6 +82,8 @@ const MyTeachingPage = lazyPage(() => import('../features/teaching/MyTeachingPag
 const TeachingDepartmentPage = lazyPage(() => import('../features/teaching/TeachingDepartmentPage'), 'TeachingDepartmentPage');
 const TeachingRollUpPage = lazyPage(() => import('../features/teaching/TeachingRollUpPage'), 'TeachingRollUpPage');
 const TeachingManagePage = lazyPage(() => import('../features/teaching/TeachingManagePage'), 'TeachingManagePage');
+const MyVisitorsPage = lazyPage(() => import('../features/visitors/MyVisitorsPage'), 'MyVisitorsPage');
+const VisitorDeskPage = lazyPage(() => import('../features/visitors/VisitorDeskPage'), 'VisitorDeskPage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
@@ -173,6 +175,15 @@ export function AppRouter() {
         <Route path="/teaching/department" element={<TeachingDepartmentPage />} />
         <Route path="/teaching/faculty" element={<TeachingRollUpPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
+        <Route path="/my-visitors" element={<MyVisitorsPage />} />
+        <Route
+          path="/visitor-desk"
+          element={
+            <ProtectedRoute requiredPermission="VISITOR_DESK">
+              <VisitorDeskPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
         <Route path="/verification" element={<VerificationPage />} />
