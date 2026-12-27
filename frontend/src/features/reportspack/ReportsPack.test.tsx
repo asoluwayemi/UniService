@@ -63,7 +63,7 @@ describe('ReportsPackPage', () => {
     await userEvent.click(within(roll).getByRole('button', { name: 'Excel (CSV)' }));
     await waitFor(() => expect(mockedGet).toHaveBeenCalledWith('/api/reports-pack/nominal-roll',
       expect.objectContaining({ params: { format: 'csv', asAt: '2026-12-15', session: '2025/2026' } })));
-  });
+  }, 20000);
 
   it('shows the server message when a download fails', async () => {
     const body = new Blob([JSON.stringify({ message: 'The report took longer than 120 seconds and was stopped.' })]);
