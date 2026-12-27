@@ -150,4 +150,12 @@ describe('LeaveRequestsPage', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     await waitFor(() => expect(mockedGet).toHaveBeenCalledWith('/api/leave-requests/2/overlaps'));
   });
+
+  it('opens the request form straight away from /leave?apply=1 (the phone home link)', async () => {
+    mockLoad();
+
+    render(<MemoryRouter initialEntries={['/leave?apply=1']}><LeaveRequestsPage /></MemoryRouter>);
+
+    expect(await screen.findByText('Submit Leave Request')).toBeInTheDocument();
+  });
 });

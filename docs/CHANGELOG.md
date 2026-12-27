@@ -362,6 +362,25 @@
   and the head of their unit 12, 6 and 3 months before (`app.retirement.notice-months`), each milestone once per
   retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
   retirement notice, and notices it already sent count as the 12-month milestone.
+- Added a staff self-service view for phones (screens under 600px; tablets and desktops are unchanged). The dashboard
+  becomes a phone home with big tiles for the latest payslip (with a PDF download), the leave balance with "Apply for
+  leave" (which opens the request form via `/leave?apply=1`), the ID card, unread notifications and "Waiting for you",
+  then links to My profile, My retirement & pension, My HR requests, My teaching (academic staff), My appraisal, My
+  documents, My letters, Travel, Holidays and Announcements; "Show the full dashboard" switches back for the visit. A
+  bottom bar (Home, Leave, Payslips, Notifications with the unread count, More for the full menu) replaces reaching for
+  the side menu. New Notifications page (`/notifications`) lists every notification. On phones, dialogs other than small
+  confirmations fill the screen, the page never scrolls sideways, leave requests show as cards, and the wide tables on
+  My letters and the travel cost lines fit. Payslips can be downloaded as PDF (`GET /api/payroll/payslips/{id}/pdf`, the
+  same access rules as viewing one), also from My payslips.
+- UniService can be installed as an app (PWA): `manifest.webmanifest` (name, the university blue `#1d4ed8` from
+  `theme.ts`, 192 and 512 icons plus a maskable one and an Apple touch icon, drawn from the favicon by
+  `frontend/scripts/make-icons.mjs`), and a small service worker (`sw.js`) that keeps only the hashed build files under
+  `/assets/` and an offline page shown when there is no connection. It never stores API responses or HTML pages, so no
+  personal data is kept on the device; new deploys bring new file names, and a file that is gone is passed through as
+  the server's 404 so the reload-for-new-version logic keeps working. The server sends `sw.js`, the manifest and the
+  offline page with `Cache-Control: no-cache` (always revalidated, so a new service worker is picked up straight away),
+  the manifest as `application/manifest+json`, and the icons with a one-day cache. Phones show an "Install app" hint
+  where the browser supports installing (on iPhone Safari, how to use Add to Home Screen), which can be dismissed.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

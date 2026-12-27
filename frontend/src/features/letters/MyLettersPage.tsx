@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, Table,
-  TableBody, TableCell, TableHead, TableRow, TextField, Tooltip, Typography,
+  TableBody, TableContainer, TableCell, TableHead, TableRow, TextField, Tooltip, Typography,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/DownloadOutlined';
 import MailIcon from '@mui/icons-material/MarkEmailReadOutlined';
@@ -95,7 +95,8 @@ export function MyLettersPage() {
       {data && openRequests.length > 0 && (
         <Card sx={{ mb: 3 }}>
           <Box sx={{ px: 2.5, pt: 2 }}><Typography variant="h6">Requests</Typography></Box>
-          <Table size="small">
+          <TableContainer>
+            <Table size="small">
             <TableHead>
               <TableRow>
                 <TableCell>Letter</TableCell><TableCell>Purpose</TableCell><TableCell>Asked on</TableCell>
@@ -120,7 +121,8 @@ export function MyLettersPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+            </Table>
+          </TableContainer>
         </Card>
       )}
 
@@ -137,7 +139,8 @@ export function MyLettersPage() {
               bare
             />
           ) : (
-            <Table>
+            <TableContainer>
+              <Table>
               <TableHead>
                 <TableRow>
                   <TableCell>Reference</TableCell><TableCell>Letter</TableCell><TableCell>Issued</TableCell>
@@ -166,7 +169,8 @@ export function MyLettersPage() {
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+              </Table>
+            </TableContainer>
           )}
         </Card>
       )}
