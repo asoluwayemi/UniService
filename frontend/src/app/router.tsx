@@ -82,6 +82,11 @@ const MyTeachingPage = lazyPage(() => import('../features/teaching/MyTeachingPag
 const TeachingDepartmentPage = lazyPage(() => import('../features/teaching/TeachingDepartmentPage'), 'TeachingDepartmentPage');
 const TeachingRollUpPage = lazyPage(() => import('../features/teaching/TeachingRollUpPage'), 'TeachingRollUpPage');
 const TeachingManagePage = lazyPage(() => import('../features/teaching/TeachingManagePage'), 'TeachingManagePage');
+const MyGoalsPage = lazyPage(() => import('../features/goals/MyGoalsPage'), 'MyGoalsPage');
+const TeamGoalsPage = lazyPage(() => import('../features/goals/TeamGoalsPage'), 'TeamGoalsPage');
+const MyFeedbackPage = lazyPage(() => import('../features/feedback360/MyFeedbackPage'), 'MyFeedbackPage');
+const FeedbackApprovalsPage = lazyPage(() => import('../features/feedback360/FeedbackApprovalsPage'), 'FeedbackApprovalsPage');
+const FeedbackManagePage = lazyPage(() => import('../features/feedback360/FeedbackManagePage'), 'FeedbackManagePage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
@@ -172,6 +177,10 @@ export function AppRouter() {
         <Route path="/my-teaching" element={<MyTeachingPage />} />
         <Route path="/teaching/department" element={<TeachingDepartmentPage />} />
         <Route path="/teaching/faculty" element={<TeachingRollUpPage />} />
+        <Route path="/my-goals" element={<MyGoalsPage />} />
+        <Route path="/goals/team" element={<TeamGoalsPage />} />
+        <Route path="/my-feedback" element={<MyFeedbackPage />} />
+        <Route path="/feedback-360/approvals" element={<FeedbackApprovalsPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
@@ -465,6 +474,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TEACHING_MANAGE">
               <RequireHrStepUp>
                 <TeachingManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/feedback-360/manage"
+          element={
+            <ProtectedRoute requiredPermission="FEEDBACK360_MANAGE">
+              <RequireHrStepUp>
+                <FeedbackManagePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
