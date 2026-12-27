@@ -88,6 +88,7 @@ const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'),
 const MyAttendancePage = lazyPage(() => import('../features/attendance/MyAttendancePage'), 'MyAttendancePage');
 const AttendanceReportPage = lazyPage(() => import('../features/attendance/AttendanceReportPage'), 'AttendanceReportPage');
 const ReportsPage = lazyPage(() => import('../features/reports/ReportsPage'), 'ReportsPage');
+const WorkforceAnalyticsPage = lazyPage(() => import('../features/analytics/WorkforceAnalyticsPage'), 'WorkforceAnalyticsPage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage'), 'AuditLogPage');
 const MyDocumentsPage = lazyPage(() => import('../features/documents/MyDocumentsPage'), 'MyDocumentsPage');
 const StaffDocumentsPage = lazyPage(() => import('../features/documents/StaffDocumentsPage'), 'StaffDocumentsPage');
@@ -246,6 +247,14 @@ export function AppRouter() {
           element={
             <ProtectedRoute requiredPermission="REPORT_READ">
               <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/analytics/workforce"
+          element={
+            <ProtectedRoute requiredPermission="ANALYTICS_VIEW">
+              <WorkforceAnalyticsPage />
             </ProtectedRoute>
           }
         />
