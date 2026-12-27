@@ -363,6 +363,25 @@
   retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
   retirement notice, and notices it already sent count as the 12-month milestone.
 
+- Added Vehicle & transport requests (`transport` package, migration V84, new permission TRANSPORT_MANAGE for a new
+  TRANSPORT_OFFICER role, HR_ADMIN and SYSTEM_ADMIN; officer pages behind step-up). Staff ask for transport (purpose,
+  pick-up, destination, time out and back, passengers) on the new Transport page. The head of their unit approves first
+  (found the way travel and leave find theirs; only that head can decide), then the transport officer assigns a vehicle
+  and driver. A request linked to the staff member's approved duty-travel request skips the head, who approved the trip
+  already. Assignment is refused when the vehicle or the driver is already booked for overlapping times, when the vehicle
+  has too few passenger seats, is under repair or out of service or its insurance or road-worthiness runs out before
+  the trip ends, or when the driver's licence does; the officer is offered the free vehicles with enough seats (smallest
+  first) and the free drivers. The requester and the driver are notified; drivers see My trips and log the odometer out
+  and in, the actual times and fuel bought (litres, amount, receipt upload), from which distance, km per litre and fuel
+  cost per km are worked out. The officer keeps the fleet (plate, make and model, car/bus/coaster/pick-up/ambulance,
+  seats, status, insurance and road-worthiness expiry, optionally linked to the vehicle's entry on the property
+  register), drivers (staff records with licence number and expiry) and a maintenance log per vehicle; insurance,
+  road-worthiness and licences are flagged 30 days before they expire, and a service when the vehicle is within 500 km
+  or 30 days of its interval in km or months. The officer also gets a week board of each vehicle's bookings and reports
+  (trips per unit and month, distance and fuel cost per vehicle, maintenance spend, idle vehicles) with CSV export.
+  "Waiting for you" shows heads their queue, drivers upcoming trips and unfinished trip logs, and the officer the
+  requests to assign and the fleet reminders.
+
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
   contracts ending soon) behind `REPORT_READ`; an audit log of every state-changing API call (actor, path, result, no request

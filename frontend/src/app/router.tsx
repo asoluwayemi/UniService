@@ -82,6 +82,10 @@ const MyTeachingPage = lazyPage(() => import('../features/teaching/MyTeachingPag
 const TeachingDepartmentPage = lazyPage(() => import('../features/teaching/TeachingDepartmentPage'), 'TeachingDepartmentPage');
 const TeachingRollUpPage = lazyPage(() => import('../features/teaching/TeachingRollUpPage'), 'TeachingRollUpPage');
 const TeachingManagePage = lazyPage(() => import('../features/teaching/TeachingManagePage'), 'TeachingManagePage');
+const MyTransportPage = lazyPage(() => import('../features/transport/MyTransportPage'), 'MyTransportPage');
+const TransportApprovalsPage = lazyPage(() => import('../features/transport/TransportApprovalsPage'), 'TransportApprovalsPage');
+const MyTripsPage = lazyPage(() => import('../features/transport/MyTripsPage'), 'MyTripsPage');
+const TransportManagePage = lazyPage(() => import('../features/transport/TransportManagePage'), 'TransportManagePage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
@@ -172,6 +176,9 @@ export function AppRouter() {
         <Route path="/my-teaching" element={<MyTeachingPage />} />
         <Route path="/teaching/department" element={<TeachingDepartmentPage />} />
         <Route path="/teaching/faculty" element={<TeachingRollUpPage />} />
+        <Route path="/my-transport" element={<MyTransportPage />} />
+        <Route path="/transport/approvals" element={<TransportApprovalsPage />} />
+        <Route path="/my-trips" element={<MyTripsPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
@@ -465,6 +472,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TEACHING_MANAGE">
               <RequireHrStepUp>
                 <TeachingManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/transport/manage"
+          element={
+            <ProtectedRoute requiredPermission="TRANSPORT_MANAGE">
+              <RequireHrStepUp>
+                <TransportManagePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
