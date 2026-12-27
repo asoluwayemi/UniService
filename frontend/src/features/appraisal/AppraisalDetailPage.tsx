@@ -21,6 +21,8 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { httpClient } from '../../app/httpClient';
+import { AppraisalGoalsSection } from '../goals/AppraisalGoalsSection';
+import { AppraisalFeedbackSection } from '../feedback360/AppraisalFeedbackSection';
 import {
   RATING_KEYS,
   RATING_LABELS,
@@ -431,6 +433,10 @@ export function AppraisalDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Agreed goals and attached 360 feedback, read-only */}
+      <AppraisalGoalsSection formId={form.id} />
+      <AppraisalFeedbackSection formId={form.id} />
 
       {/* Section I: staff counter-comment */}
       {form.status !== 'STAFF_DRAFT' && form.status !== 'AWAITING_UNIT_HEAD' && (

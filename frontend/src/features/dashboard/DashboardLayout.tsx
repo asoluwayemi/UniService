@@ -50,6 +50,8 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import SchoolIcon from '@mui/icons-material/SchoolOutlined';
 import ApartmentIcon from '@mui/icons-material/ApartmentOutlined';
 import RateReviewIcon from '@mui/icons-material/RateReviewOutlined';
+import FlagIcon from '@mui/icons-material/FlagOutlined';
+import ReviewsIcon from '@mui/icons-material/ReviewsOutlined';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunchOutlined';
 import WorkIcon from '@mui/icons-material/WorkOutline';
@@ -212,6 +214,7 @@ export function DashboardLayout() {
       add('Talent', [
         hasPermission('RECRUITMENT_MANAGE') && i('Recruitment', '/recruitment', <WorkIcon fontSize="small" />),
         hasPermission('APPRAISAL_MANAGE') && i('Appraisal cycles', '/appraisal-cycles', <EventNoteIcon fontSize="small" />),
+        hasPermission('FEEDBACK360_MANAGE') && i('360 feedback', '/feedback-360/manage', <ReviewsIcon fontSize="small" />),
         hasPermission('PROMOTION_MANAGE') && i('Promotion review', '/promotions/review', <TrendingUpIcon fontSize="small" />),
         hasPermission('TRAINING_MANAGE') && i('Training & development', '/training', <SchoolIcon fontSize="small" />),
         hasPermission('TEACHING_MANAGE') && i('Teaching & timetable', '/teaching/manage', <MenuBookIcon fontSize="small" />),
@@ -282,6 +285,10 @@ export function DashboardLayout() {
     add('Performance', [
       i('My appraisal', '/my-appraisal', <AssignmentIcon fontSize="small" />, ['/appraisals/:id']),
       i('Awaiting my action', '/appraisals/pending', <AssignmentTurnedInIcon fontSize="small" />),
+      i('My goals', '/my-goals', <FlagIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Team goals', '/goals/team', <FlagIcon fontSize="small" />),
+      i('360 feedback', '/my-feedback', <ReviewsIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('360 feedback for my staff', '/feedback-360/approvals', <ReviewsIcon fontSize="small" />),
       i('Career progression', '/career', <TrendingUpIcon fontSize="small" />, ['/promotions/:id']),
       hasRole('DEAN') && i('Dean portal', '/dean', <SchoolIcon fontSize="small" />),
       !hasRole('DEAN') && hasRole('HOD') && i('HoD portal', '/hod', <ApartmentIcon fontSize="small" />),
