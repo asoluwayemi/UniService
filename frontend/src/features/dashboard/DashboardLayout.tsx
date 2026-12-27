@@ -96,6 +96,8 @@ import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCarOutlined';
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
 import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
