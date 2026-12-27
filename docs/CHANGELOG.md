@@ -362,6 +362,11 @@
   and the head of their unit 12, 6 and 3 months before (`app.retirement.notice-months`), each milestone once per
   retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
   retirement notice, and notices it already sent count as the 12-month milestone.
+- Added Research grants & publications (`research` package, migration V83, new permission RESEARCH_MANAGE for the new
+  RESEARCH_OFFICE role, HR_ADMIN and SYSTEM_ADMIN). Extends the academic package's publications with ordered authors
+  (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
+  research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,
+  reporting dates and PI reports in "Waiting for you"; CSV exports; verified output on the promotion review page.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

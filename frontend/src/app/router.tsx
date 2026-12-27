@@ -82,6 +82,8 @@ const MyTeachingPage = lazyPage(() => import('../features/teaching/MyTeachingPag
 const TeachingDepartmentPage = lazyPage(() => import('../features/teaching/TeachingDepartmentPage'), 'TeachingDepartmentPage');
 const TeachingRollUpPage = lazyPage(() => import('../features/teaching/TeachingRollUpPage'), 'TeachingRollUpPage');
 const TeachingManagePage = lazyPage(() => import('../features/teaching/TeachingManagePage'), 'TeachingManagePage');
+const MyResearchPage = lazyPage(() => import('../features/research/MyResearchPage'), 'MyResearchPage');
+const ResearchManagePage = lazyPage(() => import('../features/research/ResearchManagePage'), 'ResearchManagePage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const HelpdeskPage = lazyPage(() => import('../features/helpdesk/HelpdeskPage'), 'HelpdeskPage');
@@ -172,6 +174,7 @@ export function AppRouter() {
         <Route path="/my-teaching" element={<MyTeachingPage />} />
         <Route path="/teaching/department" element={<TeachingDepartmentPage />} />
         <Route path="/teaching/faculty" element={<TeachingRollUpPage />} />
+        <Route path="/my-research" element={<MyResearchPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/surveys" element={<SurveysPage />} />
@@ -465,6 +468,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TEACHING_MANAGE">
               <RequireHrStepUp>
                 <TeachingManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/research/manage"
+          element={
+            <ProtectedRoute requiredPermission="RESEARCH_MANAGE">
+              <RequireHrStepUp>
+                <ResearchManagePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

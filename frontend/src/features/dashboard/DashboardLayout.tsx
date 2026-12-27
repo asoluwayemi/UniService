@@ -84,6 +84,7 @@ import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import HomeWorkIcon from '@mui/icons-material/HomeWorkOutlined';
 import HistoryEduIcon from '@mui/icons-material/HistoryEduOutlined';
 import MenuBookIcon from '@mui/icons-material/MenuBookOutlined';
+import ScienceIcon from '@mui/icons-material/ScienceOutlined';
 import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
@@ -213,6 +214,7 @@ export function DashboardLayout() {
         hasPermission('PROMOTION_MANAGE') && i('Promotion review', '/promotions/review', <TrendingUpIcon fontSize="small" />),
         hasPermission('TRAINING_MANAGE') && i('Training & development', '/training', <SchoolIcon fontSize="small" />),
         hasPermission('TEACHING_MANAGE') && i('Teaching & timetable', '/teaching/manage', <MenuBookIcon fontSize="small" />),
+        hasPermission('RESEARCH_MANAGE') && i('Research office', '/research/manage', <ScienceIcon fontSize="small" />),
       ]);
       add('Employee relations', [
         hasPermission('ATTENDANCE_MANAGE') && i('Attendance report', '/attendance/report', <EventAvailableIcon fontSize="small" />),
@@ -283,6 +285,7 @@ export function DashboardLayout() {
       (hasRole('ACADEMIC_STAFF') || hasRole('HOD') || hasRole('DEAN')) && i('My teaching', '/my-teaching', <MenuBookIcon fontSize="small" />),
       hasRole('HOD') && i('Teaching load', '/teaching/department', <MenuBookIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('COLLEGE_ADMIN')) && i('Faculty teaching load', '/teaching/faculty', <MenuBookIcon fontSize="small" />),
+      i('My research', '/my-research', <ScienceIcon fontSize="small" />),
     ]);
     add('Finance', [
       hasPermission('PAYROLL_MANAGE') && i('Payroll', '/payroll', <PaymentsIcon fontSize="small" />),
