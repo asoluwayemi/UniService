@@ -89,6 +89,8 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -222,6 +224,8 @@ export function DashboardLayout() {
         hasPermission('EXIT_INTERVIEW_VIEW') && i('Exit interviews', '/exit-interviews', <PersonOffIcon fontSize="small" />, ['/exit-interviews/trends']),
         hasPermission('TRAVEL_MANAGE') && i('Travel', '/travel/manage', <FlightTakeoffIcon fontSize="small" />),
         hasPermission('HOUSING_MANAGE') && i('Housing', '/housing', <HomeWorkIcon fontSize="small" />),
+        hasPermission('COOPERATIVE_MANAGE') && i('Cooperative', '/cooperative', <AccountBalanceIcon fontSize="small" />),
+        hasPermission('WELFARE_MANAGE') && i('Staff welfare', '/welfare', <VolunteerActivismIcon fontSize="small" />),
         hasPermission('SABBATICAL_MANAGE') && i('Sabbaticals & study fellowships', '/sabbatical/manage', <HistoryEduIcon fontSize="small" />),
         hasPermission('HELPDESK_MANAGE') && i('Helpdesk', '/helpdesk', <SupportAgentIcon fontSize="small" />),
       ]);
@@ -255,6 +259,8 @@ export function DashboardLayout() {
       i('Loans & deductions', '/my-loans', <RequestQuoteIcon fontSize="small" />),
       i('My overtime', '/my-overtime', <MoreTimeIcon fontSize="small" />),
       i('Pension & benefits', '/my-benefits', <SavingsIcon fontSize="small" />),
+      i('My cooperative', '/my-cooperative', <AccountBalanceIcon fontSize="small" />),
+      i('Welfare', '/my-welfare', <VolunteerActivismIcon fontSize="small" />),
     ]);
     add('Requests', [
       i('Leave', '/leave', <BeachAccessIcon fontSize="small" />),

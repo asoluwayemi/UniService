@@ -362,6 +362,25 @@
   and the head of their unit 12, 6 and 3 months before (`app.retirement.notice-months`), each milestone once per
   retirement date; someone added late gets only the nearest milestone. This replaces the tenure job's single 12-month
   retirement notice, and notices it already sent count as the 12-month milestone.
+- Added Staff welfare & cooperative (`cooperative` and `welfare` packages, migration V81). Cooperative: one or more
+  societies (registration number, minimum monthly savings, entrance fee, loan multiple, longest loan, flat interest,
+  guarantors needed). Staff apply to join with a monthly amount of at least the minimum; once the cooperative officer
+  approves, each payroll run deducts "Cooperative savings – <society>" (and "Cooperative entrance fee – <society>" once)
+  through a new payslip contributor, never twice in a month, never for leavers, and not for staff on salary hold (payroll
+  leaves them out). Deductions are recorded on the member's statement when the run is finalized. Members ask to change
+  their monthly amount (effective the first open month after approval) or to withdraw savings (approved, then paid
+  outside payroll and recorded with a reference; savings securing a loan stay back). Cooperative loans, kept apart from
+  university staff loans but reusing `LoanService.installment`: up to the society's multiple of savings less what is
+  owed, guarantors must be other active members and confirm in "Waiting for you", then the officer approves and
+  "Cooperative loan #n" is deducted monthly until repaid. My cooperative shows balance, statement with running balance,
+  loans with repayment schedule, and requests; the officer page shows members (flagging hand-entered "cooperative"
+  standing deductions that would double-deduct), requests, loans, societies and monthly contributions matching what
+  payroll deducted, with CSV export. Welfare: staff (or HR for them) raise bereavement, wedding, childbirth, serious
+  illness or other requests with a note and optional document; HR sets the standard amount per type; the welfare
+  officer approves (a different amount needs a reason), declines with a reason, and records payment; staff are notified
+  at each step. New permissions `COOPERATIVE_MANAGE` and `WELFARE_MANAGE` (separate, because a cooperative is a
+  staff-run society with its own officers while welfare grants are university money handled by HR), both granted to
+  HR_ADMIN and SYSTEM_ADMIN; officer endpoints need the HR step-up.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
