@@ -371,6 +371,17 @@
   other exits); leave and training summary. Staff are read 500 at a time; each download is time-limited
   (`uniservice.reports-pack.time-limit-seconds`, default 120) and written to the audit log, refused or not. Page
   "Reports pack" under Reports & audit.
+- Added Performance goals & 360 feedback (`goals` and `feedback360` packages, migration V78). Goals: each year staff
+  draft 3-8 goals (title, description, measure of success, weight, due date; weights add up to 100) and submit them to
+  their supervisor (the head their appraisal goes to), who agrees them or sends them back with comments. Staff record
+  progress (with optional evidence), the supervisor comments, and both record a mid-year check-in. At year end the
+  supervisor rates each goal 1-5; the weighted score can be carried into that year's appraisal (new
+  `appraisal_forms.goal_score`), and the appraisal form shows the agreed goals read-only. 360 feedback: HR (new
+  `FEEDBACK360_MANAGE` for HR_ADMIN and SYSTEM_ADMIN) opens a round with dates, staff and 1-5 questions (defaults:
+  teamwork, communication, reliability, leadership, service). Each person nominates 3-8 raters, the supervisor approves
+  the list and may add raters, and raters answer from "Waiting for you". Answers are stored with no link to the rater;
+  subject and supervisor see averages and comments (shuffled, unnamed) only once 3 raters have answered, with the
+  self-rating alongside; HR sees who has answered, not who said what. Reports can be attached to an appraisal.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
