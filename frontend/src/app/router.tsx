@@ -68,6 +68,10 @@ const MyPropertyPage = lazyPage(() => import('../features/property/MyPropertyPag
 const PropertyPage = lazyPage(() => import('../features/property/PropertyPage'), 'PropertyPage');
 const MyHousingPage = lazyPage(() => import('../features/housing/MyHousingPage'), 'MyHousingPage');
 const HousingPage = lazyPage(() => import('../features/housing/HousingPage'), 'HousingPage');
+const MyCooperativePage = lazyPage(() => import('../features/cooperative/MyCooperativePage'), 'MyCooperativePage');
+const CooperativePage = lazyPage(() => import('../features/cooperative/CooperativePage'), 'CooperativePage');
+const MyWelfarePage = lazyPage(() => import('../features/welfare/MyWelfarePage'), 'MyWelfarePage');
+const WelfarePage = lazyPage(() => import('../features/welfare/WelfarePage'), 'WelfarePage');
 const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
 const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelApprovalsPage'), 'TravelApprovalsPage');
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
@@ -177,6 +181,8 @@ export function AppRouter() {
         <Route path="/committees/:id" element={<CommitteeDetailPage />} />
         <Route path="/my-property" element={<MyPropertyPage />} />
         <Route path="/my-housing" element={<MyHousingPage />} />
+        <Route path="/my-cooperative" element={<MyCooperativePage />} />
+        <Route path="/my-welfare" element={<MyWelfarePage />} />
         <Route path="/my-travel" element={<MyTravelPage />} />
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
         <Route path="/my-sabbatical" element={<MySabbaticalPage />} />
@@ -472,6 +478,26 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="HOUSING_MANAGE">
               <RequireHrStepUp>
                 <HousingPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cooperative"
+          element={
+            <ProtectedRoute requiredPermission="COOPERATIVE_MANAGE">
+              <RequireHrStepUp>
+                <CooperativePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/welfare"
+          element={
+            <ProtectedRoute requiredPermission="WELFARE_MANAGE">
+              <RequireHrStepUp>
+                <WelfarePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

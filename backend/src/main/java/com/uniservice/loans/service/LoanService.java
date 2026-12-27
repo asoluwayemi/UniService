@@ -379,7 +379,7 @@ public class LoanService {
     }
 
     /** Equal monthly installments rounded up to the kobo; the last one is smaller if needed. */
-    static BigDecimal installment(BigDecimal total, int months) {
+    public static BigDecimal installment(BigDecimal total, int months) {
         return total.divide(BigDecimal.valueOf(months), 2, RoundingMode.UP);
     }
 
