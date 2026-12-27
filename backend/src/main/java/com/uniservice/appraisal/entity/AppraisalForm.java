@@ -127,4 +127,8 @@ public class AppraisalForm extends BaseEntity {
 
     @Column(name = "department_head_signed_at")
     private Instant departmentHeadSignedAt;
+
+    /** The supervisor's weighted goal score (1-5), carried in from the goal plan. */
+    @Column(name = "goal_score", precision = 4, scale = 2)
+    private java.math.BigDecimal goalScore;
 }
