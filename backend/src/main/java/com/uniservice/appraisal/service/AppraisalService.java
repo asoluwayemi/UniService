@@ -241,11 +241,16 @@ public class AppraisalService {
      * up the ancestor chain to the next available non-appraisee head instead.
      */
     private User resolveUnitHead(AppraisalForm form) {
-        OrgUnit unit = form.getStaffProfile().getOrgUnit();
+        return resolveSupervisor(form.getStaffProfile());
+    }
+
+    /** The staff member's supervisor: the head who reviews their appraisal (goals and 360 feedback use it too). */
+    public User resolveSupervisor(StaffProfile staffProfile) {
+        OrgUnit unit = staffProfile.getOrgUnit();
         if (unit == null) {
             return null;
         }
-        User appraisee = form.getStaffProfile().getUser();
+        User appraisee = staffProfile.getUser();
         User immediateHead = unit.getHead();
         if (immediateHead != null && !immediateHead.getId().equals(appraisee.getId())) {
             return immediateHead;
