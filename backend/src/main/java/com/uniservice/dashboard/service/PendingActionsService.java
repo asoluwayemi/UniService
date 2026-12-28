@@ -82,6 +82,7 @@ public class PendingActionsService {
     private final com.uniservice.cooperative.service.CooperativeService cooperativeService;
     private final com.uniservice.welfare.service.WelfareService welfareService;
     private final com.uniservice.research.service.GrantService grantService;
+    private final com.uniservice.medical.service.HealthInsuranceService healthInsuranceService;
     private final com.uniservice.declarations.service.DeclarationService declarationService;
     private final com.uniservice.engagements.service.EngagementService engagementService;
     private final Clock clock;
@@ -234,6 +235,11 @@ public class PendingActionsService {
         }
         if (authorities.contains("MEDICAL_MANAGE") || authorities.contains("ROLE_HR_ADMIN")) {
             queue(list, "Medical", "Health-insurance dependant changes to approve", "/medical", medicalService.countDependantRequests());
+        }
+        if (authorities.contains("HEALTH_INSURANCE_MANAGE")) {
+            queue(list, "Health insurance", "Provider changes to approve", "/health-insurance", healthInsuranceService.countPendingProviderChanges());
+            queue(list, "Health insurance", "Enrolments waiting for card numbers", "/health-insurance", healthInsuranceService.countAwaitingCards());
+            queue(list, "Health insurance", "Members with a manual health deduction too", "/health-insurance", healthInsuranceService.countDeductionConflicts());
         }
         if (authorities.contains("AWARD_MANAGE")) {
             queue(list, "Long service", "Service milestones reached without an award", "/long-service", longService.countDueWithoutAward());

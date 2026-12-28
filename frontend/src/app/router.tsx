@@ -72,6 +72,7 @@ const MyCooperativePage = lazyPage(() => import('../features/cooperative/MyCoope
 const CooperativePage = lazyPage(() => import('../features/cooperative/CooperativePage'), 'CooperativePage');
 const MyUnionPage = lazyPage(() => import('../features/unions/MyUnionPage'), 'MyUnionPage');
 const UnionsPage = lazyPage(() => import('../features/unions/UnionsPage'), 'UnionsPage');
+const HealthInsurancePage = lazyPage(() => import('../features/healthinsurance/HealthInsurancePage'), 'HealthInsurancePage');
 const MyWelfarePage = lazyPage(() => import('../features/welfare/MyWelfarePage'), 'MyWelfarePage');
 const WelfarePage = lazyPage(() => import('../features/welfare/WelfarePage'), 'WelfarePage');
 const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
@@ -512,6 +513,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="COOPERATIVE_MANAGE">
               <RequireHrStepUp>
                 <CooperativePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/health-insurance"
+          element={
+            <ProtectedRoute requiredPermission="HEALTH_INSURANCE_MANAGE">
+              <RequireHrStepUp>
+                <HealthInsurancePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
