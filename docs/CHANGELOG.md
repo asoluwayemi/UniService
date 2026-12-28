@@ -478,7 +478,19 @@
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
   research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,
   reporting dates and PI reports in "Waiting for you"; CSV exports; verified output on the promotion review page.
-- Added Casual & contract staff (`engagements` package, migration V94, new permission ENGAGEMENT_MANAGE for HR_ADMIN
+- Added Union dues & check-off (`unions` package, migration V92, new permission UNION_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN; officer endpoints need the HR step-up). Unions (seeded ASUU for academic staff, SSANU, NASU and NAAT for
+  non-academic staff, each at 1% of basic from 2026-01 as a starting point to confirm) with the staff categories they
+  cover, where dues are paid, and dues rates as a percentage of basic or a fixed monthly amount; a new rate starts in a
+  month after the last finalized payroll, so earlier months keep their rate and the history stays. Staff join one union
+  at a time (checked against their category), from My union or added by HR with a join date, and leave with an exit
+  date. Each payroll run deducts "Union dues – CODE" through a new payslip contributor for every month the staff member
+  is a member on its last day, never twice in a month and never for leavers; it is recorded when the run is finalized.
+  If a hand-entered standing deduction or an active pay component already mentions the union (or "union"), no automatic
+  line is added and the member is flagged on the Union dues page. My union shows membership, estimated monthly dues and
+  the dues history; the Union dues page has members, the monthly remittance per union (members, amounts, total; a draft
+  run shows what it would deduct) with CSV export, and the unions with their rate history.
+- Added Casual & contract staff (`engagements` package, migration V96, new permission ENGAGEMENT_MANAGE for HR_ADMIN
   and SYSTEM_ADMIN). Temporary workers stay ordinary staff records; each engagement (casual daily-paid, fixed-term,
   visiting/adjunct or consultant) records the unit, dates, pay basis (daily, monthly or per session), amount, funding
   source and cost centre, and copies the employment type and contract dates onto the staff record. Days or sessions are
