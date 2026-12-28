@@ -100,6 +100,7 @@ import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
 import BalanceIcon from '@mui/icons-material/BalanceOutlined';
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
+import WorkHistoryIcon from '@mui/icons-material/WorkHistoryOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -212,6 +213,7 @@ export function DashboardLayout() {
         hasPermission('VERIFICATION_MANAGE') && i('Staff verification', '/verification/manage', <VerifiedUserIcon fontSize="small" />),
         hasPermission('DECLARATION_REVIEW') && i('Asset declarations', '/declarations/manage', <BalanceIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
+        hasPermission('ENGAGEMENT_MANAGE') && i('Casual & contract staff', '/engagements/manage', <WorkHistoryIcon fontSize="small" />),
         hasPermission('RETIREMENT_MANAGE') && i('Retirements ahead', '/retirements', <ElderlyIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
         hasPermission('CALENDAR_MANAGE') && i('Public holidays', '/holidays/manage', <EventIcon fontSize="small" />),
@@ -294,6 +296,7 @@ export function DashboardLayout() {
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
       i('Transport', '/my-transport', <DirectionsCarIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Transport to approve', '/transport/approvals', <DirectionsCarIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Temporary staff in my unit', '/my-unit-engagements', <WorkHistoryIcon fontSize="small" />),
       i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
     ]);

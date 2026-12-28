@@ -83,6 +83,7 @@ public class PendingActionsService {
     private final com.uniservice.welfare.service.WelfareService welfareService;
     private final com.uniservice.research.service.GrantService grantService;
     private final com.uniservice.declarations.service.DeclarationService declarationService;
+    private final com.uniservice.engagements.service.EngagementService engagementService;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -126,6 +127,7 @@ public class PendingActionsService {
         collect("welfare", out, list -> list.addAll(welfareService.pendingActions(user, authorities)));
         collect("research", out, list -> list.addAll(grantService.pendingActions(user, authorities)));
         collect("declarations", out, list -> list.addAll(declarationService.pendingActions(user, authorities)));
+        collect("engagements", out, list -> list.addAll(engagementService.pendingActions(user, authorities)));
         collect("exit interview", out, list -> exitInterviewService.awaitingResponse(user).forEach(i -> list.add(PendingAction.item(
                 "Exit", "Answer your exit questionnaire", "Optional and confidential. Please answer before your last day.",
                 "/my-exit-interview", i.lastWorkingDay(), today))));
