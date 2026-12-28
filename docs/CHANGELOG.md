@@ -473,7 +473,24 @@
   (trips per unit and month, distance and fuel cost per vehicle, maintenance spend, idle vehicles) with CSV export.
   "Waiting for you" shows heads their queue, drivers upcoming trips and unfinished trip logs, and the officer the
   requests to assign and the fleet reminders.
-- Onboarding checklists (`onboarding` package, migration V89, new permission ONBOARDING_MANAGE for HR_ADMIN and
+- Added Research grants & publications (`research` package, migration V86, new permission RESEARCH_MANAGE for the new
+  RESEARCH_OFFICE role, HR_ADMIN and SYSTEM_ADMIN). Extends the academic package's publications with ordered authors
+  (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
+  research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,
+  reporting dates and PI reports in "Waiting for you"; CSV exports; verified output on the promotion review page.
+- Added Union dues & check-off (`unions` package, migration V92, new permission UNION_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN; officer endpoints need the HR step-up). Unions (seeded ASUU for academic staff, SSANU, NASU and NAAT for
+  non-academic staff, each at 1% of basic from 2026-01 as a starting point to confirm) with the staff categories they
+  cover, where dues are paid, and dues rates as a percentage of basic or a fixed monthly amount; a new rate starts in a
+  month after the last finalized payroll, so earlier months keep their rate and the history stays. Staff join one union
+  at a time (checked against their category), from My union or added by HR with a join date, and leave with an exit
+  date. Each payroll run deducts "Union dues – CODE" through a new payslip contributor for every month the staff member
+  is a member on its last day, never twice in a month and never for leavers; it is recorded when the run is finalized.
+  If a hand-entered standing deduction or an active pay component already mentions the union (or "union"), no automatic
+  line is added and the member is flagged on the Union dues page. My union shows membership, estimated monthly dues and
+  the dues history; the Union dues page has members, the monthly remittance per union (members, amounts, total; a draft
+  run shows what it would deduct) with CSV export, and the unions with their rate history.
+- Onboarding checklists (`onboarding` package, migration V93, new permission ONBOARDING_MANAGE for HR_ADMIN and
   SYSTEM_ADMIN). HR keeps onboarding templates, matched by staff category and employment type, made of tasks each done
   by HR, a named unit (ICT, Bursary, Works...: its head and the staff posted there), the new hire's department head
   (going up the unit tree when the unit has no head) or the new hire, due a number of days from the resumption date,

@@ -22,6 +22,7 @@ import {
 import { httpClient } from '../../app/httpClient';
 import { useAuth } from '../../app/AuthContext';
 import { STATUS_LABELS, type PromotionApplication, type PromotionApplicationStatus } from './types';
+import { ResearchOutputCard } from '../research/ResearchOutputCard';
 
 type ActionKind =
   | 'request-documents'
@@ -206,6 +207,8 @@ export function PromotionApplicationDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {canManage && <ResearchOutputCard applicationId={app.id} />}
 
       {canManage && availableActions.length > 0 && (
         <Card>
