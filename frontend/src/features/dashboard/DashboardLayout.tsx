@@ -98,6 +98,7 @@ import DirectionsCarIcon from '@mui/icons-material/DirectionsCarOutlined';
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
 import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
+import BalanceIcon from '@mui/icons-material/BalanceOutlined';
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
 import WorkHistoryIcon from '@mui/icons-material/WorkHistoryOutlined';
 
@@ -210,6 +211,7 @@ export function DashboardLayout() {
         hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
         hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('VERIFICATION_MANAGE') && i('Staff verification', '/verification/manage', <VerifiedUserIcon fontSize="small" />),
+        hasPermission('DECLARATION_REVIEW') && i('Asset declarations', '/declarations/manage', <BalanceIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
         hasPermission('ENGAGEMENT_MANAGE') && i('Casual & contract staff', '/engagements/manage', <WorkHistoryIcon fontSize="small" />),
         hasPermission('RETIREMENT_MANAGE') && i('Retirements ahead', '/retirements', <ElderlyIcon fontSize="small" />),
@@ -262,6 +264,7 @@ export function DashboardLayout() {
       i('My letters', '/my-letters', <MailIcon fontSize="small" />),
       i('My ID card', '/my-id-card', <ContactsIcon fontSize="small" />),
       i('My health', '/my-health', <MedicalServicesIcon fontSize="small" />),
+      i('Asset declarations', '/my-declarations', <BalanceIcon fontSize="small" />),
       i('My service', '/my-service', <EmojiEventsIcon fontSize="small" />),
       i('My committees', '/my-committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
       i('My property', '/my-property', <InventoryIcon fontSize="small" />),
