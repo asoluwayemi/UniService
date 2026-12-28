@@ -487,6 +487,18 @@
   open declaration in "Waiting for you", and a compliance view (submitted / late / not submitted, mark reviewed or flag
   for follow-up, CSV export of statuses only). Only the staff member and DECLARATION_REVIEW holders, after the step-up,
   can read a declaration; every view and export is written to the audit log.
+- Added Union dues & check-off (`unions` package, migration V92, new permission UNION_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN; officer endpoints need the HR step-up). Unions (seeded ASUU for academic staff, SSANU, NASU and NAAT for
+  non-academic staff, each at 1% of basic from 2026-01 as a starting point to confirm) with the staff categories they
+  cover, where dues are paid, and dues rates as a percentage of basic or a fixed monthly amount; a new rate starts in a
+  month after the last finalized payroll, so earlier months keep their rate and the history stays. Staff join one union
+  at a time (checked against their category), from My union or added by HR with a join date, and leave with an exit
+  date. Each payroll run deducts "Union dues – CODE" through a new payslip contributor for every month the staff member
+  is a member on its last day, never twice in a month and never for leavers; it is recorded when the run is finalized.
+  If a hand-entered standing deduction or an active pay component already mentions the union (or "union"), no automatic
+  line is added and the member is flagged on the Union dues page. My union shows membership, estimated monthly dues and
+  the dues history; the Union dues page has members, the monthly remittance per union (members, amounts, total; a draft
+  run shows what it would deduct) with CSV export, and the unions with their rate history.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
