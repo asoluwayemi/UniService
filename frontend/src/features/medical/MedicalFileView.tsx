@@ -17,6 +17,10 @@ interface Props {
   sickNoteRowAction?: (id: number, recordedAsLeave: boolean) => ReactNode;
   /** Shown beside each dependant, e.g. "Ask to remove" on My health. */
   dependantAction?: (id: number, name: string) => ReactNode;
+  /** Shown instead of "Not enrolled", e.g. the schemes a member can join. */
+  notEnrolledContent?: ReactNode;
+  /** Shown under the enrolment, e.g. provider-change requests. */
+  insuranceExtra?: ReactNode;
 }
 
 function Section({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
@@ -38,7 +42,7 @@ function Section({ title, actions, children }: { title: string; actions?: ReactN
  * notes and sick-note reasons when the file says it carries them.
  */
 export function MedicalFileView({
-  file, fitnessActions, sickNoteActions, insuranceActions, sickNoteRowAction, dependantAction,
+  file, fitnessActions, sickNoteActions, insuranceActions, sickNoteRowAction, dependantAction, notEnrolledContent, insuranceExtra,
 }: Props) {
   const clinical = file.clinicalAccess;
   const ins = file.insurance;
@@ -127,12 +131,13 @@ export function MedicalFileView({
 
       <Section title="Health insurance" actions={insuranceActions}>
         {!ins ? (
-          <EmptyState bare title="Not enrolled on a health insurance scheme" />
+          notEnrolledContent ?? <EmptyState bare title="Not enrolled on a health insurance scheme" />
         ) : (
           <Stack spacing={2}>
             <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' } }}>
-              <Field label="Scheme" value={ins.hmoName ? `${SCHEME[ins.scheme]} · ${ins.hmoName}` : SCHEME[ins.scheme]} />
-              <Field label="Membership number" value={ins.membershipNumber} />
+              <Field label="Scheme" value={[ins.healthSchemeName ?? SCHEME[ins.scheme], ins.hmoName].filter(Boolean).join(' · ')} />
+              <Field label="Card number" value={ins.membershipNumber ?? 'Not issued yet'} />
+              <Field label="Primary provider" value={ins.providerName ?? '—'} />
               <Field label="Plan" value={ins.plan ?? '—'} />
               <Field label="Start date" value={formatDate(ins.startDate)} />
               <Field label="End date" value={ins.endDate ? formatDate(ins.endDate) : 'Open'} />
@@ -147,6 +152,7 @@ export function MedicalFileView({
                     <TableCell>Name</TableCell>
                     <TableCell>Relationship</TableCell>
                     <TableCell>Date of birth</TableCell>
+                    <TableCell>Card number</TableCell>
                     {dependantAction && <TableCell />}
                   </TableRow>
                 </TableHead>
@@ -156,12 +162,14 @@ export function MedicalFileView({
                       <TableCell>{d.fullName}</TableCell>
                       <TableCell>{RELATIONSHIP[d.relationship]}</TableCell>
                       <TableCell>{formatDate(d.dateOfBirth) || '—'}</TableCell>
+                      <TableCell>{d.cardNumber ?? 'Not issued yet'}</TableCell>
                       {dependantAction && <TableCell align="right">{dependantAction(d.id, d.fullName)}</TableCell>}
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             )}
+            {insuranceExtra}
           </Stack>
         )}
       </Section>
