@@ -35,7 +35,9 @@ const PromotionApplicationDetailPage = lazyPage(() => import('../features/promot
 const DeveloperPage = lazyPage(() => import('../features/devops/DeveloperPage'), 'DeveloperPage');
 const RecruitmentPage = lazyPage(() => import('../features/recruitment/RecruitmentPage'), 'RecruitmentPage');
 const CareersPage = lazyPage(() => import('../features/recruitment/CareersPage'), 'CareersPage');
-const MyOnboardingPage = lazyPage(() => import('../features/recruitment/MyOnboardingPage'), 'MyOnboardingPage');
+const MyOnboardingPage = lazyPage(() => import('../features/onboarding/MyOnboardingPage'), 'MyOnboardingPage');
+const OnboardingTasksPage = lazyPage(() => import('../features/onboarding/OnboardingTasksPage'), 'OnboardingTasksPage');
+const OnboardingPage = lazyPage(() => import('../features/onboarding/OnboardingPage'), 'OnboardingPage');
 const PayrollPage = lazyPage(() => import('../features/payroll/PayrollPage'), 'PayrollPage');
 const MyPayslipsPage = lazyPage(() => import('../features/payroll/MyPayslipsPage'), 'MyPayslipsPage');
 const MyLoansPage = lazyPage(() => import('../features/loans/MyLoansPage'), 'MyLoansPage');
@@ -169,6 +171,7 @@ export function AppRouter() {
           }
         />
         <Route path="/my-onboarding" element={<MyOnboardingPage />} />
+        <Route path="/onboarding-tasks" element={<OnboardingTasksPage />} />
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
         <Route path="/my-loans" element={<MyLoansPage />} />
         <Route path="/my-overtime" element={<MyOvertimePage />} />
@@ -616,6 +619,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="RECRUITMENT_MANAGE">
               <RequireHrStepUp>
                 <RecruitmentPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute requiredPermission="ONBOARDING_MANAGE">
+              <RequireHrStepUp>
+                <OnboardingPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

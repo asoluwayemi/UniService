@@ -221,6 +221,7 @@ export function DashboardLayout() {
       ]);
       add('Talent', [
         hasPermission('RECRUITMENT_MANAGE') && i('Recruitment', '/recruitment', <WorkIcon fontSize="small" />),
+        hasPermission('ONBOARDING_MANAGE') && i('Onboarding', '/onboarding', <ChecklistIcon fontSize="small" />),
         hasPermission('APPRAISAL_MANAGE') && i('Appraisal cycles', '/appraisal-cycles', <EventNoteIcon fontSize="small" />),
         hasPermission('FEEDBACK360_MANAGE') && i('360 feedback', '/feedback-360/manage', <ReviewsIcon fontSize="small" />),
         hasPermission('PROMOTION_MANAGE') && i('Promotion review', '/promotions/review', <TrendingUpIcon fontSize="small" />),
@@ -263,6 +264,7 @@ export function DashboardLayout() {
       i('My housing', '/my-housing', <HomeWorkIcon fontSize="small" />),
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
+      i('Onboarding tasks', '/onboarding-tasks', <PlaylistAddCheckIcon fontSize="small" />),
     ]);
     add('Pay & benefits', [
       i('My payslips', '/my-payslips', <ReceiptLongIcon fontSize="small" />),

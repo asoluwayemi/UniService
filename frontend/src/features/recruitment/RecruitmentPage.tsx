@@ -4,11 +4,12 @@ import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack,
   Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Typography,
 } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import { httpClient } from '../../app/httpClient';
 import type { OrgUnit } from '../organization/types';
 import type { PostRow } from '../establishment/types';
 import {
-  errorMessage, type ApplicationStatus, type HireResult, type JobApplication, type OnboardingTask, type Vacancy,
+  errorMessage, type ApplicationStatus, type HireResult, type JobApplication, type Vacancy,
 } from './types';
 
 const STATUS_COLORS: Record<string, 'default' | 'primary' | 'success' | 'warning' | 'error' | 'info'> = {
@@ -33,7 +34,6 @@ export function RecruitmentPage() {
   const [orgUnits, setOrgUnits] = useState<OrgUnit[]>([]);
   const [selected, setSelected] = useState<Vacancy | null>(null);
   const [applications, setApplications] = useState<JobApplication[]>([]);
-  const [tasks, setTasks] = useState<OnboardingTask[]>([]);
 
   const [vacancyDialog, setVacancyDialog] = useState<{ id: number | null } | null>(null);
   const [vacancyForm, setVacancyForm] = useState(EMPTY_VACANCY);
@@ -47,11 +47,6 @@ export function RecruitmentPage() {
       .catch((e) => setError(errorMessage(e, 'Could not load vacancies.')));
   }, []);
 
-  const loadTasks = useCallback(() => {
-    httpClient.get<OnboardingTask[]>('/api/recruitment/onboarding/open').then((r) => setTasks(r.data))
-      .catch((e) => setError(errorMessage(e, 'Could not load onboarding tasks.')));
-  }, []);
-
   const loadApplications = useCallback((vacancyId: number) => {
     httpClient.get<JobApplication[]>(`/api/recruitment/vacancies/${vacancyId}/applications`).then((r) => setApplications(r.data))
       .catch((e) => setError(errorMessage(e, 'Could not load applications.')));
@@ -59,9 +54,8 @@ export function RecruitmentPage() {
 
   useEffect(() => {
     loadVacancies();
-    loadTasks();
     httpClient.get<OrgUnit[]>('/api/org/units').then((r) => setOrgUnits(r.data)).catch(() => {});
-  }, [loadVacancies, loadTasks]);
+  }, [loadVacancies]);
 
   async function run(request: () => Promise<unknown>, success?: string) {
     setError(null);
@@ -140,7 +134,6 @@ export function RecruitmentPage() {
           staffNumber: actionForm.staffNumber, dateOfHire: actionForm.dateOfHire, designation: actionForm.designation || null,
         });
         setInfo(`Hired. Login: ${res.data.username} / temporary password: ${res.data.temporaryPassword} (shown once, share securely).`);
-        loadTasks();
       });
     }
     if (ok) setActionDialog(null);
@@ -178,7 +171,7 @@ export function RecruitmentPage() {
 
       <Tabs value={tab} onChange={(_, v: number) => setTab(v)} sx={{ mb: 2 }}>
         <Tab label="Vacancies" />
-        <Tab label={`Onboarding (${tasks.length} open)`} />
+        <Tab label="Onboarding" />
       </Tabs>
 
       {tab === 0 && (
@@ -269,29 +262,10 @@ export function RecruitmentPage() {
       )}
 
       {tab === 1 && (
-        <TableContainer component={Paper}>
-          <Table size="small">
-            <TableHead>
-              <TableRow><TableCell>Staff</TableCell><TableCell>Task</TableCell><TableCell>Due</TableCell><TableCell /></TableRow>
-            </TableHead>
-            <TableBody>
-              {tasks.map((t) => (
-                <TableRow key={t.id}>
-                  <TableCell>{t.staffName} ({t.staffNumber})</TableCell>
-                  <TableCell>{t.title}</TableCell>
-                  <TableCell>{t.dueDate ?? '—'}</TableCell>
-                  <TableCell align="right">
-                    <Button size="small" onClick={async () => {
-                      try { await httpClient.post(`/api/recruitment/onboarding/tasks/${t.id}/complete`); loadTasks(); }
-                      catch (e) { setError(errorMessage(e, 'Could not complete task.')); }
-                    }}>Mark done</Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {tasks.length === 0 && <TableRow><TableCell colSpan={4}>No open onboarding tasks.</TableCell></TableRow>}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <Alert severity="info" action={<Button component={RouterLink} to="/onboarding" color="inherit">Open onboarding</Button>}>
+          Each new hire gets an onboarding checklist from the matching template. Follow progress, HR tasks and templates
+          on the Onboarding page.
+        </Alert>
       )}
 
       <Dialog open={!!vacancyDialog} onClose={() => setVacancyDialog(null)} fullWidth maxWidth="sm">
