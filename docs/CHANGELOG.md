@@ -478,6 +478,15 @@
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
   research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,
   reporting dates and PI reports in "Waiting for you"; CSV exports; verified output on the promotion review page.
+- Added Asset & interest declarations (`declarations` package, migration V94, new permission DECLARATION_REVIEW for the
+  new COMPLIANCE_OFFICER role and SYSTEM_ADMIN). Compliance opens a declaration period with a deadline and gift threshold
+  for all serving staff or chosen categories. Staff declare land and property, vehicles, shares, bank accounts (type and
+  bank only; anything that looks like an account number is refused), liabilities, outside employment and directorships,
+  gifts and conflicts of interest, save drafts, confirm and submit. A submitted declaration is read-only; amending makes a
+  new version. Opening notice and reminders 14 and 3 days before the deadline (`app.declarations.reminder-days`), the
+  open declaration in "Waiting for you", and a compliance view (submitted / late / not submitted, mark reviewed or flag
+  for follow-up, CSV export of statuses only). Only the staff member and DECLARATION_REVIEW holders, after the step-up,
+  can read a declaration; every view and export is written to the audit log.
 - Added Union dues & check-off (`unions` package, migration V92, new permission UNION_MANAGE for HR_ADMIN and
   SYSTEM_ADMIN; officer endpoints need the HR step-up). Unions (seeded ASUU for academic staff, SSANU, NASU and NAAT for
   non-academic staff, each at 1% of basic from 2026-01 as a starting point to confirm) with the staff categories they

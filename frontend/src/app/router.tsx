@@ -80,6 +80,8 @@ const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelAppr
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
 const VerificationPage = lazyPage(() => import('../features/verification/VerificationPage'), 'VerificationPage');
 const ManageVerificationPage = lazyPage(() => import('../features/verification/ManageVerificationPage'), 'ManageVerificationPage');
+const MyDeclarationsPage = lazyPage(() => import('../features/declarations/MyDeclarationsPage'), 'MyDeclarationsPage');
+const ManageDeclarationsPage = lazyPage(() => import('../features/declarations/ManageDeclarationsPage'), 'ManageDeclarationsPage');
 const MySabbaticalPage = lazyPage(() => import('../features/sabbatical/MySabbaticalPage'), 'MySabbaticalPage');
 const SabbaticalApprovalsPage = lazyPage(() => import('../features/sabbatical/SabbaticalApprovalsPage'), 'SabbaticalApprovalsPage');
 const SabbaticalManagePage = lazyPage(() => import('../features/sabbatical/SabbaticalManagePage'), 'SabbaticalManagePage');
@@ -183,6 +185,7 @@ export function AppRouter() {
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
         <Route path="/my-health" element={<MyHealthPage />} />
+        <Route path="/my-declarations" element={<MyDeclarationsPage />} />
         <Route path="/my-service" element={<MyServicePage />} />
         <Route path="/holidays" element={<HolidaysPage />} />
         <Route path="/my-committees" element={<MyCommitteesPage />} />
@@ -480,6 +483,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="VERIFICATION_MANAGE">
               <RequireHrStepUp>
                 <ManageVerificationPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/declarations/manage"
+          element={
+            <ProtectedRoute requiredPermission="DECLARATION_REVIEW">
+              <RequireHrStepUp>
+                <ManageDeclarationsPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
