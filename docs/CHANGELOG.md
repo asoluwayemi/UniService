@@ -490,6 +490,17 @@
   line is added and the member is flagged on the Union dues page. My union shows membership, estimated monthly dues and
   the dues history; the Union dues page has members, the monthly remittance per union (members, amounts, total; a draft
   run shows what it would deduct) with CSV export, and the unions with their rate history.
+- Added Casual & contract staff (`engagements` package, migration V96, new permission ENGAGEMENT_MANAGE for HR_ADMIN
+  and SYSTEM_ADMIN). Temporary workers stay ordinary staff records; each engagement (casual daily-paid, fixed-term,
+  visiting/adjunct or consultant) records the unit, dates, pay basis (daily, monthly or per session), amount, funding
+  source and cost centre, and copies the employment type and contract dates onto the staff record. Days or sessions are
+  entered per month (casual days fall back to attendance) and give a monthly pay schedule with CSV export; monthly
+  contracts are pro rata in part months. Payroll pays only from salary scales, so engagements are not fed into payroll
+  runs: the schedule is what is paid, and anyone also on a payroll grade is flagged. Reminders 60/30/7 days before the end
+  go to the unit head and HR (notification and "Waiting for you"); heads advise, HR renews (a new engagement linked to the
+  old) or lets it expire. An engagement that ends without renewal disables the person's login as separation does, and a
+  later engagement restores it. Reports: running engagements by unit and type, those ending in 90 days, monthly cost by
+  unit and funding source. Settings under `app.engagements.*`.
 - Onboarding checklists (`onboarding` package, migration V93, new permission ONBOARDING_MANAGE for HR_ADMIN and
   SYSTEM_ADMIN). HR keeps onboarding templates, matched by staff category and employment type, made of tasks each done
   by HR, a named unit (ICT, Bursary, Works...: its head and the staff posted there), the new hire's department head

@@ -103,6 +103,8 @@ const FeedbackApprovalsPage = lazyPage(() => import('../features/feedback360/Fee
 const FeedbackManagePage = lazyPage(() => import('../features/feedback360/FeedbackManagePage'), 'FeedbackManagePage');
 const MyResearchPage = lazyPage(() => import('../features/research/MyResearchPage'), 'MyResearchPage');
 const ResearchManagePage = lazyPage(() => import('../features/research/ResearchManagePage'), 'ResearchManagePage');
+const EngagementsManagePage = lazyPage(() => import('../features/engagements/EngagementsManagePage'), 'EngagementsManagePage');
+const UnitEngagementsPage = lazyPage(() => import('../features/engagements/UnitEngagementsPage'), 'UnitEngagementsPage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const MyNotificationsPage = lazyPage(() => import('../features/mobile/MyNotificationsPage'), 'MyNotificationsPage');
@@ -208,6 +210,7 @@ export function AppRouter() {
         <Route path="/my-feedback" element={<MyFeedbackPage />} />
         <Route path="/feedback-360/approvals" element={<FeedbackApprovalsPage />} />
         <Route path="/my-research" element={<MyResearchPage />} />
+        <Route path="/my-unit-engagements" element={<UnitEngagementsPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/notifications" element={<MyNotificationsPage />} />
         <Route path="/my-visitors" element={<MyVisitorsPage />} />
@@ -589,6 +592,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="RESEARCH_MANAGE">
               <RequireHrStepUp>
                 <ResearchManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/engagements/manage"
+          element={
+            <ProtectedRoute requiredPermission="ENGAGEMENT_MANAGE">
+              <RequireHrStepUp>
+                <EngagementsManagePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
