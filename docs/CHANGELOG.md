@@ -499,6 +499,23 @@
   line is added and the member is flagged on the Union dues page. My union shows membership, estimated monthly dues and
   the dues history; the Union dues page has members, the monthly remittance per union (members, amounts, total; a draft
   run shows what it would deduct) with CSV export, and the unions with their rate history.
+- Added Health insurance (NHIS/HMO) enrolment, built on the medical module's insurance enrolment (migration V95, new
+  permission HEALTH_INSURANCE_MANAGE for HR_ADMIN and SYSTEM_ADMIN; HR endpoints need the HR step-up). HR keeps schemes
+  (type, HMO, plan, monthly premium as a fixed amount or a % of basic, the staff share of it, how many spouses, children
+  (with an optional age limit) and other dependants are covered, how many months before a change of provider, effective
+  dates) and accredited providers (hospitals, clinics and others, linked to the schemes that accredit them). On My health,
+  staff who are not enrolled see the open schemes with what they would pay, and enrol themselves with a primary provider
+  and their dependants within the scheme's limit; the limit also applies to later dependant requests, counting those
+  still waiting. Staff ask HR to change provider once the scheme's waiting period has passed; HR approves or declines
+  (with a reason) and the change appears in 'Waiting for you'. HR records the card number of the member and of each
+  dependant once issued, can enrol staff (including moving hand-recorded enrolments onto a scheme, keeping their cards)
+  and end cover. Payroll deducts "Health insurance – scheme" (the staff share) through a new payslip contributor for
+  every month of cover and records the university's share as an employer benefit cost. If the member also has a
+  hand-made health deduction (a running standing deduction or active pay component named NHIS, NHIA, HMO or health, or a
+  health benefit plan with a staff cost), the scheme line is left out so nobody pays twice, and the member is flagged on
+  the overview, the enrolments list and in 'Waiting for you'. Reports: enrolled against not enrolled (with an Enrol
+  button), members and dependants per scheme and per provider, and the monthly premium schedule per scheme (members,
+  lives, premium, staff and university share) with CSV export.
 - Added Casual & contract staff (`engagements` package, migration V96, new permission ENGAGEMENT_MANAGE for HR_ADMIN
   and SYSTEM_ADMIN). Temporary workers stay ordinary staff records; each engagement (casual daily-paid, fixed-term,
   visiting/adjunct or consultant) records the unit, dates, pay basis (daily, monthly or per session), amount, funding

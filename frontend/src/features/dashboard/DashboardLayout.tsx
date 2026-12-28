@@ -324,6 +324,7 @@ export function DashboardLayout() {
       hasPermission('PAYROLL_MANAGE') && i('Overtime', '/overtime', <MoreTimeIcon fontSize="small" />),
       hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
       hasPermission('UNION_MANAGE') && i('Union dues', '/unions', <GroupsIcon fontSize="small" />),
+      hasPermission('HEALTH_INSURANCE_MANAGE') && i('Health insurance', '/health-insurance', <MedicalServicesIcon fontSize="small" />),
     ]);
     add('Reports & audit', [
       hasPermission('REPORT_READ') && i('HR reports', '/reports', <BarChartIcon fontSize="small" />),
