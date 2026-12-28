@@ -490,7 +490,7 @@
   line is added and the member is flagged on the Union dues page. My union shows membership, estimated monthly dues and
   the dues history; the Union dues page has members, the monthly remittance per union (members, amounts, total; a draft
   run shows what it would deduct) with CSV export, and the unions with their rate history.
-- Added Health insurance (NHIS/HMO) enrolment, built on the medical module's insurance enrolment (migration V93, new
+- Added Health insurance (NHIS/HMO) enrolment, built on the medical module's insurance enrolment (migration V95, new
   permission HEALTH_INSURANCE_MANAGE for HR_ADMIN and SYSTEM_ADMIN; HR endpoints need the HR step-up). HR keeps schemes
   (type, HMO, plan, monthly premium as a fixed amount or a % of basic, the staff share of it, how many spouses, children
   (with an optional age limit) and other dependants are covered, how many months before a change of provider, effective
