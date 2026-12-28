@@ -527,6 +527,17 @@
   old) or lets it expire. An engagement that ends without renewal disables the person's login as separation does, and a
   later engagement restores it. Reports: running engagements by unit and type, those ending in 90 days, monthly cost by
   unit and funding source. Settings under `app.engagements.*`.
+- Onboarding checklists (`onboarding` package, migration V93, new permission ONBOARDING_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN). HR keeps onboarding templates, matched by staff category and employment type, made of tasks each done
+  by HR, a named unit (ICT, Bursary, Works...: its head and the staff posted there), the new hire's department head
+  (going up the unit tree when the unit has no head) or the new hire, due a number of days from the resumption date,
+  plus a welcome message and a welcome pack of uploaded documents and links. Hiring a candidate now makes the checklist
+  from the best matching template (replacing the fixed list in recruitment); HR can also start one by hand for an
+  existing profile, add tasks to it or cancel it. Owners tick tasks off with a note on the new Onboarding tasks page;
+  overdue tasks are flagged. The new hire sees their checklist, progress and welcome pack on My onboarding, and HR sees
+  progress across all new hires on the Onboarding page. "Waiting for you" lists the new hire's and each owner's open
+  tasks, and for HR the open HR tasks and all overdue ones. Existing onboarding tasks are kept, grouped into one
+  checklist per staff member, and the old list becomes the editable "Standard onboarding" template.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
