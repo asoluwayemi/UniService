@@ -97,6 +97,9 @@ const MyTransportPage = lazyPage(() => import('../features/transport/MyTransport
 const TransportApprovalsPage = lazyPage(() => import('../features/transport/TransportApprovalsPage'), 'TransportApprovalsPage');
 const MyTripsPage = lazyPage(() => import('../features/transport/MyTripsPage'), 'MyTripsPage');
 const TransportManagePage = lazyPage(() => import('../features/transport/TransportManagePage'), 'TransportManagePage');
+const MyShiftsPage = lazyPage(() => import('../features/rosters/MyShiftsPage'), 'MyShiftsPage');
+const SwapApprovalsPage = lazyPage(() => import('../features/rosters/SwapApprovalsPage'), 'SwapApprovalsPage');
+const RosterManagePage = lazyPage(() => import('../features/rosters/RosterManagePage'), 'RosterManagePage');
 const MyVisitorsPage = lazyPage(() => import('../features/visitors/MyVisitorsPage'), 'MyVisitorsPage');
 const VisitorDeskPage = lazyPage(() => import('../features/visitors/VisitorDeskPage'), 'VisitorDeskPage');
 const SpeakUpPage = lazyPage(() => import('../features/speakup/SpeakUpPage'), 'SpeakUpPage');
@@ -212,6 +215,8 @@ export function AppRouter() {
         <Route path="/my-transport" element={<MyTransportPage />} />
         <Route path="/transport/approvals" element={<TransportApprovalsPage />} />
         <Route path="/my-trips" element={<MyTripsPage />} />
+        <Route path="/my-shifts" element={<MyShiftsPage />} />
+        <Route path="/rosters/swaps" element={<SwapApprovalsPage />} />
         <Route path="/my-goals" element={<MyGoalsPage />} />
         <Route path="/goals/team" element={<TeamGoalsPage />} />
         <Route path="/my-feedback" element={<MyFeedbackPage />} />
@@ -612,6 +617,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TRANSPORT_MANAGE">
               <RequireHrStepUp>
                 <TransportManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/rosters/manage"
+          element={
+            <ProtectedRoute requiredPermission="ROSTER_MANAGE">
+              <RequireHrStepUp>
+                <RosterManagePage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

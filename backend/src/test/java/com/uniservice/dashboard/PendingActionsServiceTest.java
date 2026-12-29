@@ -93,6 +93,7 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.welfare.service.WelfareService welfareService;
     @Mock private com.uniservice.declarations.service.DeclarationService declarationService;
     @Mock private com.uniservice.onboarding.service.OnboardingService onboardingService;
+    @Mock private com.uniservice.roster.service.ShiftSwapService shiftSwapService;
 
     private PendingActionsService service;
     private User user;
@@ -102,7 +103,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, verificationService, housingService, sabbaticalService, retirementService, helpdeskService, exitInterviewService, transportService, visitorService, goalService, feedbackService, cooperativeService, welfareService, grantService, healthInsuranceService, declarationService, engagementService, onboardingService, speakUpService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, verificationService, housingService, sabbaticalService, retirementService, helpdeskService, exitInterviewService, transportService, visitorService, goalService, feedbackService, cooperativeService, welfareService, grantService, healthInsuranceService, declarationService, engagementService, onboardingService, speakUpService, shiftSwapService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
