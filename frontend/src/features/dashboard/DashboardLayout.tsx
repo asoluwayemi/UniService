@@ -97,8 +97,11 @@ import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCarOutlined';
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
 import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
+import RecordVoiceOverIcon from '@mui/icons-material/RecordVoiceOverOutlined';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
+import BalanceIcon from '@mui/icons-material/BalanceOutlined';
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
+import WorkHistoryIcon from '@mui/icons-material/WorkHistoryOutlined';
 
 import { PageLoadBoundary } from '../../components/PageLoadBoundary';
 import { useAuth } from '../../app/AuthContext';
@@ -202,6 +205,7 @@ export function DashboardLayout() {
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
         (hasPermission('MEDICAL_MANAGE') || hasRole('HR_ADMIN')) && i('Medical records', '/medical', <MedicalServicesIcon fontSize="small" />),
+        hasPermission('SPEAKUP_HANDLE') && i('Grievance & whistleblowing', '/speak-up/cases', <RecordVoiceOverIcon fontSize="small" />),
         hasPermission('AWARD_MANAGE') && i('Long-service awards', '/long-service', <EmojiEventsIcon fontSize="small" />),
         hasPermission('PROPERTY_MANAGE') && i('University property', '/property', <InventoryIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
@@ -209,7 +213,9 @@ export function DashboardLayout() {
         hasPermission('COMMITTEE_MANAGE') && i('Committees', '/committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
         hasPermission('SURVEY_MANAGE') && i('Surveys', '/surveys/manage', <PollIcon fontSize="small" />),
         hasPermission('VERIFICATION_MANAGE') && i('Staff verification', '/verification/manage', <VerifiedUserIcon fontSize="small" />),
+        hasPermission('DECLARATION_REVIEW') && i('Asset declarations', '/declarations/manage', <BalanceIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Probation & retirement', '/tenure', <HourglassBottomIcon fontSize="small" />),
+        hasPermission('ENGAGEMENT_MANAGE') && i('Casual & contract staff', '/engagements/manage', <WorkHistoryIcon fontSize="small" />),
         hasPermission('RETIREMENT_MANAGE') && i('Retirements ahead', '/retirements', <ElderlyIcon fontSize="small" />),
         hasPermission('STAFF_READ') && i('Leave calendar', '/leave/calendar/university', <CalendarMonthIcon fontSize="small" />),
         hasPermission('CALENDAR_MANAGE') && i('Public holidays', '/holidays/manage', <EventIcon fontSize="small" />),
@@ -222,6 +228,7 @@ export function DashboardLayout() {
       ]);
       add('Talent', [
         hasPermission('RECRUITMENT_MANAGE') && i('Recruitment', '/recruitment', <WorkIcon fontSize="small" />),
+        hasPermission('ONBOARDING_MANAGE') && i('Onboarding', '/onboarding', <ChecklistIcon fontSize="small" />),
         hasPermission('APPRAISAL_MANAGE') && i('Appraisal cycles', '/appraisal-cycles', <EventNoteIcon fontSize="small" />),
         hasPermission('FEEDBACK360_MANAGE') && i('360 feedback', '/feedback-360/manage', <ReviewsIcon fontSize="small" />),
         hasPermission('PROMOTION_MANAGE') && i('Promotion review', '/promotions/review', <TrendingUpIcon fontSize="small" />),
@@ -260,6 +267,7 @@ export function DashboardLayout() {
       i('My letters', '/my-letters', <MailIcon fontSize="small" />),
       i('My ID card', '/my-id-card', <ContactsIcon fontSize="small" />),
       i('My health', '/my-health', <MedicalServicesIcon fontSize="small" />),
+      i('Asset declarations', '/my-declarations', <BalanceIcon fontSize="small" />),
       i('My service', '/my-service', <EmojiEventsIcon fontSize="small" />),
       i('My committees', '/my-committees', <GroupsIcon fontSize="small" />, ['/committees/:id']),
       i('My property', '/my-property', <InventoryIcon fontSize="small" />),
@@ -267,12 +275,14 @@ export function DashboardLayout() {
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
       i('My shifts', '/my-shifts', <EventAvailableIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
+      i('Onboarding tasks', '/onboarding-tasks', <PlaylistAddCheckIcon fontSize="small" />),
     ]);
     add('Pay & benefits', [
       i('My payslips', '/my-payslips', <ReceiptLongIcon fontSize="small" />),
       i('Loans & deductions', '/my-loans', <RequestQuoteIcon fontSize="small" />),
       i('My overtime', '/my-overtime', <MoreTimeIcon fontSize="small" />),
       i('Pension & benefits', '/my-benefits', <SavingsIcon fontSize="small" />),
+      i('My union', '/my-union', <GroupsIcon fontSize="small" />),
     ]);
     add('Requests', [
       i('Leave', '/leave', <BeachAccessIcon fontSize="small" />),
@@ -288,11 +298,13 @@ export function DashboardLayout() {
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
       i('My visitors', '/my-visitors', <EmojiPeopleIcon fontSize="small" />),
+      i('Speak up', '/speak-up', <RecordVoiceOverIcon fontSize="small" />),
       hasPermission('VISITOR_DESK') && i('Visitor desk', '/visitor-desk', <HowToRegIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
       i('Transport', '/my-transport', <DirectionsCarIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasPermission('ROSTER_MANAGE')) && i('Shift swaps to approve', '/rosters/swaps', <EventAvailableIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Transport to approve', '/transport/approvals', <DirectionsCarIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Temporary staff in my unit', '/my-unit-engagements', <WorkHistoryIcon fontSize="small" />),
       i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
     ]);
@@ -317,6 +329,8 @@ export function DashboardLayout() {
       hasPermission('PAYROLL_MANAGE') && i('Staff loans', '/loans', <RequestQuoteIcon fontSize="small" />),
       hasPermission('PAYROLL_MANAGE') && i('Overtime', '/overtime', <MoreTimeIcon fontSize="small" />),
       hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
+      hasPermission('UNION_MANAGE') && i('Union dues', '/unions', <GroupsIcon fontSize="small" />),
+      hasPermission('HEALTH_INSURANCE_MANAGE') && i('Health insurance', '/health-insurance', <MedicalServicesIcon fontSize="small" />),
     ]);
     add('Reports & audit', [
       hasPermission('REPORT_READ') && i('HR reports', '/reports', <BarChartIcon fontSize="small" />),

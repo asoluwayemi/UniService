@@ -8,6 +8,8 @@ import { PageHeader } from '../../components/PageHeader';
 import { LoadingState } from '../../components/PageStates';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { MedicalFileView } from './MedicalFileView';
+import { EnrolDialog, EnrolmentExtra, ProviderChangeDialog, SchemeChooser } from '../healthinsurance/MyHealthInsurance';
+import type { MyInsurance, SchemeOption } from '../healthinsurance/types';
 import {
   CHANGE_STATUS, RELATIONSHIP, errorMessage, formatDate, type MedicalFile, type Relationship,
 } from './types';
@@ -19,12 +21,20 @@ export function MyHealthPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [insurance, setInsurance] = useState<MyInsurance | null>(null);
+  const [enrolling, setEnrolling] = useState<SchemeOption | null>(null);
+  const [changingProvider, setChangingProvider] = useState(false);
 
   const load = useCallback(() => {
     httpClient
       .get<MedicalFile>('/api/medical/mine')
       .then((r) => setData(r.data))
       .catch((e) => setError(errorMessage(e, 'Could not load your health record.')));
+    // Schemes and providers come from the health-insurance service; the page still works if it cannot be reached.
+    httpClient
+      .get<MyInsurance>('/api/health-insurance/mine')
+      .then((r) => setInsurance(r.data))
+      .catch(() => setInsurance(null));
   }, []);
 
   useEffect(load, [load]);
@@ -47,6 +57,16 @@ export function MyHealthPage() {
       load();
     } catch (e) {
       setError(errorMessage(e, 'Could not send the request.'));
+    }
+  }
+
+  async function withdrawProviderChange(id: number) {
+    try {
+      await httpClient.post(`/api/health-insurance/mine/provider-changes/${id}/cancel`);
+      setNotice('Request withdrawn.');
+      load();
+    } catch (e) {
+      setError(errorMessage(e, 'Could not withdraw the request.'));
     }
   }
 
@@ -74,8 +94,17 @@ export function MyHealthPage() {
           <MedicalFileView
             file={data}
             insuranceActions={
-              data.insurance && <Button variant="outlined" onClick={() => setAdding(true)}>Add a dependant</Button>
+              data.insurance && (
+                <Stack direction="row" spacing={1}>
+                  {insurance?.canRequestProviderChange && (
+                    <Button variant="outlined" onClick={() => setChangingProvider(true)}>Change provider</Button>
+                  )}
+                  <Button variant="outlined" onClick={() => setAdding(true)}>Add a dependant</Button>
+                </Stack>
+              )
             }
+            notEnrolledContent={insurance && <SchemeChooser schemes={insurance.schemes} onEnrol={setEnrolling} />}
+            insuranceExtra={insurance && <EnrolmentExtra data={insurance} onWithdraw={withdrawProviderChange} />}
             dependantAction={(id, name) =>
               pendingRemovals.has(id) ? (
                 <Chip size="small" label="Removal requested" />
@@ -107,6 +136,27 @@ export function MyHealthPage() {
             </Card>
           )}
         </Stack>
+      )}
+      <EnrolDialog
+        scheme={enrolling}
+        onClose={() => setEnrolling(null)}
+        onDone={() => {
+          setEnrolling(null);
+          setNotice('You are enrolled. HR will add the card numbers once the scheme issues them.');
+          load();
+        }}
+      />
+      {insurance && (
+        <ProviderChangeDialog
+          open={changingProvider}
+          data={insurance}
+          onClose={() => setChangingProvider(false)}
+          onDone={() => {
+            setChangingProvider(false);
+            setNotice('Request sent. HR will approve the change of provider.');
+            load();
+          }}
+        />
       )}
       <AddDependantDialog
         open={adding}

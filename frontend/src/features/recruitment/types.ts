@@ -54,19 +54,6 @@ export interface JobApplication {
   staffProfileId: number | null;
 }
 
-export interface OnboardingTask {
-  id: number;
-  staffProfileId: number;
-  staffName: string;
-  staffNumber: string;
-  title: string;
-  description: string | null;
-  dueDate: string | null;
-  status: 'PENDING' | 'DONE';
-  completedAt: string | null;
-  completedBy: string | null;
-}
-
 export interface HireResult {
   applicationId: number;
   staffProfileId: number;
