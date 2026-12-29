@@ -133,7 +133,7 @@ describe('RosterEditor', () => {
         { id: 20, unitId: 50, unitName: 'Security', name: 'Day', code: 'D', startTime: '08:00:00', endTime: '16:00:00', crossesMidnight: false, active: true, hours: 8 },
         { id: 21, unitId: 50, unitName: 'Security', name: 'Night', code: 'N', startTime: '22:00:00', endTime: '06:00:00', crossesMidnight: true, active: true, hours: 8 },
       ],
-      staff: [{ id: 10, name: 'Ada Obi', staffNumber: 'UI/10', designation: 'Guard' }],
+      staff: [{ id: 10, name: 'Ada Obi', staffNumber: 'UI/10', designation: 'Guard', unitName: 'Security' }],
       shifts: [shift({ warnings: ['On approved annual leave from Mon 4 Jan to Wed 6 Jan'] })],
       minRestHours: 11,
     };
@@ -151,5 +151,35 @@ describe('RosterEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
     expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('1 shift has clashes'));
     expect(mockedPost).toHaveBeenCalledWith('/api/rosters/manage/rosters/5/publish');
+  }, 30000);
+});
+
+describe('RosterEditor borrowing', () => {
+  it('finds staff from another unit and adds them as a row to the roster', async () => {
+    const detail: RosterDetail = {
+      roster: { id: 5, unitId: 50, unitName: 'Security', title: 'Week 1', periodStart: '2027-01-04', periodEnd: '2027-01-05',
+        status: 'DRAFT', notes: null, shifts: 0, publishedAt: null, publishedBy: null },
+      shiftTypes: [{ id: 21, unitId: 50, unitName: 'Security', name: 'Night', code: 'N', startTime: '22:00:00', endTime: '06:00:00', crossesMidnight: true, active: true, hours: 8 }],
+      staff: [], shifts: [], minRestHours: 11,
+    };
+    const nurse = { id: 12, name: 'Ngozi Eze', staffNumber: 'UI/12', designation: 'Nurse', unitName: 'Clinic' };
+    mockedGet.mockImplementation((url: string, config?: { params?: { q?: string } }) => {
+      if (url === '/api/rosters/manage/rosters/5') return Promise.resolve({ data: detail });
+      if (url === '/api/rosters/manage/rosters/5/staff-search') {
+        return Promise.resolve({ data: config?.params?.q === 'ngo' ? [nurse] : [] });
+      }
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+    mockedPost.mockResolvedValue({ data: { added: [], skipped: [] } });
+    render(<MemoryRouter><RosterEditor rosterId={5} others={[]} onBack={() => {}} /></MemoryRouter>);
+
+    expect(await screen.findByText('No staff in this unit.')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Borrow staff from another unit'), 'ngo');
+    await userEvent.click(await screen.findByRole('option', { name: /Ngozi Eze/ }, { timeout: 3000 }));
+
+    expect(screen.getByText('From Clinic')).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText('Add shift for Ngozi Eze on 2027-01-04'));
+    await userEvent.click(await screen.findByRole('option', { name: 'N · Night' }));
+    expect(mockedPost).toHaveBeenCalledWith('/api/rosters/manage/rosters/5/shifts', { entries: [{ staffProfileId: 12, shiftTypeId: 21, date: '2027-01-04' }] });
   }, 30000);
 });

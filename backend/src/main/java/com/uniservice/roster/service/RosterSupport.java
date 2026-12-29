@@ -104,7 +104,8 @@ public class RosterSupport {
     public static String name(StaffProfile p) { return name(p.getUser()); }
 
     public static StaffOption staffOption(StaffProfile p) {
-        return new StaffOption(p.getId(), name(p), p.getStaffNumber(), p.getDesignation());
+        return new StaffOption(p.getId(), name(p), p.getStaffNumber(), p.getDesignation(),
+                p.getOrgUnit() == null ? null : p.getOrgUnit().getName());
     }
 
     public static ShiftTypeView view(ShiftType t) {
