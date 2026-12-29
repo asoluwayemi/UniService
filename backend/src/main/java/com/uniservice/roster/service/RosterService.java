@@ -17,6 +17,7 @@ import com.uniservice.staff.entity.EmploymentStatus;
 import com.uniservice.staff.entity.StaffProfile;
 import com.uniservice.staff.repository.StaffProfileRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -163,6 +164,22 @@ public class RosterService {
         list.forEach(s -> staff.putIfAbsent(s.getStaffProfile().getId(), RosterSupport.staffOption(s.getStaffProfile())));
         return new RosterDetail(summary(r), shiftTypes(r.getOrgUnit().getId()), List.copyOf(staff.values()),
                 list.stream().map(s -> RosterSupport.view(s, warnings.get(s.getId()))).toList(), support.minRestHours());
+    }
+
+    /** The most matches the borrow-staff search returns. */
+    static final int SEARCH_LIMIT = 20;
+
+    /**
+     * Serving staff from other units whose name or staff number matches {@code query} (at least two characters),
+     * to borrow onto this roster. They join the grid once they have a shift on it.
+     */
+    @Transactional(readOnly = true)
+    public List<StaffOption> searchStaff(Long rosterId, String query) {
+        Roster r = roster(rosterId);
+        String term = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        if (term.length() < 2) return List.of();
+        return unitStaff.searchOutside(r.getOrgUnit(), term, SERVING, PageRequest.of(0, SEARCH_LIMIT)).stream()
+                .map(RosterSupport::staffOption).toList();
     }
 
     /**

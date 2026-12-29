@@ -98,6 +98,12 @@ public class RosterController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Staff from other units to borrow onto the roster. */
+    @GetMapping("/manage/rosters/{id}/staff-search") @PreAuthorize(MANAGE)
+    public List<StaffOption> searchStaff(@PathVariable Long id, @RequestParam(required = false) String q) {
+        return rosters.searchStaff(id, q);
+    }
+
     @PostMapping("/manage/rosters/{id}/shifts") @PreAuthorize(MANAGE)
     public AssignResult assign(@PathVariable Long id, @Valid @RequestBody AssignRequest body, @AuthenticationPrincipal UserPrincipal p) {
         return rosters.assign(id, body, p.getUser());

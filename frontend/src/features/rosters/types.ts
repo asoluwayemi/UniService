@@ -19,7 +19,7 @@ export const ATTENDANCE_COLOR: Record<AttendanceStatus, Tone> = {
 };
 
 export interface UnitOption { id: number; name: string }
-export interface StaffOption { id: number; name: string; staffNumber: string; designation: string | null }
+export interface StaffOption { id: number; name: string; staffNumber: string; designation: string | null; unitName: string | null }
 
 export interface ShiftType {
   id: number; unitId: number; unitName: string; name: string; code: string;

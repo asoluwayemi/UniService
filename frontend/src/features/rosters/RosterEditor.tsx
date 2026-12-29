@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, Card, CardContent, Chip, MenuItem, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs,
+  Alert, Autocomplete, Box, Button, Card, CardContent, Chip, MenuItem, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs,
   TextField, Tooltip, Typography,
 } from '@mui/material';
 import { httpClient } from '../../app/httpClient';
@@ -9,8 +9,48 @@ import { EmptyState, LoadingState } from '../../components/PageStates';
 import { useConfirm } from '../../components/ConfirmDialog';
 import {
   ATTENDANCE_COLOR, ATTENDANCE_LABEL, dayLabel, datesBetween, errorMessage, minutesLabel, shiftTimes, time,
-  type AssignResult, type RosterDetail, type RosterSummary, type Shift, type ShiftAttendance,
+  type AssignResult, type RosterDetail, type RosterSummary, type Shift, type ShiftAttendance, type StaffOption,
 } from './types';
+
+/** Finds serving staff from other units by name or staff number, to borrow onto the roster. */
+function BorrowStaff({ rosterId, onPick }: { rosterId: number; onPick: (p: StaffOption) => void }) {
+  const [input, setInput] = useState('');
+  const [options, setOptions] = useState<StaffOption[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const term = input.trim();
+    if (term.length < 2) {
+      setOptions([]);
+      return;
+    }
+    let live = true;
+    setLoading(true);
+    const timer = setTimeout(() => {
+      httpClient.get<StaffOption[]>(`/api/rosters/manage/rosters/${rosterId}/staff-search`, { params: { q: term } })
+        .then((r) => { if (live) setOptions(r.data); })
+        .catch(() => { if (live) setOptions([]); })
+        .finally(() => { if (live) setLoading(false); });
+    }, 300);
+    return () => { live = false; clearTimeout(timer); };
+  }, [input, rosterId]);
+
+  return (
+    <Autocomplete
+      size="small" sx={{ minWidth: 320 }} options={options} loading={loading} value={null} inputValue={input}
+      filterOptions={(x) => x} getOptionLabel={(o) => o.name} isOptionEqualToValue={(a, b) => a.id === b.id}
+      noOptionsText={input.trim().length < 2 ? 'Type at least two letters' : 'No serving staff found'}
+      onInputChange={(_, v, reason) => { if (reason !== 'reset') setInput(v); }}
+      onChange={(_, v) => { if (v) { onPick(v); setInput(''); setOptions([]); } }}
+      renderOption={(props, o) => (
+        <li {...props} key={o.id}>
+          <span>{o.name} <Typography component="span" variant="caption" color="text.secondary">{o.staffNumber}{o.unitName ? ` · ${o.unitName}` : ''}</Typography></span>
+        </li>
+      )}
+      renderInput={(params) => <TextField {...params} label="Borrow staff from another unit" placeholder="Name or staff number" />}
+    />
+  );
+}
 
 /** One roster as a grid: a row per staff member, a column per day, the shifts in the cells with their clashes. */
 export function RosterEditor({ rosterId, others, onBack }: { rosterId: number; others: RosterSummary[]; onBack: () => void }) {
@@ -22,6 +62,8 @@ export function RosterEditor({ rosterId, others, onBack }: { rosterId: number; o
   const [tab, setTab] = useState(0);
   const [attendance, setAttendance] = useState<ShiftAttendance[] | null>(null);
   const [copySource, setCopySource] = useState('');
+  // Staff borrowed from other units: shown as rows until they have a shift, after which the roster lists them itself.
+  const [borrowed, setBorrowed] = useState<StaffOption[]>([]);
 
   const load = useCallback(() => {
     httpClient.get<RosterDetail>(`/api/rosters/manage/rosters/${rosterId}`).then((r) => setDetail(r.data))
@@ -37,7 +79,8 @@ export function RosterEditor({ rosterId, others, onBack }: { rosterId: number; o
 
   if (!detail) return error ? <Alert severity="error">{error}</Alert> : <LoadingState rows={6} />;
 
-  const { roster, shiftTypes, staff, shifts } = detail;
+  const { roster, shiftTypes, shifts } = detail;
+  const staff = [...detail.staff, ...borrowed.filter((b) => !detail.staff.some((p) => p.id === b.id))];
   const days = datesBetween(roster.periodStart, roster.periodEnd);
   const active = shiftTypes.filter((t) => t.active);
   const cell = (staffId: number, day: string) => shifts.filter((s) => s.staffProfileId === staffId && s.shiftDate === day);
@@ -167,7 +210,13 @@ export function RosterEditor({ rosterId, others, onBack }: { rosterId: number; o
               <Typography variant="caption" color="text.secondary">Moved by the gap between start dates, so weekdays stay the same.</Typography>
             </Stack>
           )}
-          {staff.length === 0 && <EmptyState title="No staff in this unit." bare />}
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
+            <BorrowStaff rosterId={roster.id} onPick={(p) => {
+              if (!staff.some((s) => s.id === p.id)) setBorrowed((list) => [...list, p]);
+            }} />
+            <Typography variant="caption" color="text.secondary">They stay on the roster once they have a shift on it.</Typography>
+          </Stack>
+          {staff.length === 0 && <EmptyState title="No staff in this unit." description="Borrow staff from another unit to start." bare />}
           {staff.length > 0 && (
             <Box sx={{ overflowX: 'auto' }}>
               <Table size="small" sx={{ '& td, & th': { px: 0.75, whiteSpace: 'nowrap' } }}>
@@ -182,6 +231,9 @@ export function RosterEditor({ rosterId, others, onBack }: { rosterId: number; o
                     <TableRow key={p.id}>
                       <TableCell>
                         <Typography variant="body2">{p.name}</Typography>
+                        {p.unitName && p.unitName !== roster.unitName && (
+                          <Typography variant="caption" color="text.secondary" display="block">From {p.unitName}</Typography>
+                        )}
                         <TextField select size="small" variant="standard" value="" label="Every day" sx={{ minWidth: 90 }}
                           onChange={(e) => fillRow(p.id, Number(e.target.value))} slotProps={{ htmlInput: { 'aria-label': `Fill ${p.name}'s row` } }}>
                           {active.map((t) => <MenuItem key={t.id} value={t.id}>{t.code} · {t.name}</MenuItem>)}

@@ -16,7 +16,7 @@ public final class RosterDtos {
 
     public record UnitOption(Long id, String name) {}
 
-    public record StaffOption(Long id, String name, String staffNumber, String designation) {}
+    public record StaffOption(Long id, String name, String staffNumber, String designation, String unitName) {}
 
     // ---- shift types ----
 

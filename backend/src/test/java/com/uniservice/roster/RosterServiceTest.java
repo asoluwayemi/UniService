@@ -168,6 +168,34 @@ class RosterServiceTest {
     }
 
     @Test
+    void searchStaff_looksOutsideTheUnit_andNeedsTwoCharacters() {
+        OrgUnit clinic = OrgUnit.builder().name("Clinic").build();
+        clinic.setId(51L);
+        StaffProfile nurse = staff(12, "Ngozi", EmploymentStatus.ACTIVE);
+        nurse.setOrgUnit(clinic);
+        when(unitStaff.searchOutside(eq(security), eq("ngo"), any(), any())).thenReturn(List.of(nurse));
+
+        assertThat(service.searchStaff(5L, "n")).isEmpty();
+        assertThat(service.searchStaff(5L, "  NGO ")).singleElement().satisfies(o -> {
+            assertThat(o.name()).isEqualTo("Ngozi Test");
+            assertThat(o.unitName()).isEqualTo("Clinic");
+        });
+    }
+
+    @Test
+    void borrowedStaff_canBeRostered_andJoinTheGrid() {
+        StaffProfile nurse = staff(12, "Ngozi", EmploymentStatus.ACTIVE);
+        when(staffProfiles.findById(12L)).thenReturn(Optional.of(nurse));
+        when(unitStaff.findInUnit(eq(security), any())).thenReturn(List.of(ada));
+
+        AssignResult r = service.assign(5L, new AssignRequest(List.of(new ShiftEntry(12L, 21L, MON, null))), actor);
+        assertThat(r.added()).hasSize(1);
+
+        when(shifts.findByRosterOrderByShiftDateAscStartsAtAscIdAsc(roster)).thenReturn(saved);
+        assertThat(service.detail(5L).staff()).extracting(StaffOption::name).containsExactly("Ada Test", "Ngozi Test");
+    }
+
+    @Test
     void attendance_comparesEachShiftWithItsDay() {
         RosterShift monday = RosterShift.builder().roster(roster).shiftType(day).staffProfile(ada).shiftDate(MON)
                 .startsAt(day.startOn(MON)).endsAt(day.endOn(MON)).build();
