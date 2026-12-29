@@ -478,6 +478,16 @@
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
   research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,
   reporting dates and PI reports in "Waiting for you"; CSV exports; verified output on the promotion review page.
+- Added Grievance & whistleblowing ("Speak up": `speakup` package, migration V90, new restricted permission
+  SPEAKUP_HANDLE for the new GRIEVANCE_OFFICER role and SYSTEM_ADMIN, not HR_ADMIN). Kept apart from discipline records.
+  Staff raise a named grievance (seen only by them and the assigned handler) or a whistleblowing report, which can be
+  fully anonymous: no account or created_by is stored, the date is kept without the time, the audit log skips
+  `/api/speak-up/anonymous`, and the reporter gets a reference plus a one-time access code (only its SHA-256 hash is
+  stored) to follow the case and exchange messages. Handlers need step-up; new cases show only reference and category
+  until assigned, only the assigned handler can open a case, every opening is written to the audit log, and nobody can
+  be given a case they raised or are named in. Status flow received → under review → investigating → resolved or
+  dismissed (with a written outcome), internal notes never shown to the reporter. "Waiting for you" shows handlers new
+  cases to assign and their cases with unanswered reporter messages.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

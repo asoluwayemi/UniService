@@ -92,6 +92,9 @@ const MyTripsPage = lazyPage(() => import('../features/transport/MyTripsPage'), 
 const TransportManagePage = lazyPage(() => import('../features/transport/TransportManagePage'), 'TransportManagePage');
 const MyVisitorsPage = lazyPage(() => import('../features/visitors/MyVisitorsPage'), 'MyVisitorsPage');
 const VisitorDeskPage = lazyPage(() => import('../features/visitors/VisitorDeskPage'), 'VisitorDeskPage');
+const SpeakUpPage = lazyPage(() => import('../features/speakup/SpeakUpPage'), 'SpeakUpPage');
+const CaseHandlingPage = lazyPage(() => import('../features/speakup/CaseHandlingPage'), 'CaseHandlingPage');
+const RequireSpeakUpHandler = lazyPage(() => import('../features/speakup/CaseHandlingPage'), 'RequireSpeakUpHandler');
 const MyGoalsPage = lazyPage(() => import('../features/goals/MyGoalsPage'), 'MyGoalsPage');
 const TeamGoalsPage = lazyPage(() => import('../features/goals/TeamGoalsPage'), 'TeamGoalsPage');
 const MyFeedbackPage = lazyPage(() => import('../features/feedback360/MyFeedbackPage'), 'MyFeedbackPage');
@@ -205,6 +208,19 @@ export function AppRouter() {
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/notifications" element={<MyNotificationsPage />} />
         <Route path="/my-visitors" element={<MyVisitorsPage />} />
+        <Route path="/speak-up" element={<SpeakUpPage />} />
+        <Route
+          path="/speak-up/cases"
+          element={
+            <ProtectedRoute>
+              <RequireSpeakUpHandler>
+                <RequireHrStepUp>
+                  <CaseHandlingPage />
+                </RequireHrStepUp>
+              </RequireSpeakUpHandler>
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/visitor-desk"
           element={
