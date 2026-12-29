@@ -122,6 +122,34 @@ class AttendanceServiceTest {
     }
 
     @Test
+    void nightShift_clocksOutAfterMidnightOnYesterdaysRecord() {
+        service = serviceAt("2027-01-14T06:05:00");
+        AttendanceRecord night = AttendanceRecord.builder().staffProfile(profile).workDate(LocalDate.of(2027, 1, 13))
+                .clockIn(LocalDateTime.parse("2027-01-13T21:55:00").atZone(ZONE).toInstant()).late(true).build();
+        when(records.findByStaffProfileAndWorkDate(profile, LocalDate.of(2027, 1, 14))).thenReturn(Optional.empty());
+        when(records.findByStaffProfileAndWorkDate(profile, LocalDate.of(2027, 1, 13))).thenReturn(Optional.of(night));
+
+        assertThat(service.today(user)).get().extracting(AttendanceResponse::workDate).isEqualTo(LocalDate.of(2027, 1, 13));
+        AttendanceResponse out = service.clockOut(user);
+
+        assertThat(out.workDate()).isEqualTo(LocalDate.of(2027, 1, 13));
+        assertThat(out.clockOut()).isEqualTo(LocalDateTime.parse("2027-01-14T06:05:00").atZone(ZONE).toInstant());
+    }
+
+    @Test
+    void yesterdaysForgottenClockOut_isNotClosedTheNextDay() {
+        service = serviceAt("2027-01-14T08:10:00");
+        AttendanceRecord forgotten = AttendanceRecord.builder().staffProfile(profile).workDate(LocalDate.of(2027, 1, 13))
+                .clockIn(LocalDateTime.parse("2027-01-13T08:05:00").atZone(ZONE).toInstant()).build();
+        when(records.findByStaffProfileAndWorkDate(profile, LocalDate.of(2027, 1, 14))).thenReturn(Optional.empty());
+        when(records.findByStaffProfileAndWorkDate(profile, LocalDate.of(2027, 1, 13))).thenReturn(Optional.of(forgotten));
+
+        assertThat(service.today(user)).isEmpty();
+        assertThatThrownBy(() -> service.clockOut(user)).hasMessageContaining("not clocked in today");
+        assertThat(forgotten.getClockOut()).isNull();
+    }
+
+    @Test
     void manualEntryRejectsFutureDateAndBackwardsTimes() {
         service = serviceAt("2027-01-13T10:00:00");
         when(staffProfiles.findById(7L)).thenReturn(Optional.of(profile));

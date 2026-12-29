@@ -486,6 +486,9 @@
   declines, then the head of the roster's unit (or, with no head, a roster manager) approves with the clashes the swap
   would cause in front of them, and the shifts change hands. "Waiting for you" shows swap requests to answer, the next
   shift within two days, and swaps to approve.
+- Fixed night-shift clock-out: with no record for today, clocking out (and My attendance's "Today") uses yesterday's
+  record when it is still open and began less than 16 hours ago, so a shift started before midnight can be clocked out
+  after it and rostered vs clocked shows the real clock-out. A clock-out forgotten for longer is not closed the next day.
 - Added Research grants & publications (`research` package, migration V86, new permission RESEARCH_MANAGE for the new
   RESEARCH_OFFICE role, HR_ADMIN and SYSTEM_ADMIN). Extends the academic package's publications with ordered authors
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
