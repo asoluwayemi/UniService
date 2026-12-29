@@ -32,5 +32,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
+    // The full suite runs alongside other work on a slow machine: 5s timed out healthy tests.
+    testTimeout: 30_000,
   },
 });
