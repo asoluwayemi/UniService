@@ -52,6 +52,17 @@ describe('overtime helpers', () => {
 });
 
 describe('MyOvertimePage', () => {
+  it('opens the claim form filled in when arriving from a rostered shift', async () => {
+    mine({ eligible: true, hourlyBasic: 1000, settings, hoursThisMonth: 0, claims: [] });
+    render(<MemoryRouter initialEntries={['/my-overtime?date=2026-12-16&start=16%3A00&end=17%3A30&reason=Stayed+after+the+Day+shift']}><MyOvertimePage /></MemoryRouter>);
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText(/Date worked/)).toHaveValue('2026-12-16');
+    expect(within(dialog).getByLabelText('Start')).toHaveValue('16:00');
+    expect(within(dialog).getByLabelText('End')).toHaveValue('17:30');
+    expect(within(dialog).getByLabelText(/Reason|What did you work on/)).toHaveValue('Stayed after the Day shift');
+  });
+
   it('shows each claim with its status and where a paid claim was paid', async () => {
     mine({
       eligible: true, hourlyBasic: 1000, settings, hoursThisMonth: 5,

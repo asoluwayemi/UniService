@@ -473,6 +473,19 @@
   (trips per unit and month, distance and fuel cost per vehicle, maintenance spend, idle vehicles) with CSV export.
   "Waiting for you" shows heads their queue, drivers upcoming trips and unfinished trip logs, and the officer the
   requests to assign and the fleet reminders.
+- Added Duty rosters & shifts (`roster` package, migration V98, new permission ROSTER_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN; manager page "Duty rosters" behind step-up). Roster managers define each unit's shift types (name, code,
+  start and end time; a shift that ends at or before it starts crosses midnight) and build rosters of up to 31 days as a
+  grid of staff by day: add a shift to a cell, fill a person's row, or copy another roster of the unit moved by the gap
+  between start dates. Clashes are warnings, not blocks: approved leave on the day, another shift overlapping, or less
+  than 11 hours' rest between shifts (`app.roster.min-rest-hours`). Publishing tells each person how many shifts they
+  have; later changes to a published roster tell the people affected. Staff see their upcoming shifts on My shifts and
+  the last two weeks compared with attendance (on time, late, no clock-in, on leave, left early, and time worked after
+  the shift with a "Claim overtime" link that fills the overtime form); managers see the same per roster. Staff can ask
+  a colleague in the unit to take a shift, optionally taking one of theirs in exchange; the colleague accepts or
+  declines, then the head of the roster's unit (or, with no head, a roster manager) approves with the clashes the swap
+  would cause in front of them, and the shifts change hands. "Waiting for you" shows swap requests to answer, the next
+  shift within two days, and swaps to approve.
 - Added Research grants & publications (`research` package, migration V86, new permission RESEARCH_MANAGE for the new
   RESEARCH_OFFICE role, HR_ADMIN and SYSTEM_ADMIN). Extends the academic package's publications with ordered authors
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
@@ -538,7 +551,17 @@
   progress across all new hires on the Onboarding page. "Waiting for you" lists the new hire's and each owner's open
   tasks, and for HR the open HR tasks and all overdue ones. Existing onboarding tasks are kept, grouped into one
   checklist per staff member, and the old list becomes the editable "Standard onboarding" template.
-- Added Succession planning (`succession` package, migration V97, new permission SUCCESSION_MANAGE for HR_ADMIN and
+- Added Grievance & whistleblowing ("Speak up": `speakup` package, migration V97, new restricted permission
+  SPEAKUP_HANDLE for the new GRIEVANCE_OFFICER role and SYSTEM_ADMIN, not HR_ADMIN). Kept apart from discipline records.
+  Staff raise a named grievance (seen only by them and the assigned handler) or a whistleblowing report, which can be
+  fully anonymous: no account or created_by is stored, the date is kept without the time, the audit log skips
+  `/api/speak-up/anonymous`, and the reporter gets a reference plus a one-time access code (only its SHA-256 hash is
+  stored) to follow the case and exchange messages. Handlers need step-up; new cases show only reference and category
+  until assigned, only the assigned handler can open a case, every opening is written to the audit log, and nobody can
+  be given a case they raised or are named in. Status flow received → under review → investigating → resolved or
+  dismissed (with a written outcome), internal notes never shown to the reporter. "Waiting for you" shows handlers new
+  cases to assign and their cases with unanswered reporter messages.
+- Added Succession planning (`succession` package, migration V99, new permission SUCCESSION_MANAGE for HR_ADMIN and
   SYSTEM_ADMIN; page and API behind step-up). HR marks key posts (Registrar, Bursar, Deans, HODs, unit heads), optionally
   tied to the unit they lead and the post on the establishment, with their criticality and incumbent, and nominates
   successors with their readiness (ready now, in 1–2 years, in 3+ years) and development actions (training linked to a

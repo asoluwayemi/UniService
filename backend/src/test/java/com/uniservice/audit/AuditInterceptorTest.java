@@ -74,6 +74,15 @@ class AuditInterceptorTest {
     }
 
     @Test
+    void neverRecordsAnonymousWhistleblowing() {
+        run("POST", "/api/speak-up/anonymous", 200, null);
+        run("POST", "/api/speak-up/anonymous/messages", 200, null);
+        verifyNoInteractions(audit);
+        run("POST", "/api/speak-up/mine", 200, null);
+        verify(audit).record("hr@uni.edu", "POST", "/api/speak-up/mine", 200, "10.0.0.5");
+    }
+
+    @Test
     void recordsFailedRequestsToo() {
         run("DELETE", "/api/staff-documents/3", 403, null);
         verify(audit).record(eq("hr@uni.edu"), eq("DELETE"), anyString(), eq(403), anyString());

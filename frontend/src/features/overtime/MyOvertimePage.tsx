@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import {
   Alert, Button, Card, CardContent, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel,
   Grid, Link, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography,
@@ -36,6 +36,20 @@ export function MyOvertimePage() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  // Arriving from "Claim overtime" on a rostered shift (My shifts): open the form filled with the time after the shift.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const date = params.get('date');
+    if (!date) return;
+    const hoursParam = params.get('hours');
+    setForm({ ...emptyForm(), workDate: date, startTime: params.get('start') ?? '', endTime: params.get('end') ?? '',
+      hours: hoursParam ?? '', reason: params.get('reason') ?? '' });
+    setMode(hoursParam ? 'hours' : 'times');
+    setFormError(null);
+    setOpen(true);
+    setParams({}, { replace: true });
+  }, [params, setParams]);
 
   // Public holidays on the work calendar get the holiday rate automatically; the tick is only for unlisted ones.
   const [holidays, setHolidays] = useState<HolidayItem[]>([]);
