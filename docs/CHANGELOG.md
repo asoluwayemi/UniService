@@ -473,6 +473,19 @@
   (trips per unit and month, distance and fuel cost per vehicle, maintenance spend, idle vehicles) with CSV export.
   "Waiting for you" shows heads their queue, drivers upcoming trips and unfinished trip logs, and the officer the
   requests to assign and the fleet reminders.
+- Added Duty rosters & shifts (`roster` package, migration V87, new permission ROSTER_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN; manager page "Duty rosters" behind step-up). Roster managers define each unit's shift types (name, code,
+  start and end time; a shift that ends at or before it starts crosses midnight) and build rosters of up to 31 days as a
+  grid of staff by day: add a shift to a cell, fill a person's row, or copy another roster of the unit moved by the gap
+  between start dates. Clashes are warnings, not blocks: approved leave on the day, another shift overlapping, or less
+  than 11 hours' rest between shifts (`app.roster.min-rest-hours`). Publishing tells each person how many shifts they
+  have; later changes to a published roster tell the people affected. Staff see their upcoming shifts on My shifts and
+  the last two weeks compared with attendance (on time, late, no clock-in, on leave, left early, and time worked after
+  the shift with a "Claim overtime" link that fills the overtime form); managers see the same per roster. Staff can ask
+  a colleague in the unit to take a shift, optionally taking one of theirs in exchange; the colleague accepts or
+  declines, then the head of the roster's unit (or, with no head, a roster manager) approves with the clashes the swap
+  would cause in front of them, and the shifts change hands. "Waiting for you" shows swap requests to answer, the next
+  shift within two days, and swaps to approve.
 - Added Research grants & publications (`research` package, migration V86, new permission RESEARCH_MANAGE for the new
   RESEARCH_OFFICE role, HR_ADMIN and SYSTEM_ADMIN). Extends the academic package's publications with ordered authors
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,

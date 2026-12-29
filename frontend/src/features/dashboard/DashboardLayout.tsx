@@ -231,6 +231,7 @@ export function DashboardLayout() {
       ]);
       add('Employee relations', [
         hasPermission('ATTENDANCE_MANAGE') && i('Attendance report', '/attendance/report', <EventAvailableIcon fontSize="small" />),
+        hasPermission('ROSTER_MANAGE') && i('Duty rosters', '/rosters/manage', <EventAvailableIcon fontSize="small" />),
         hasPermission('DISCIPLINE_MANAGE') && i('Discipline & grievances', '/discipline', <GavelIcon fontSize="small" />),
         hasPermission('BENEFITS_MANAGE') && i('Pensions & benefits', '/benefits', <SavingsIcon fontSize="small" />),
         hasPermission('SEPARATION_MANAGE') && i('Exit & offboarding', '/offboarding', <PersonOffIcon fontSize="small" />),
@@ -264,6 +265,7 @@ export function DashboardLayout() {
       i('My property', '/my-property', <InventoryIcon fontSize="small" />),
       i('My housing', '/my-housing', <HomeWorkIcon fontSize="small" />),
       i('Attendance', '/attendance', <AccessTimeIcon fontSize="small" />),
+      i('My shifts', '/my-shifts', <EventAvailableIcon fontSize="small" />),
       i('My onboarding', '/my-onboarding', <ChecklistIcon fontSize="small" />),
     ]);
     add('Pay & benefits', [
@@ -289,6 +291,7 @@ export function DashboardLayout() {
       hasPermission('VISITOR_DESK') && i('Visitor desk', '/visitor-desk', <HowToRegIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
       i('Transport', '/my-transport', <DirectionsCarIcon fontSize="small" />),
+      (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasPermission('ROSTER_MANAGE')) && i('Shift swaps to approve', '/rosters/swaps', <EventAvailableIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Transport to approve', '/transport/approvals', <DirectionsCarIcon fontSize="small" />),
       i('Sabbatical & study leave', '/my-sabbatical', <HistoryEduIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU') || hasRole('COLLEGE_ADMIN')) && i('Sabbaticals to review', '/sabbatical/approvals', <HistoryEduIcon fontSize="small" />),
