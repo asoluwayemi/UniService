@@ -82,6 +82,10 @@ public class PendingActionsService {
     private final com.uniservice.cooperative.service.CooperativeService cooperativeService;
     private final com.uniservice.welfare.service.WelfareService welfareService;
     private final com.uniservice.research.service.GrantService grantService;
+    private final com.uniservice.medical.service.HealthInsuranceService healthInsuranceService;
+    private final com.uniservice.declarations.service.DeclarationService declarationService;
+    private final com.uniservice.engagements.service.EngagementService engagementService;
+    private final com.uniservice.onboarding.service.OnboardingService onboardingService;
     private final Clock clock;
 
     // No transaction here on purpose: a failing module must not mark a shared transaction rollback-only.
@@ -124,6 +128,9 @@ public class PendingActionsService {
         collect("cooperative", out, list -> list.addAll(cooperativeService.pendingActions(user, authorities)));
         collect("welfare", out, list -> list.addAll(welfareService.pendingActions(user, authorities)));
         collect("research", out, list -> list.addAll(grantService.pendingActions(user, authorities)));
+        collect("declarations", out, list -> list.addAll(declarationService.pendingActions(user, authorities)));
+        collect("engagements", out, list -> list.addAll(engagementService.pendingActions(user, authorities)));
+        collect("onboarding", out, list -> list.addAll(onboardingService.pendingActions(user, authorities)));
         collect("exit interview", out, list -> exitInterviewService.awaitingResponse(user).forEach(i -> list.add(PendingAction.item(
                 "Exit", "Answer your exit questionnaire", "Optional and confidential. Please answer before your last day.",
                 "/my-exit-interview", i.lastWorkingDay(), today))));
@@ -230,6 +237,11 @@ public class PendingActionsService {
         }
         if (authorities.contains("MEDICAL_MANAGE") || authorities.contains("ROLE_HR_ADMIN")) {
             queue(list, "Medical", "Health-insurance dependant changes to approve", "/medical", medicalService.countDependantRequests());
+        }
+        if (authorities.contains("HEALTH_INSURANCE_MANAGE")) {
+            queue(list, "Health insurance", "Provider changes to approve", "/health-insurance", healthInsuranceService.countPendingProviderChanges());
+            queue(list, "Health insurance", "Enrolments waiting for card numbers", "/health-insurance", healthInsuranceService.countAwaitingCards());
+            queue(list, "Health insurance", "Members with a manual health deduction too", "/health-insurance", healthInsuranceService.countDeductionConflicts());
         }
         if (authorities.contains("AWARD_MANAGE")) {
             queue(list, "Long service", "Service milestones reached without an award", "/long-service", longService.countDueWithoutAward());

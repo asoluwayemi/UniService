@@ -25,10 +25,12 @@ public final class MedicalDtos {
     public record SickNoteResponse(Long id, Long staffProfileId, LocalDate startDate, LocalDate endDate, int numberOfDays,
                                    String label, boolean recordedAsLeave, String issuingDoctor, String reason) {}
 
-    public record DependantResponse(Long id, String fullName, DependantRelationship relationship, LocalDate dateOfBirth) {}
+    public record DependantResponse(Long id, String fullName, DependantRelationship relationship, LocalDate dateOfBirth,
+                                    String cardNumber) {}
 
     public record EnrolmentResponse(Long id, InsuranceScheme scheme, String hmoName, String membershipNumber, String plan,
-                                    LocalDate startDate, LocalDate endDate, List<DependantResponse> dependants) {}
+                                    LocalDate startDate, LocalDate endDate, List<DependantResponse> dependants,
+                                    Long healthSchemeId, String healthSchemeName, String providerName) {}
 
     public record DependantChangeResponse(Long id, Long staffProfileId, String staffName, String staffNumber,
                                           DependantChangeType changeType, Long dependantId, String fullName,

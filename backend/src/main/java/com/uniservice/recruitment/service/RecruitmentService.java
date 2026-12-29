@@ -7,6 +7,7 @@ import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.establishment.entity.EstablishmentPost;
 import com.uniservice.establishment.service.EstablishmentService;
 import com.uniservice.notification.service.NotificationService;
+import com.uniservice.onboarding.service.OnboardingService;
 import com.uniservice.org.entity.OrgUnit;
 import com.uniservice.org.repository.OrgUnitRepository;
 import com.uniservice.recruitment.dto.*;
@@ -209,7 +210,7 @@ public class RecruitmentService {
 
     /**
      * Turns an accepted candidate into a user account and staff profile, and starts their
-     * onboarding checklist. Fills the vacancy once all its positions are hired.
+     * onboarding checklist from the best matching template. Fills the vacancy once all its positions are hired.
      */
     @Transactional
     public HireResponse hire(Long id, HireRequest request, User actor) {
@@ -254,7 +255,7 @@ public class RecruitmentService {
         a.setStatus(ApplicationStatus.HIRED);
         a.setStaffProfile(profile);
         save(a, actor);
-        onboarding.createDefaultChecklist(profile, request.dateOfHire(), actor);
+        onboarding.startFromHire(profile, request.dateOfHire(), actor);
 
         if (applications.countByVacancyAndStatus(vacancy, ApplicationStatus.HIRED) >= vacancy.getPositions()) {
             vacancy.setStatus(VacancyStatus.FILLED);

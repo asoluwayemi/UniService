@@ -60,6 +60,7 @@ public class MedicalService {
         StaffProfile me = myProfile(user);
         HealthInsuranceEnrolment enrolment = myEnrolment(me);
         checkBirthDate(input.dateOfBirth());
+        checkDependantLimit(enrolment, input, true);
         DependantChangeRequest r = dependantRequests.save(DependantChangeRequest.builder()
                 .staffProfile(me).enrolment(enrolment).changeType(DependantChangeType.ADD)
                 .fullName(input.fullName().trim()).relationship(input.relationship()).dateOfBirth(input.dateOfBirth())
@@ -223,8 +224,19 @@ public class MedicalService {
         e.setUpdatedAt(clock.instant());
         if (req.dependants() != null) {
             req.dependants().forEach(d -> checkBirthDate(d.dateOfBirth()));
+            if (e.getHealthScheme() != null) {
+                e.getHealthScheme().checkDependants(req.dependants().stream()
+                        .map(d -> new HealthScheme.Person(d.relationship(), d.dateOfBirth())).toList(), today());
+            }
+            // Keep card numbers already recorded for people who stay on the enrolment.
+            Map<String, String> cards = new HashMap<>();
+            e.getDependants().forEach(d -> { if (d.getCardNumber() != null) cards.put(d.getFullName().toLowerCase(Locale.ROOT), d.getCardNumber()); });
             e.getDependants().clear();
-            for (DependantInput d : req.dependants()) e.getDependants().add(dependant(e, d));
+            for (DependantInput d : req.dependants()) {
+                InsuranceDependant added = dependant(e, d);
+                added.setCardNumber(cards.get(added.getFullName().toLowerCase(Locale.ROOT)));
+                e.getDependants().add(added);
+            }
         }
         return toResponse(enrolments.save(e));
     }
@@ -246,7 +258,9 @@ public class MedicalService {
         if (approve) {
             HealthInsuranceEnrolment e = r.getEnrolment();
             if (r.getChangeType() == DependantChangeType.ADD) {
-                e.getDependants().add(dependant(e, new DependantInput(r.getFullName(), r.getRelationship(), r.getDateOfBirth())));
+                DependantInput added = new DependantInput(r.getFullName(), r.getRelationship(), r.getDateOfBirth());
+                checkDependantLimit(e, added, false);
+                e.getDependants().add(dependant(e, added));
             } else {
                 e.getDependants().removeIf(d -> d.getId().equals(r.getDependantId()));
             }
@@ -295,9 +309,27 @@ public class MedicalService {
     }
 
     static EnrolmentResponse toResponse(HealthInsuranceEnrolment e) {
+        HealthScheme scheme = e.getHealthScheme();
         return new EnrolmentResponse(e.getId(), e.getScheme(), e.getHmoName(), e.getMembershipNumber(), e.getPlan(),
                 e.getStartDate(), e.getEndDate(), e.getDependants().stream()
-                .map(d -> new DependantResponse(d.getId(), d.getFullName(), d.getRelationship(), d.getDateOfBirth())).toList());
+                .map(d -> new DependantResponse(d.getId(), d.getFullName(), d.getRelationship(), d.getDateOfBirth(), d.getCardNumber())).toList(),
+                scheme == null ? null : scheme.getId(), scheme == null ? null : scheme.getName(),
+                e.getPrimaryProvider() == null ? null : e.getPrimaryProvider().getName());
+    }
+
+    /** Applies the scheme's dependant limit, counting the dependants already covered plus those already asked for. */
+    private void checkDependantLimit(HealthInsuranceEnrolment e, DependantInput extra, boolean countPending) {
+        HealthScheme scheme = e.getHealthScheme();
+        if (scheme == null) return;
+        List<HealthScheme.Person> people = new ArrayList<>();
+        e.getDependants().forEach(d -> people.add(new HealthScheme.Person(d.getRelationship(), d.getDateOfBirth())));
+        if (countPending) {
+            dependantRequests.findByStaffProfileOrderByCreatedAtDesc(e.getStaffProfile()).stream()
+                    .filter(r -> r.getStatus() == DependantChangeStatus.PENDING && r.getChangeType() == DependantChangeType.ADD)
+                    .forEach(r -> people.add(new HealthScheme.Person(r.getRelationship(), r.getDateOfBirth())));
+        }
+        people.add(new HealthScheme.Person(extra.relationship(), extra.dateOfBirth()));
+        scheme.checkDependants(people, today());
     }
 
     static DependantChangeResponse toResponse(DependantChangeRequest r) {

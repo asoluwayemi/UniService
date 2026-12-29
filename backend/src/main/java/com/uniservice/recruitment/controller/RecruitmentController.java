@@ -2,7 +2,6 @@ package com.uniservice.recruitment.controller;
 
 import com.uniservice.auth.security.UserPrincipal;
 import com.uniservice.recruitment.dto.*;
-import com.uniservice.recruitment.service.OnboardingService;
 import com.uniservice.recruitment.service.RecruitmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +17,6 @@ import java.util.List;
 @PreAuthorize("hasAuthority('RECRUITMENT_MANAGE') and @hrStepUp.verified(authentication)")
 public class RecruitmentController {
     private final RecruitmentService service;
-    private final OnboardingService onboarding;
 
     @GetMapping("/vacancies")
     public List<VacancyResponse> vacancies() { return service.listVacancies(); }
@@ -89,32 +87,5 @@ public class RecruitmentController {
     public HireResponse hire(@PathVariable Long id, @Valid @RequestBody HireRequest r,
                              @AuthenticationPrincipal UserPrincipal p) {
         return service.hire(id, r, p.getUser());
-    }
-
-    // ---- onboarding (HR) ----
-
-    @GetMapping("/onboarding/open")
-    public List<OnboardingTaskResponse> openTasks() { return onboarding.listOpen(); }
-
-    @GetMapping("/onboarding/staff/{staffProfileId}")
-    public List<OnboardingTaskResponse> staffTasks(@PathVariable Long staffProfileId) {
-        return onboarding.listForStaff(staffProfileId);
-    }
-
-    @PostMapping("/onboarding/staff/{staffProfileId}")
-    public OnboardingTaskResponse addTask(@PathVariable Long staffProfileId,
-                                          @Valid @RequestBody OnboardingTaskRequest r,
-                                          @AuthenticationPrincipal UserPrincipal p) {
-        return onboarding.addTask(staffProfileId, r, p.getUser());
-    }
-
-    @PostMapping("/onboarding/tasks/{taskId}/complete")
-    public OnboardingTaskResponse complete(@PathVariable Long taskId, @AuthenticationPrincipal UserPrincipal p) {
-        return onboarding.complete(taskId, p.getUser());
-    }
-
-    @PostMapping("/onboarding/tasks/{taskId}/reopen")
-    public OnboardingTaskResponse reopen(@PathVariable Long taskId, @AuthenticationPrincipal UserPrincipal p) {
-        return onboarding.reopen(taskId, p.getUser());
     }
 }

@@ -80,6 +80,8 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.sabbatical.service.SabbaticalService sabbaticalService;
     @Mock private com.uniservice.retirement.service.RetirementService retirementService;
     @Mock private com.uniservice.research.service.GrantService grantService;
+    @Mock private com.uniservice.medical.service.HealthInsuranceService healthInsuranceService;
+    @Mock private com.uniservice.engagements.service.EngagementService engagementService;
     @Mock private com.uniservice.helpdesk.service.HelpdeskService helpdeskService;
     @Mock private com.uniservice.goals.service.GoalService goalService;
     @Mock private com.uniservice.feedback360.service.FeedbackService feedbackService;
@@ -88,6 +90,8 @@ class PendingActionsServiceTest {
     @Mock private com.uniservice.visitors.service.VisitorService visitorService;
     @Mock private com.uniservice.cooperative.service.CooperativeService cooperativeService;
     @Mock private com.uniservice.welfare.service.WelfareService welfareService;
+    @Mock private com.uniservice.declarations.service.DeclarationService declarationService;
+    @Mock private com.uniservice.onboarding.service.OnboardingService onboardingService;
 
     private PendingActionsService service;
     private User user;
@@ -97,7 +101,7 @@ class PendingActionsServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         service = new PendingActionsService(staffProfiles, cases, grievances, enrollments, separations, documents,
-                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, verificationService, housingService, sabbaticalService, retirementService, helpdeskService, exitInterviewService, transportService, visitorService, goalService, feedbackService, cooperativeService, welfareService, grantService, clock);
+                appraisalForms, appraisals, leave, profileChanges, tenure, establishment, loanService, letterService, announcementService, idCardService, medicalService, longService, committeeService, surveyService, overtimeService, travelService, verificationService, housingService, sabbaticalService, retirementService, helpdeskService, exitInterviewService, transportService, visitorService, goalService, feedbackService, cooperativeService, welfareService, grantService, healthInsuranceService, declarationService, engagementService, onboardingService, clock);
         user = new User();
         user.setId(7L);
         profile = new StaffProfile();
@@ -235,6 +239,17 @@ class PendingActionsServiceTest {
         assertThat(service.actionsFor(user, Set.of("STAFF_WRITE"))).extracting(PendingAction::title)
                 .containsExactlyInAnyOrder("Profile change requests to review", "Probations ending: confirm or extend",
                         "Retirements due with no exit case yet", "Posts with more staff than approved");
+    }
+
+    @Test
+    void healthInsuranceQueues_showOnlyToHealthInsuranceManagers() {
+        when(healthInsuranceService.countPendingProviderChanges()).thenReturn(3L);
+        when(healthInsuranceService.countAwaitingCards()).thenReturn(0L);
+        when(healthInsuranceService.countDeductionConflicts()).thenReturn(1L);
+
+        assertThat(service.actionsFor(user, Set.of("HEALTH_INSURANCE_MANAGE"))).extracting(PendingAction::title)
+                .containsExactlyInAnyOrder("Provider changes to approve", "Members with a manual health deduction too");
+        assertThat(service.actionsFor(user, Set.of("STAFF_READ"))).isEmpty();
     }
 
     @Test

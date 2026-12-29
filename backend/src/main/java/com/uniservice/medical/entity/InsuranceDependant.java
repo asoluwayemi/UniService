@@ -14,4 +14,6 @@ public class InsuranceDependant extends BaseEntity {
     @Column(name = "full_name", nullable = false, length = 200) private String fullName;
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 20) private DependantRelationship relationship;
     @Column(name = "date_of_birth") private LocalDate dateOfBirth;
+    /** The dependant's own card number, once issued. */
+    @Column(name = "card_number", length = 100) private String cardNumber;
 }

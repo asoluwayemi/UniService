@@ -478,7 +478,67 @@
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
   research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,
   reporting dates and PI reports in "Waiting for you"; CSV exports; verified output on the promotion review page.
-- Added Succession planning (`succession` package, migration V88, new permission SUCCESSION_MANAGE for HR_ADMIN and
+- Added Asset & interest declarations (`declarations` package, migration V94, new permission DECLARATION_REVIEW for the
+  new COMPLIANCE_OFFICER role and SYSTEM_ADMIN). Compliance opens a declaration period with a deadline and gift threshold
+  for all serving staff or chosen categories. Staff declare land and property, vehicles, shares, bank accounts (type and
+  bank only; anything that looks like an account number is refused), liabilities, outside employment and directorships,
+  gifts and conflicts of interest, save drafts, confirm and submit. A submitted declaration is read-only; amending makes a
+  new version. Opening notice and reminders 14 and 3 days before the deadline (`app.declarations.reminder-days`), the
+  open declaration in "Waiting for you", and a compliance view (submitted / late / not submitted, mark reviewed or flag
+  for follow-up, CSV export of statuses only). Only the staff member and DECLARATION_REVIEW holders, after the step-up,
+  can read a declaration; every view and export is written to the audit log.
+- Added Union dues & check-off (`unions` package, migration V92, new permission UNION_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN; officer endpoints need the HR step-up). Unions (seeded ASUU for academic staff, SSANU, NASU and NAAT for
+  non-academic staff, each at 1% of basic from 2026-01 as a starting point to confirm) with the staff categories they
+  cover, where dues are paid, and dues rates as a percentage of basic or a fixed monthly amount; a new rate starts in a
+  month after the last finalized payroll, so earlier months keep their rate and the history stays. Staff join one union
+  at a time (checked against their category), from My union or added by HR with a join date, and leave with an exit
+  date. Each payroll run deducts "Union dues – CODE" through a new payslip contributor for every month the staff member
+  is a member on its last day, never twice in a month and never for leavers; it is recorded when the run is finalized.
+  If a hand-entered standing deduction or an active pay component already mentions the union (or "union"), no automatic
+  line is added and the member is flagged on the Union dues page. My union shows membership, estimated monthly dues and
+  the dues history; the Union dues page has members, the monthly remittance per union (members, amounts, total; a draft
+  run shows what it would deduct) with CSV export, and the unions with their rate history.
+- Added Health insurance (NHIS/HMO) enrolment, built on the medical module's insurance enrolment (migration V95, new
+  permission HEALTH_INSURANCE_MANAGE for HR_ADMIN and SYSTEM_ADMIN; HR endpoints need the HR step-up). HR keeps schemes
+  (type, HMO, plan, monthly premium as a fixed amount or a % of basic, the staff share of it, how many spouses, children
+  (with an optional age limit) and other dependants are covered, how many months before a change of provider, effective
+  dates) and accredited providers (hospitals, clinics and others, linked to the schemes that accredit them). On My health,
+  staff who are not enrolled see the open schemes with what they would pay, and enrol themselves with a primary provider
+  and their dependants within the scheme's limit; the limit also applies to later dependant requests, counting those
+  still waiting. Staff ask HR to change provider once the scheme's waiting period has passed; HR approves or declines
+  (with a reason) and the change appears in 'Waiting for you'. HR records the card number of the member and of each
+  dependant once issued, can enrol staff (including moving hand-recorded enrolments onto a scheme, keeping their cards)
+  and end cover. Payroll deducts "Health insurance – scheme" (the staff share) through a new payslip contributor for
+  every month of cover and records the university's share as an employer benefit cost. If the member also has a
+  hand-made health deduction (a running standing deduction or active pay component named NHIS, NHIA, HMO or health, or a
+  health benefit plan with a staff cost), the scheme line is left out so nobody pays twice, and the member is flagged on
+  the overview, the enrolments list and in 'Waiting for you'. Reports: enrolled against not enrolled (with an Enrol
+  button), members and dependants per scheme and per provider, and the monthly premium schedule per scheme (members,
+  lives, premium, staff and university share) with CSV export.
+- Added Casual & contract staff (`engagements` package, migration V96, new permission ENGAGEMENT_MANAGE for HR_ADMIN
+  and SYSTEM_ADMIN). Temporary workers stay ordinary staff records; each engagement (casual daily-paid, fixed-term,
+  visiting/adjunct or consultant) records the unit, dates, pay basis (daily, monthly or per session), amount, funding
+  source and cost centre, and copies the employment type and contract dates onto the staff record. Days or sessions are
+  entered per month (casual days fall back to attendance) and give a monthly pay schedule with CSV export; monthly
+  contracts are pro rata in part months. Payroll pays only from salary scales, so engagements are not fed into payroll
+  runs: the schedule is what is paid, and anyone also on a payroll grade is flagged. Reminders 60/30/7 days before the end
+  go to the unit head and HR (notification and "Waiting for you"); heads advise, HR renews (a new engagement linked to the
+  old) or lets it expire. An engagement that ends without renewal disables the person's login as separation does, and a
+  later engagement restores it. Reports: running engagements by unit and type, those ending in 90 days, monthly cost by
+  unit and funding source. Settings under `app.engagements.*`.
+- Onboarding checklists (`onboarding` package, migration V93, new permission ONBOARDING_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN). HR keeps onboarding templates, matched by staff category and employment type, made of tasks each done
+  by HR, a named unit (ICT, Bursary, Works...: its head and the staff posted there), the new hire's department head
+  (going up the unit tree when the unit has no head) or the new hire, due a number of days from the resumption date,
+  plus a welcome message and a welcome pack of uploaded documents and links. Hiring a candidate now makes the checklist
+  from the best matching template (replacing the fixed list in recruitment); HR can also start one by hand for an
+  existing profile, add tasks to it or cancel it. Owners tick tasks off with a note on the new Onboarding tasks page;
+  overdue tasks are flagged. The new hire sees their checklist, progress and welcome pack on My onboarding, and HR sees
+  progress across all new hires on the Onboarding page. "Waiting for you" lists the new hire's and each owner's open
+  tasks, and for HR the open HR tasks and all overdue ones. Existing onboarding tasks are kept, grouped into one
+  checklist per staff member, and the old list becomes the editable "Standard onboarding" template.
+- Added Succession planning (`succession` package, migration V97, new permission SUCCESSION_MANAGE for HR_ADMIN and
   SYSTEM_ADMIN; page and API behind step-up). HR marks key posts (Registrar, Bursar, Deans, HODs, unit heads), optionally
   tied to the unit they lead and the post on the establishment, with their criticality and incumbent, and nominates
   successors with their readiness (ready now, in 1–2 years, in 3+ years) and development actions (training linked to a

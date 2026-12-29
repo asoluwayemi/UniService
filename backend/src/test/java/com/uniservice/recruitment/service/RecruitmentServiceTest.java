@@ -5,6 +5,7 @@ import com.uniservice.auth.entity.User;
 import com.uniservice.auth.repository.RoleRepository;
 import com.uniservice.auth.repository.UserRepository;
 import com.uniservice.notification.service.NotificationService;
+import com.uniservice.onboarding.service.OnboardingService;
 import com.uniservice.org.repository.OrgUnitRepository;
 import com.uniservice.recruitment.dto.*;
 import com.uniservice.recruitment.entity.*;
@@ -213,7 +214,7 @@ class RecruitmentServiceTest {
         assertThat(req.getValue().getDesignation()).isEqualTo("Lecturer I");
         verify(establishment).requireVacantPost(post);
         assertThat(req.getValue().getCategory()).isEqualTo(StaffCategory.ACADEMIC);
-        verify(onboarding).createDefaultChecklist(profile, start, hr);
+        verify(onboarding).startFromHire(profile, start, hr);
     }
 
     @Test

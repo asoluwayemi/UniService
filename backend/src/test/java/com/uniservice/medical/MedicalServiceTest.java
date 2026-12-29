@@ -262,6 +262,23 @@ class MedicalServiceTest {
     }
 
     @Test
+    void askingToAddADependant_countsPendingRequestsAgainstTheSchemeLimit() {
+        HealthScheme scheme = HealthScheme.builder().name("NHIS formal sector").schemeType(InsuranceScheme.NHIS)
+                .premiumBasis(PremiumBasis.FIXED).premiumValue(java.math.BigDecimal.TEN).employeeSharePercent(java.math.BigDecimal.TEN)
+                .maxSpouses(1).maxChildren(1).effectiveFrom(TODAY.minusYears(1)).build();
+        HealthInsuranceEnrolment enrolment = HealthInsuranceEnrolment.builder().staffProfile(ada).scheme(InsuranceScheme.NHIS)
+                .healthScheme(scheme).startDate(TODAY.minusYears(1)).build();
+        when(enrolments.findByStaffProfile(ada)).thenReturn(Optional.of(enrolment));
+        when(dependantRequests.findByStaffProfileOrderByCreatedAtDesc(ada)).thenReturn(List.of(DependantChangeRequest.builder()
+                .staffProfile(ada).changeType(DependantChangeType.ADD).fullName("First Obi").relationship(DependantRelationship.CHILD).build()));
+
+        assertThatThrownBy(() -> service.requestAddDependant(adaUser,
+                new DependantInput("Second Obi", DependantRelationship.CHILD, LocalDate.of(2020, 1, 1))))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("at most 1 child");
+        verify(dependantRequests, never()).save(any());
+    }
+
+    @Test
     void staffCannotCancelSomeoneElsesRequest() {
         DependantChangeRequest r = DependantChangeRequest.builder().staffProfile(ada).changeType(DependantChangeType.ADD)
                 .fullName("X").relationship(DependantRelationship.SPOUSE).build();
