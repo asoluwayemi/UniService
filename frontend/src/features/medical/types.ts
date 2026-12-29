@@ -37,17 +37,22 @@ export interface Dependant {
   fullName: string;
   relationship: Relationship;
   dateOfBirth: string | null;
+  cardNumber?: string | null;
 }
 
 export interface Enrolment {
   id: number;
   scheme: Scheme;
   hmoName: string | null;
-  membershipNumber: string;
+  /** The principal's card number; null until the HMO issues it. */
+  membershipNumber: string | null;
   plan: string | null;
   startDate: string;
   endDate: string | null;
   dependants: Dependant[];
+  healthSchemeId?: number | null;
+  healthSchemeName?: string | null;
+  providerName?: string | null;
 }
 
 export interface DependantChange {

@@ -1,3 +1,3 @@
-package com.uniservice.recruitment.entity;
+package com.uniservice.onboarding.entity;
 
 public enum OnboardingTaskStatus { PENDING, DONE }

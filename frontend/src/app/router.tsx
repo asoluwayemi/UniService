@@ -35,7 +35,9 @@ const PromotionApplicationDetailPage = lazyPage(() => import('../features/promot
 const DeveloperPage = lazyPage(() => import('../features/devops/DeveloperPage'), 'DeveloperPage');
 const RecruitmentPage = lazyPage(() => import('../features/recruitment/RecruitmentPage'), 'RecruitmentPage');
 const CareersPage = lazyPage(() => import('../features/recruitment/CareersPage'), 'CareersPage');
-const MyOnboardingPage = lazyPage(() => import('../features/recruitment/MyOnboardingPage'), 'MyOnboardingPage');
+const MyOnboardingPage = lazyPage(() => import('../features/onboarding/MyOnboardingPage'), 'MyOnboardingPage');
+const OnboardingTasksPage = lazyPage(() => import('../features/onboarding/OnboardingTasksPage'), 'OnboardingTasksPage');
+const OnboardingPage = lazyPage(() => import('../features/onboarding/OnboardingPage'), 'OnboardingPage');
 const PayrollPage = lazyPage(() => import('../features/payroll/PayrollPage'), 'PayrollPage');
 const MyPayslipsPage = lazyPage(() => import('../features/payroll/MyPayslipsPage'), 'MyPayslipsPage');
 const MyLoansPage = lazyPage(() => import('../features/loans/MyLoansPage'), 'MyLoansPage');
@@ -70,6 +72,9 @@ const MyHousingPage = lazyPage(() => import('../features/housing/MyHousingPage')
 const HousingPage = lazyPage(() => import('../features/housing/HousingPage'), 'HousingPage');
 const MyCooperativePage = lazyPage(() => import('../features/cooperative/MyCooperativePage'), 'MyCooperativePage');
 const CooperativePage = lazyPage(() => import('../features/cooperative/CooperativePage'), 'CooperativePage');
+const MyUnionPage = lazyPage(() => import('../features/unions/MyUnionPage'), 'MyUnionPage');
+const UnionsPage = lazyPage(() => import('../features/unions/UnionsPage'), 'UnionsPage');
+const HealthInsurancePage = lazyPage(() => import('../features/healthinsurance/HealthInsurancePage'), 'HealthInsurancePage');
 const MyWelfarePage = lazyPage(() => import('../features/welfare/MyWelfarePage'), 'MyWelfarePage');
 const WelfarePage = lazyPage(() => import('../features/welfare/WelfarePage'), 'WelfarePage');
 const MyTravelPage = lazyPage(() => import('../features/travel/MyTravelPage'), 'MyTravelPage');
@@ -77,6 +82,8 @@ const TravelApprovalsPage = lazyPage(() => import('../features/travel/TravelAppr
 const TravelManagePage = lazyPage(() => import('../features/travel/TravelManagePage'), 'TravelManagePage');
 const VerificationPage = lazyPage(() => import('../features/verification/VerificationPage'), 'VerificationPage');
 const ManageVerificationPage = lazyPage(() => import('../features/verification/ManageVerificationPage'), 'ManageVerificationPage');
+const MyDeclarationsPage = lazyPage(() => import('../features/declarations/MyDeclarationsPage'), 'MyDeclarationsPage');
+const ManageDeclarationsPage = lazyPage(() => import('../features/declarations/ManageDeclarationsPage'), 'ManageDeclarationsPage');
 const MySabbaticalPage = lazyPage(() => import('../features/sabbatical/MySabbaticalPage'), 'MySabbaticalPage');
 const SabbaticalApprovalsPage = lazyPage(() => import('../features/sabbatical/SabbaticalApprovalsPage'), 'SabbaticalApprovalsPage');
 const SabbaticalManagePage = lazyPage(() => import('../features/sabbatical/SabbaticalManagePage'), 'SabbaticalManagePage');
@@ -102,6 +109,8 @@ const FeedbackApprovalsPage = lazyPage(() => import('../features/feedback360/Fee
 const FeedbackManagePage = lazyPage(() => import('../features/feedback360/FeedbackManagePage'), 'FeedbackManagePage');
 const MyResearchPage = lazyPage(() => import('../features/research/MyResearchPage'), 'MyResearchPage');
 const ResearchManagePage = lazyPage(() => import('../features/research/ResearchManagePage'), 'ResearchManagePage');
+const EngagementsManagePage = lazyPage(() => import('../features/engagements/EngagementsManagePage'), 'EngagementsManagePage');
+const UnitEngagementsPage = lazyPage(() => import('../features/engagements/UnitEngagementsPage'), 'UnitEngagementsPage');
 const StaffImportPage = lazyPage(() => import('../features/staffimport/StaffImportPage'), 'StaffImportPage');
 const MyHrRequestsPage = lazyPage(() => import('../features/helpdesk/MyHrRequestsPage'), 'MyHrRequestsPage');
 const MyNotificationsPage = lazyPage(() => import('../features/mobile/MyNotificationsPage'), 'MyNotificationsPage');
@@ -174,6 +183,7 @@ export function AppRouter() {
           }
         />
         <Route path="/my-onboarding" element={<MyOnboardingPage />} />
+        <Route path="/onboarding-tasks" element={<OnboardingTasksPage />} />
         <Route path="/my-payslips" element={<MyPayslipsPage />} />
         <Route path="/my-loans" element={<MyLoansPage />} />
         <Route path="/my-overtime" element={<MyOvertimePage />} />
@@ -181,6 +191,7 @@ export function AppRouter() {
         <Route path="/my-letters" element={<MyLettersPage />} />
         <Route path="/my-id-card" element={<MyIdCardPage />} />
         <Route path="/my-health" element={<MyHealthPage />} />
+        <Route path="/my-declarations" element={<MyDeclarationsPage />} />
         <Route path="/my-service" element={<MyServicePage />} />
         <Route path="/holidays" element={<HolidaysPage />} />
         <Route path="/my-committees" element={<MyCommitteesPage />} />
@@ -188,6 +199,7 @@ export function AppRouter() {
         <Route path="/my-property" element={<MyPropertyPage />} />
         <Route path="/my-housing" element={<MyHousingPage />} />
         <Route path="/my-cooperative" element={<MyCooperativePage />} />
+        <Route path="/my-union" element={<MyUnionPage />} />
         <Route path="/my-welfare" element={<MyWelfarePage />} />
         <Route path="/my-travel" element={<MyTravelPage />} />
         <Route path="/travel/approvals" element={<TravelApprovalsPage />} />
@@ -205,6 +217,7 @@ export function AppRouter() {
         <Route path="/my-feedback" element={<MyFeedbackPage />} />
         <Route path="/feedback-360/approvals" element={<FeedbackApprovalsPage />} />
         <Route path="/my-research" element={<MyResearchPage />} />
+        <Route path="/my-unit-engagements" element={<UnitEngagementsPage />} />
         <Route path="/my-hr-requests" element={<MyHrRequestsPage />} />
         <Route path="/notifications" element={<MyNotificationsPage />} />
         <Route path="/my-visitors" element={<MyVisitorsPage />} />
@@ -494,6 +507,16 @@ export function AppRouter() {
           }
         />
         <Route
+          path="/declarations/manage"
+          element={
+            <ProtectedRoute requiredPermission="DECLARATION_REVIEW">
+              <RequireHrStepUp>
+                <ManageDeclarationsPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/housing"
           element={
             <ProtectedRoute requiredPermission="HOUSING_MANAGE">
@@ -509,6 +532,26 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="COOPERATIVE_MANAGE">
               <RequireHrStepUp>
                 <CooperativePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/health-insurance"
+          element={
+            <ProtectedRoute requiredPermission="HEALTH_INSURANCE_MANAGE">
+              <RequireHrStepUp>
+                <HealthInsurancePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/unions"
+          element={
+            <ProtectedRoute requiredPermission="UNION_MANAGE">
+              <RequireHrStepUp>
+                <UnionsPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
@@ -594,6 +637,16 @@ export function AppRouter() {
           }
         />
         <Route
+          path="/engagements/manage"
+          element={
+            <ProtectedRoute requiredPermission="ENGAGEMENT_MANAGE">
+              <RequireHrStepUp>
+                <EngagementsManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/staff-import"
           element={
             <ProtectedRoute requiredPermission="STAFF_IMPORT">
@@ -645,6 +698,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="RECRUITMENT_MANAGE">
               <RequireHrStepUp>
                 <RecruitmentPage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute requiredPermission="ONBOARDING_MANAGE">
+              <RequireHrStepUp>
+                <OnboardingPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }
