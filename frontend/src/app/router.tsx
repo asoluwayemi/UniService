@@ -90,6 +90,7 @@ const MyTransportPage = lazyPage(() => import('../features/transport/MyTransport
 const TransportApprovalsPage = lazyPage(() => import('../features/transport/TransportApprovalsPage'), 'TransportApprovalsPage');
 const MyTripsPage = lazyPage(() => import('../features/transport/MyTripsPage'), 'MyTripsPage');
 const TransportManagePage = lazyPage(() => import('../features/transport/TransportManagePage'), 'TransportManagePage');
+const SuccessionPage = lazyPage(() => import('../features/succession/SuccessionPage'), 'SuccessionPage');
 const MyVisitorsPage = lazyPage(() => import('../features/visitors/MyVisitorsPage'), 'MyVisitorsPage');
 const VisitorDeskPage = lazyPage(() => import('../features/visitors/VisitorDeskPage'), 'VisitorDeskPage');
 const MyGoalsPage = lazyPage(() => import('../features/goals/MyGoalsPage'), 'MyGoalsPage');
@@ -553,6 +554,16 @@ export function AppRouter() {
             <ProtectedRoute requiredPermission="TRANSPORT_MANAGE">
               <RequireHrStepUp>
                 <TransportManagePage />
+              </RequireHrStepUp>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/succession"
+          element={
+            <ProtectedRoute requiredPermission="SUCCESSION_MANAGE">
+              <RequireHrStepUp>
+                <SuccessionPage />
               </RequireHrStepUp>
             </ProtectedRoute>
           }

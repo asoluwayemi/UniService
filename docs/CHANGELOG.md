@@ -478,6 +478,15 @@
   (staff co-authors see them on their own list), indexing, PDF, BibTeX/RIS import with preview and duplicate skipping,
   research-office verification and an opt-in profile list. Grants with investigators, naira totals at the recorded rate,
   reporting dates and PI reports in "Waiting for you"; CSV exports; verified output on the promotion review page.
+- Added Succession planning (`succession` package, migration V88, new permission SUCCESSION_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN; page and API behind step-up). HR marks key posts (Registrar, Bursar, Deans, HODs, unit heads), optionally
+  tied to the unit they lead and the post on the establishment, with their criticality and incumbent, and nominates
+  successors with their readiness (ready now, in 1–2 years, in 3+ years) and development actions (training linked to a
+  training programme, acting appointments, mentoring, secondments; overdue ones are flagged). Talent pools such as
+  "Future HODs" hold staff being prepared for leadership. The risk view lists active key posts that are vacant, whose
+  incumbent retires within 24 months by the retirement rule, or that have no successor ready now, worst first. A
+  successor's summary reads their appraisals, training, promotion applications, nominations and pools from the existing
+  records without copying them.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,
