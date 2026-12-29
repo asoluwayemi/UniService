@@ -567,6 +567,15 @@
   be given a case they raised or are named in. Status flow received → under review → investigating → resolved or
   dismissed (with a written outcome), internal notes never shown to the reporter. "Waiting for you" shows handlers new
   cases to assign and their cases with unanswered reporter messages.
+- Added Succession planning (`succession` package, migration V99, new permission SUCCESSION_MANAGE for HR_ADMIN and
+  SYSTEM_ADMIN; page and API behind step-up). HR marks key posts (Registrar, Bursar, Deans, HODs, unit heads), optionally
+  tied to the unit they lead and the post on the establishment, with their criticality and incumbent, and nominates
+  successors with their readiness (ready now, in 1–2 years, in 3+ years) and development actions (training linked to a
+  training programme, acting appointments, mentoring, secondments; overdue ones are flagged). Talent pools such as
+  "Future HODs" hold staff being prepared for leadership. The risk view lists active key posts that are vacant, whose
+  incumbent retires within 24 months by the retirement rule, or that have no successor ready now, worst first. A
+  successor's summary reads their appraisals, training, promotion applications, nominations and pools from the existing
+  records without copying them.
 
 ## Sprint 4
 - Added Reports, Audit Log and Document Management (migration V31): an HR summary (headcount breakdowns, hires per month,

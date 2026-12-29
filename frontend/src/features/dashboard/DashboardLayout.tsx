@@ -95,6 +95,7 @@ import EventIcon from '@mui/icons-material/EventOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCarOutlined';
+import StairsIcon from '@mui/icons-material/StairsOutlined';
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
 import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
 import RecordVoiceOverIcon from '@mui/icons-material/RecordVoiceOverOutlined';
@@ -233,6 +234,7 @@ export function DashboardLayout() {
         hasPermission('FEEDBACK360_MANAGE') && i('360 feedback', '/feedback-360/manage', <ReviewsIcon fontSize="small" />),
         hasPermission('PROMOTION_MANAGE') && i('Promotion review', '/promotions/review', <TrendingUpIcon fontSize="small" />),
         hasPermission('TRAINING_MANAGE') && i('Training & development', '/training', <SchoolIcon fontSize="small" />),
+        hasPermission('SUCCESSION_MANAGE') && i('Succession planning', '/succession', <StairsIcon fontSize="small" />),
         hasPermission('TEACHING_MANAGE') && i('Teaching & timetable', '/teaching/manage', <MenuBookIcon fontSize="small" />),
         hasPermission('RESEARCH_MANAGE') && i('Research office', '/research/manage', <ScienceIcon fontSize="small" />),
       ]);
