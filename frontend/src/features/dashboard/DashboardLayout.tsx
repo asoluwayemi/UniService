@@ -97,6 +97,7 @@ import ElderlyIcon from '@mui/icons-material/ElderlyOutlined';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCarOutlined';
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeopleOutlined';
 import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
+import RecordVoiceOverIcon from '@mui/icons-material/RecordVoiceOverOutlined';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
 import BalanceIcon from '@mui/icons-material/BalanceOutlined';
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivismOutlined';
@@ -204,6 +205,7 @@ export function DashboardLayout() {
         hasPermission('LETTER_MANAGE') && i('Official letters', '/letters', <MailIcon fontSize="small" />),
         hasPermission('ID_CARD_MANAGE') && i('ID cards', '/id-cards', <ContactsIcon fontSize="small" />),
         (hasPermission('MEDICAL_MANAGE') || hasRole('HR_ADMIN')) && i('Medical records', '/medical', <MedicalServicesIcon fontSize="small" />),
+        hasPermission('SPEAKUP_HANDLE') && i('Grievance & whistleblowing', '/speak-up/cases', <RecordVoiceOverIcon fontSize="small" />),
         hasPermission('AWARD_MANAGE') && i('Long-service awards', '/long-service', <EmojiEventsIcon fontSize="small" />),
         hasPermission('PROPERTY_MANAGE') && i('University property', '/property', <InventoryIcon fontSize="small" />),
         hasPermission('ANNOUNCEMENT_MANAGE') && i('Announcements', '/announcements/manage', <CampaignIcon fontSize="small" />),
@@ -294,6 +296,7 @@ export function DashboardLayout() {
       i('Travel', '/my-travel', <FlightTakeoffIcon fontSize="small" />),
       i('My HR requests', '/my-hr-requests', <SupportAgentIcon fontSize="small" />),
       i('My visitors', '/my-visitors', <EmojiPeopleIcon fontSize="small" />),
+      i('Speak up', '/speak-up', <RecordVoiceOverIcon fontSize="small" />),
       hasPermission('VISITOR_DESK') && i('Visitor desk', '/visitor-desk', <HowToRegIcon fontSize="small" />),
       (hasRole('DEAN') || hasRole('HOD') || hasRole('HOU')) && i('Travel to approve', '/travel/approvals', <FlightTakeoffIcon fontSize="small" />),
       i('Transport', '/my-transport', <DirectionsCarIcon fontSize="small" />),
