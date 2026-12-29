@@ -23,6 +23,9 @@ import java.util.*;
 @Service
 public class AttendanceService {
 
+    /** The longest a shift can run: a record still open after this long is not treated as the current shift. */
+    static final int MAX_OPEN_SHIFT_HOURS = 16;
+
     private final AttendanceRecordRepository records;
     private final StaffProfileRepository staffProfiles;
     private final LeaveRequestRepository leaves;
@@ -61,7 +64,7 @@ public class AttendanceService {
     @Transactional
     public AttendanceResponse clockOut(User user) {
         StaffProfile profile = profileOf(user);
-        AttendanceRecord r = records.findByStaffProfileAndWorkDate(profile, LocalDate.now(clock))
+        AttendanceRecord r = current(profile)
                 .orElseThrow(() -> new IllegalArgumentException("You have not clocked in today"));
         if (r.getClockOut() != null) {
             throw new IllegalArgumentException("You have already clocked out today");
@@ -74,7 +77,22 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public Optional<AttendanceResponse> today(User user) {
-        return records.findByStaffProfileAndWorkDate(profileOf(user), LocalDate.now(clock)).map(this::toResponse);
+        return current(profileOf(user)).map(this::toResponse);
+    }
+
+    /**
+     * The record a clock-out closes: today's, or else yesterday's if it is still open and began less than
+     * {@link #MAX_OPEN_SHIFT_HOURS} hours ago, so a night shift that started before midnight can be clocked out after
+     * it. A clock-out forgotten for longer is left for HR to correct, not closed the next day by accident.
+     */
+    private Optional<AttendanceRecord> current(StaffProfile profile) {
+        LocalDate today = LocalDate.now(clock);
+        Optional<AttendanceRecord> todays = records.findByStaffProfileAndWorkDate(profile, today);
+        if (todays.isPresent()) return todays;
+        Instant now = clock.instant();
+        return records.findByStaffProfileAndWorkDate(profile, today.minusDays(1))
+                .filter(r -> r.getClockOut() == null
+                        && Duration.between(r.getClockIn(), now).compareTo(Duration.ofHours(MAX_OPEN_SHIFT_HOURS)) < 0);
     }
 
     @Transactional(readOnly = true)

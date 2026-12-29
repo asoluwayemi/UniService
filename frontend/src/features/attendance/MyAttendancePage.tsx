@@ -7,6 +7,11 @@ import {
 import { httpClient } from '../../app/httpClient';
 import { currentMonth, errorMessage, formatTime, type AttendanceRecord } from './types';
 
+/** Today as yyyy-MM-dd in the browser's time zone. */
+function localDate(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function MyAttendancePage() {
   const [today, setToday] = useState<AttendanceRecord | null>(null);
   const [history, setHistory] = useState<AttendanceRecord[]>([]);
@@ -47,6 +52,7 @@ export function MyAttendancePage() {
           <Typography variant="subtitle2" color="text.secondary">Today</Typography>
           {today ? (
             <Typography sx={{ my: 1 }}>
+              {today.workDate !== localDate() && 'Shift started yesterday · '}
               In {formatTime(today.clockIn)}{today.late && <Chip size="small" color="warning" label="Late" sx={{ ml: 1 }} />}
               {' · '}Out {formatTime(today.clockOut)}
             </Typography>
